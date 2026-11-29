@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#111923"/><stop offset="1" stop-color="#202b39"/></linearGradient><linearGradient id="al" x2="1" y2="1"><stop stop-color="#b4c1cc"/><stop offset=".5" stop-color="#657584"/><stop offset="1" stop-color="#394957"/></linearGradient></defs>
+<rect width="900" height="700" fill="url(#bg)"/>
+<text x="42" y="50" fill="#f2f5f8" font-family="Arial" font-size="26" font-weight="bold">Columna vertebral robótica · módulo polivalente</text>
+<text x="42" y="79" fill="#aebbc8" font-family="Arial" font-size="15">Vista isométrica conceptual · cotas indicadas en milímetros</text>
+<!-- columna central 4040 -->
+<polygon points="410,173 475,138 525,166 460,202" fill="#d0dae2"/><polygon points="410,173 460,202 460,552 410,523" fill="#8899a8"/><polygon points="460,202 525,166 525,517 460,552" fill="url(#al)"/>
+<!-- extrusion grooves -->
+<path d="M431 185v350 M495 190v343 M438 183l57-31 M438 535l57-31" stroke="#344450" stroke-width="5" opacity=".9"/>
+<!-- shoulders left/right -->
+<polygon points="238,273 302,239 410,299 346,335" fill="#54cdb2"/><polygon points="238,273 346,335 346,373 238,311" fill="#178e7c"/><polygon points="346,335 410,299 410,337 346,373" fill="#27aa93"/>
+<polygon points="525,299 590,263 703,327 638,364" fill="#54cdb2"/><polygon points="525,299 638,364 638,402 525,337" fill="#178e7c"/><polygon points="638,364 703,327 703,365 638,402" fill="#27aa93"/>
+<!-- brackets -->
+<path d="M380 275l33-18 17 10-34 19v45l-16 9z M468 278l35-19 18 10-36 20v45l-17 10z" fill="#e4a849" stroke="#ffd98a" stroke-width="2"/>
+<circle cx="405" cy="287" r="4" fill="#f7efda"/><circle cx="484" cy="290" r="4" fill="#f7efda"/>
+<!-- conduit rear right edge -->
+<path d="M537 179v329" fill="none" stroke="#27d4df" stroke-width="13" stroke-linecap="round"/>
+<path d="M537 179v329" fill="none" stroke="#a5fbff" stroke-width="2" stroke-dasharray="3 8"/>
+<!-- branches -->
+<path d="M537 300l-38 23M537 320l31 20" fill="none" stroke="#b28af2" stroke-width="7" stroke-linecap="round"/>
+<!-- base plate -->
+<polygon points="357,553 461,495 581,562 476,624" fill="#738492" stroke="#b9c5ce" stroke-width="2"/><polygon points="357,553 476,624 476,645 357,574" fill="#4c5b68"/><polygon points="476,624 581,562 581,583 476,645" fill="#34434f"/>
+<!-- top interface -->
+<polygon points="399,151 463,116 533,155 469,192" fill="#737f8b" stroke="#bac6d0" stroke-width="2"/>
+<!-- labels -->
+<g font-family="Arial" font-size="16" fill="#edf3f8" stroke="#95a6b5" stroke-width="1.5">
+<path d="M525 255h128l44-28" fill="none"/><text x="704" y="222" stroke="none">Canalización TC-21</text><text x="704" y="242" stroke="none" fill="#b8c5d1" font-size="13">recorrido exterior trasero</text>
+<path d="M601 365h95l38 27" fill="none"/><text x="740" y="400" stroke="none">Hombro 2040 × 200</text>
+<path d="M457 436h-130l-54 30" fill="none"/><text x="119" y="474" stroke="none">Columna 4040 × 400</text>
+<path d="M402 310H272l-50 24" fill="none"/><text x="77" y="363" stroke="none">Escuadras BR20STS</text>
+<path d="M486 615h132l42 24" fill="none"/><text x="666" y="647" stroke="none">Interfaz al chasis</text>
+</g>
+<g font-family="Arial" fill="#aebbc8" font-size="13"><text x="42" y="656">Módulo central desmontable · extremos libres para adaptar chasis, cabeza, sensores o herramientas ligeras</text></g></svg>

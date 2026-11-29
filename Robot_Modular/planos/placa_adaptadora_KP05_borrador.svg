@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<defs>
+  <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#243247"/></marker>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#182435}
+    .title{font-size:28px;font-weight:bold}.sub{font-size:16px;fill:#526174}.label{font-size:18px;font-weight:600}.small{font-size:15px}.dim{stroke:#243247;stroke-width:1.8;marker-start:url(#arr);marker-end:url(#arr)}.ext{stroke:#68778a;stroke-width:1.2}.frame{fill:#fbfcfe;stroke:#cad3df;stroke-width:2}.bearing{fill:#cfd8e3;stroke:#43556d;stroke-width:3}.plate{fill:#f7d990;fill-opacity:.65;stroke:#bf7811;stroke-width:3;stroke-dasharray:9 7}.fork{fill:#dbeafe;stroke:#2763a5;stroke-width:4}.axis{stroke:#b13434;stroke-width:5}.unknown{stroke:#a65c00;stroke-width:2;stroke-dasharray:7 6;fill:none}
+  </style>
+</defs>
+<rect width="1200" height="700" fill="white"/>
+<text x="50" y="55" class="title">KP05 — croquis de interfaz para placa adaptadora</text>
+<text x="50" y="84" class="sub">Borrador conceptual · no es plano de fabricación · placa aún sin aprobar</text>
+<rect x="40" y="115" width="535" height="515" rx="12" class="frame"/>
+<text x="65" y="153" class="label">1. Interfaz de fijación KP05</text>
+<text x="65" y="180" class="small">Huella esquemática de la base; cotas en mm</text>
+<!-- 53 x 13 mm base footprint at 7 px/mm; axis orientation inferred from product image -->
+<rect x="150" y="295" width="371" height="91" rx="8" class="bearing"/>
+<circle cx="195.5" cy="340.5" r="17.5" fill="white" stroke="#29384c" stroke-width="3"/>
+<circle cx="475.5" cy="340.5" r="17.5" fill="white" stroke="#29384c" stroke-width="3"/>
+<text x="179" y="345" class="small">Ø5</text>
+<text x="459" y="345" class="small">Ø5</text>
+<!-- 53 overall -->
+<line x1="150" y1="270" x2="521" y2="270" class="dim"/>
+<line x1="150" y1="278" x2="150" y2="290" class="ext"/>
+<line x1="521" y1="278" x2="521" y2="290" class="ext"/>
+<text x="320" y="260" class="small">53</text>
+<!-- footprint width 13 inferred -->
+<line x1="125" y1="295" x2="125" y2="386" class="dim"/>
+<line x1="133" y1="295" x2="146" y2="295" class="ext"/>
+<line x1="133" y1="386" x2="146" y2="386" class="ext"/>
+<text x="89" y="350" class="small" transform="rotate(-90 89 350)">13*</text>
+<!-- hole pitch -->
+<line x1="195.5" y1="425" x2="475.5" y2="425" class="dim"/>
+<line x1="195.5" y1="390" x2="195.5" y2="432" class="ext"/>
+<line x1="475.5" y1="390" x2="475.5" y2="432" class="ext"/>
+<text x="324" y="453" class="small">40 entre centros</text>
+<text x="66" y="530" class="small">Cotas exteriores publicadas: 53 × 27 × 13 mm.</text>
+<text x="66" y="558" class="small">*Huella de 13 mm inferida de la foto; verificar orientación.</text>
+<text x="66" y="586" class="small">No dibuja aún el contorno final de la placa.</text>
+<rect x="600" y="115" width="560" height="515" rx="12" class="frame"/>
+<text x="625" y="153" class="label">2. Cómo se plantea la unión</text>
+<text x="625" y="180" class="small">Esquema lateral, sin escala; interfaces de horquilla pendientes</text>
+<!-- fixed U fork as two tabs and base -->
+<path d="M675 290 L675 470 L745 470 L745 290" fill="none" class="fork"/>
+<text x="651" y="505" class="small">Horquilla fija</text>
+<text x="651" y="528" class="small">agujero alineado</text>
+<!-- shaft -->
+<line x1="700" y1="365" x2="1012" y2="365" class="axis"/>
+<text x="765" y="345" class="small">Eje Ø5 a verificar</text>
+<!-- KP05 body -->
+<rect x="790" y="278" width="155" height="174" rx="16" class="bearing"/>
+<circle cx="867" cy="365" r="41" fill="white" stroke="#43556d" stroke-width="4"/>
+<circle cx="867" cy="365" r="19" fill="#fff" stroke="#b13434" stroke-width="4"/>
+<text x="823" y="475" class="small">Alojamiento KP05</text>
+<!-- adapter plate and moving U -->
+<rect x="778" y="260" width="180" height="18" class="plate"/>
+<path d="M958 260 L1035 260 L1035 450 L958 450" fill="none" class="fork"/>
+<text x="965" y="490" class="small">Horquilla móvil</text>
+<text x="965" y="513" class="small">unión a placa por medir</text>
+<path d="M888 220 C945 198 1000 212 1015 245" fill="none" stroke="#27804a" stroke-width="4" marker-end="url(#arr)"/>
+<text x="900" y="205" class="small">giro relativo</text>
+<text x="625" y="565" class="small">La placa sujeta el alojamiento a la horquilla móvil;</text>
+<text x="625" y="588" class="small">el eje se retiene en la fija. No apretar contra el aro giratorio.</text>
+<text x="50" y="665" class="small" fill="#8a3b00">Por medir antes de cerrar: cotas reales OT3657, posición del eje KP05 y recorrido sin colisiones.</text>
+</svg>

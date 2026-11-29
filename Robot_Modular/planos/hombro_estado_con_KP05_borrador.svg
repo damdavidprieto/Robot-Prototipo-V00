@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+<defs>
+ <marker id="arrow" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto-start-reverse"><path d="M0 0L9 4.5L0 9Z" fill="#40516a"/></marker>
+ <style>
+  text{font-family:Arial,Helvetica,sans-serif;fill:#172334}
+  .h{font-size:30px;font-weight:700}.sub{font-size:17px;fill:#59697c}.lab{font-size:20px;font-weight:700}.t{font-size:16px}.tiny{font-size:14px}.card{fill:#fbfcfe;stroke:#cbd5e1;stroke-width:2}
+  .profile{fill:#b8c8d8;stroke:#43566c;stroke-width:4}.fork{fill:#dbeafe;stroke:#2162a8;stroke-width:6}.bearing{fill:#d4dce6;stroke:#354a62;stroke-width:4}.plate{fill:#f6d893;stroke:#ac6d0e;stroke-width:4}.bolt{stroke:#a63030;stroke-width:8}.shaft{stroke:#b43434;stroke-width:8}.conn{stroke:#526782;stroke-width:3;stroke-dasharray:9 8;fill:none;marker-end:url(#arrow)}.unc{fill:#fff7e5;stroke:#bb7613;stroke-width:2;stroke-dasharray:7 5}
+ </style>
+</defs>
+<rect width="1400" height="820" fill="white"/>
+<text x="54" y="58" class="h">Hombro — estado conceptual con el KP05</text>
+<text x="54" y="90" class="sub">Lectura de izquierda a derecha · esquema sin escala · no es plano de fabricación</text>
+<rect x="45" y="125" width="1310" height="500" rx="16" class="card"/>
+<!-- shoulder beam -->
+<rect x="95" y="333" width="245" height="95" rx="5" class="profile"/>
+<text x="115" y="375" class="lab">2040 × 200</text>
+<text x="115" y="405" class="t">barra del hombro</text>
+<!-- fork 1 attached at end -->
+<path d="M355 290 L355 465 L465 465 L465 290" fill="none" class="fork"/>
+<line x1="360" y1="345" x2="460" y2="345" class="bolt"/>
+<text x="337" y="250" class="lab">U1 · OT3657</text>
+<text x="333" y="490" class="t">fija al perfil*</text>
+<!-- shaft and bearing in axis -->
+<line x1="460" y1="345" x2="902" y2="345" class="shaft"/>
+<rect x="570" y="282" width="155" height="126" rx="18" class="bearing"/>
+<circle cx="648" cy="345" r="42" fill="white" stroke="#354a62" stroke-width="5"/>
+<circle cx="648" cy="345" r="20" fill="white" stroke="#b43434" stroke-width="5"/>
+<text x="570" y="250" class="lab">KP05</text>
+<text x="551" y="435" class="t">alojamiento del rodamiento</text>
+<text x="570" y="462" class="tiny">eje nominal Ø5 · patrón base 40 mm</text>
+<!-- adapter plate -->
+<rect x="742" y="260" width="42" height="170" rx="4" class="plate"/>
+<text x="717" y="220" class="lab">Placa</text>
+<text x="700" y="244" class="t">adaptadora</text>
+<!-- mobile U2 -->
+<path d="M790 260 L790 430 L916 430 L916 260" fill="none" class="fork"/>
+<text x="795" y="485" class="lab">U2 móvil</text>
+<text x="770" y="512" class="t">modelo y cotas pendientes</text>
+<!-- M5 head and nut -->
+<circle cx="355" cy="345" r="18" fill="#be3d3d" stroke="#7f1d1d" stroke-width="3"/>
+<polygon points="924,327 942,337 942,353 924,363 906,353 906,337" fill="#be3d3d" stroke="#7f1d1d" stroke-width="3"/>
+<text x="273" y="555" class="lab">DIN 931 M5 × 70</text>
+<text x="272" y="581" class="t">tuerca DIN 985 · longitud aún por comprobar</text>
+<path d="M430 535 C475 488 505 418 540 365" class="conn"/>
+<text x="490" y="520" class="tiny">la zona lisa debe atravesar el aro</text>
+<!-- motion arrow -->
+<path d="M800 210 C865 170 945 184 975 235" fill="none" stroke="#2b7a50" stroke-width="5" marker-end="url(#arrow)"/>
+<text x="837" y="168" class="t">giro alrededor del eje</text>
+<!-- qualification -->
+<rect x="70" y="665" width="1260" height="105" rx="12" class="unc"/>
+<text x="96" y="700" class="lab">Qué representa</text>
+<text x="96" y="731" class="t">El KP05 queda fijado a la placa; la placa enlaza con U2; el perno pasa por el aro interior y se retiene en U1.</text>
+<text x="96" y="757" class="t">*El montaje real de U1 al perfil sigue pendiente. Este esquema muestra solo esta unión; no confirma los 2 grados de libertad.</text>
+</svg>

@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Robot modular · brazos, pinzas y base estructural</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111827;--panel:#182334;--line:#35445b;--text:#eff3fa;--muted:#b7c4d7}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+    header{padding:16px 24px;border-bottom:1px solid var(--line)}
+    h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}
+    p{margin:0 0 10px;color:var(--muted)}header p{margin:0}
+    main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+    #view{height:calc(100vh - 84px);min-height:460px;position:relative;overflow:hidden}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    aside{padding:18px;background:var(--panel);border-left:1px solid var(--line);max-height:calc(100vh - 84px);overflow:auto}
+    .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    button{font:inherit;color:inherit;background:#24334a;border:1px solid #536782;border-radius:6px;padding:6px 10px;cursor:pointer}
+    button[aria-pressed=true]{background:#354967;border-color:#a9c4e7}
+    label{display:flex;justify-content:space-between;gap:8px}
+    input{width:100%;accent-color:#88b8f5;margin:5px 0 12px}label:has(#panelsToggle){align-items:center}label:has(#panelsToggle) input{width:auto;margin:4px 3px}
+    .legend{list-style:none;padding:0;margin:0;display:grid;gap:4px;color:var(--muted)}
+    .legend span{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px}
+    .note{padding:10px;border:1px solid var(--line);border-radius:6px}
+    .badge{position:absolute;bottom:12px;left:12px;margin:0;background:#111827e6;padding:6px 10px;border-radius:6px;pointer-events:none}
+    .error{position:absolute;inset:12px auto auto 12px;padding:6px 10px;background:#111827e6;border-radius:6px;z-index:1;pointer-events:none}
+    @media(max-width:800px){main{grid-template-columns:1fr}#view{height:60vh;min-height:330px}aside{border-left:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Robot modular: brazos, pinzas y base</h1>
+    <p>Rueda impresa Ø250 con banda comercial EPDM · variante de estudio</p>
+  </header>
+  <main>
+    <section id="view" aria-label="Montaje 3D del robot modular con brazos, pinzas y base">
+      <p class="badge">Flecha azul · sentido de avance<br>Arrastra para girar · rueda para acercar</p>
+      <p id="error" class="error" hidden>Vista 3D sin WebGL. Los brazos se muestran de forma esquemática.</p>
+    </section>
+    <aside>
+      <div class="buttons" aria-label="Vistas del montaje">
+        <button data-view="arm" aria-pressed="false">Brazo</button>
+        <button data-view="elbow" aria-pressed="false">Codo</button>
+        <button data-view="gripper" aria-pressed="false">Pinza</button>
+        <button data-view="base" aria-pressed="false">Base</button>
+        <button data-view="drive" aria-pressed="false">Tracción</button>
+        <button data-view="overview" aria-pressed="true">Conjunto</button>
+        <button id="forward">Pinzas al frente</button>
+        <button id="neutral">Poner giros a cero</button>
+      </div>
+      <label for="angle">Eje 1 · al frente (+) y atrás (−) <output id="angleValue">90°</output></label>
+      <input id="angle" type="range" min="-45" max="90" value="90">
+      <label for="opening">Eje 2 · apertura lateral <output id="openingValue">0°</output></label>
+      <input id="opening" type="range" min="-20" max="45" value="0">
+      <label for="elbow">Eje 3 · flexión del codo <output id="elbowValue">0°</output></label>
+      <input id="elbow" type="range" min="0" max="90" value="0">
+      <label for="explode">Separación de piezas <output id="explodeValue">0 %</output></label>
+      <input id="explode" type="range" min="0" max="100" value="0">
+      <label for="inset">Retranqueo del primer eje <output id="insetValue">30 mm</output></label>
+      <input id="inset" type="range" min="20" max="45" value="30">
+      <label for="yaw">Giro de columna sobre la base <output id="yawValue">0°</output></label>
+      <input id="yaw" type="range" min="-90" max="90" value="0">
+      <label for="extract">Extraer cassette de batería <output id="extractValue">0 %</output></label>
+      <input id="extract" type="range" min="0" max="100" value="0">
+      <label for="driveExplode">Separar piezas de tracción <output id="driveExplodeValue">0 %</output></label>
+      <input id="driveExplode" type="range" min="0" max="100" value="0">
+      <label><span>Mostrar paneles laterales y placa superior</span><input id="panelsToggle" type="checkbox" checked></label>
+      <p class="note" id="clearance" aria-live="polite"></p>
+      <h2>Qué gira y qué queda fijo</h2>
+      <ul class="legend">
+        <li><span style="background:#45484d"></span>Perfiles · brazo de 150 mm y antebrazo de 100 mm</li>
+        <li><span style="background:#df8631"></span>Servo 1 · carcasa orientada hacia atrás</li>
+        <li><span style="background:#dc79ac"></span>Servo 2 · unido al puente de la U1</li>
+        <li><span style="background:#9dbdff"></span>Servo del codo · fijo al brazo</li>
+        <li><span style="background:#74e4dc"></span>Dedos flexibles de polipropileno · 0,8 mm</li>
+        <li><span style="background:#3b82b8"></span>Adaptadores de los servos · propuesta</li>
+        <li><span style="background:#101114"></span>Horquillas · OT3657 seleccionada en el hombro y candidata en el codo</li>
+        <li><span style="background:#f0c928"></span>Apoyos integrados de los servos</li>
+        <li><span style="background:#d92332"></span>Salida motriz y eje pasivo · coaxiales</li>
+        <li><span style="background:#24a36b"></span>Tuercas de perfil · verde</li>
+        <li><span style="background:#77838d"></span>Placas portantes de aluminio 4-6 mm (propuesta)</li>
+        <li><span style="background:#aeb7bf"></span>Laterales y trasera de cortante 3 mm (propuesta)</li>
+        <li><span style="background:#28a99d"></span>Batería Eementor de 20 Ah · posición tumbada en estudio</li>
+        <li><span style="background:#d48049"></span>Cuerpo impreso en PETG · Ø250 mm</li>
+        <li><span style="background:#292d35"></span>Banda de caucho EPDM · 50 × 2 mm</li>
+        <li><span style="background:#d69b4e"></span>Motorreductores NFP 90:1</li>
+        <li><span style="background:#f0c928"></span>Cuatro soportes KFL003 · dos por lado</li>
+        <li><span style="background:#5393b1"></span>Buje metálico para eje Ø17 · geometría de estudio</li>
+      </ul>
+      <h2>Base elevada con motores protegidos</h2>
+      <p class="note"><strong>97 mm</strong> de suelo a bandeja, <strong>127 mm</strong> a eje y <strong>273 mm</strong> al plato. Son cotas nominales sin carga. El despeje requerido es de 100 mm con carga.</p>
+      <p>Cuerpo impreso de <strong>Ø250 mm</strong> con una tira comercial de <strong>50 mm de ancho × 2 mm de espesor</strong>. Diámetro exterior montado de <strong>254 mm</strong>. Referencia de banda <a href="https://www.greendalerubber.nl/en/epdm-skirtingboard-2x50mm" target="_blank" rel="noopener noreferrer">Greendale EP2X50BND</a>.</p>
+      <p>Abre «Tracción» y usa el deslizador para separar la goma, el aro y el buje. Las pletinas, el buje de Ø17 y la fijación de la banda quedan por validar.</p>
+      <p>La rueda loca Blickle Ø80 se dibuja con un alojamiento trasero que eleva 5 mm su plano de montaje respecto a la cara inferior de la bandeja.</p>
+      <p>Base de 400 × 400 mm. Las planchas inferior y superior miden 4 y 6 mm. Los laterales y la trasera de 3 mm unen las dos placas. La tapa frontal se retira para sacar el cassette.</p>
+      <p>La Eementor de 20 Ah se dibuja en la posición tumbada de estudio, con 78 mm de altura. Queda por confirmar esa orientación con el fabricante. La caja conserva la envolvente para la batería mediana. Las guías, la retención y los contactos del cassette son esquemáticos.</p>
+      <p>El giro de columna de ±90° dispone de 12 mm para el rodamiento y 6 mm para el plato. El rodamiento y el accionamiento siguen por dimensionar. La geometría de ruedas y soportes y las holguras requieren verificación física.</p>
+      <h2>Montaje del codo</h2>
+      <p>Una escuadra en L une U2 al perfil 2020 del brazo. El tercer SCS15 queda fijo al otro extremo. Su disco de salida y el apoyo pasivo llevan la horquilla que mueve el antebrazo.</p>
+      <p>Con el eje 1 a 90° y los otros dos a 0°, brazo y antebrazo quedan horizontales hacia delante. El recorrido mostrado es geométrico. Quedan por comprobar las holguras y el par en el montaje físico.</p>
+      <h2>Pinza pasiva en V</h2>
+      <p>Cada dedo se fija con dos M5 × 6, arandelas y tuercas B6. Quedan 38 mm libres. La boca mide 29 mm y el estrechamiento 19 mm en el dibujo.</p>
+      <p>Con la columna centrada y los brazos extendidos, las dos pinzas apuntan hacia el avance de la base. «Pinzas al frente» centra la columna y recupera esa postura.</p>
+      <p>El visor muestra los dedos en reposo. En el prototipo se abrirían por contacto con la pieza.</p>
+    </aside>
+  </main>
+  <script>
+    const wheel = Object.freeze({ bodyRadius: 125, treadThickness: 2, width: 50, rimInnerRadius: 109, hubRadius: 36, hubHalfLength: 16, boltRadius: 28 });
+    const axleHeight = wheel.bodyRadius + wheel.treadThickness;
+    const coaxialChassis = Object.freeze({
+      footprint: 400,
+      bottomY: axleHeight - 30,
+      bottomPlate: 4,
+      guide: 3,
+      cassetteFloor: 2,
+      liner: 2,
+      battery: { length: 182, width: 175, height: 78 },
+      batteryBayHeight: 132,
+      retainer: 2,
+      clearance: 7,
+      topPlate: 6,
+      yawBearing: 12,
+      yawPlate: 6,
+      driveAxleX: 115,
+      driveAxleY: axleHeight,
+      wheelCenterZ: 266, // Posición de estudio para el buje metálico.
+      wheelBoreRadius: 8.5,
+      casterHeight: 102,
+      driveFlangeRadius: 21
+    });
+    const driveLayout = Object.freeze({
+      motorShift: 12,
+      supportCenters: [198, 224],
+      supportRadius: 23,
+      supportHalfLength: 10,
+      boltOffset: 28,
+      shaftStart: 177,
+      wheelTravel: 120,
+      hubTravel: 66,
+      treadTravel: 185,
+      shaftTravel: 27
+    });
+    const shaftEnd = coaxialChassis.wheelCenterZ + 12;
+    const wheelBoltHoles = Array.from({ length: 4 }, (_, index) => {
+      const angle = Math.PI / 4 + index * Math.PI / 2;
+      return [wheel.boltRadius * Math.cos(angle), wheel.boltRadius * Math.sin(angle)];
+    });
+    const casterPivotX = -192;
+    const casterAxleX = casterPivotX - 38;
+    const trayWithCasterOpening = [
+      { position: [30.5, coaxialChassis.bottomY + 2, 0], size: [339, 4, 400] },
+      ...[-1, 1].map(side => ({ position: [-169.5, coaxialChassis.bottomY + 2, side * 123], size: [61, 4, 154] }))
+    ];
+    const advanceArrow = Object.freeze({ start: 275, end: 400, head: 25, halfWidth: 12, height: 3 });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+  (() => {
+    const byId = id => document.getElementById(id);
+    const view = byId('view');
+    if (!window.THREE || !THREE.OrbitControls) {
+      return;
+    }
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      return;
+    }
+    document.documentElement.dataset.webgl = "active";
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    view.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111827);
+    const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    const root = new THREE.Group();
+    scene.add(root);
+    scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x323b47, 1.65));
+    const key = new THREE.DirectionalLight(0xffffff, 1.7);
+    key.position.set(250, 360, 300);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xaccbfa, 0.65);
+    fill.position.set(-250, -100, -250);
+    scene.add(fill);
+
+    function material(color, roughness = 0.7) {
+      return new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.18 });
+    }
+    const colors = {
+      profile: material(0x45484d, 0.95), slot: material(0x292c30), fork: material(0x101114),
+      motor: material(0xdf8631), motorCap: material(0xab551e),
+      motor2: material(0xdc79ac), motor2Cap: material(0xa4497e), axis: material(0xd92332),
+      elbowMotor: material(0x9dbdff), elbowCap: material(0x5276ba),
+      nut: material(0x24a36b), bearing: material(0xf0c928), adapter: material(0x3b82b8),
+      bracket: material(0x9563c4), fastener: material(0xc4cbd3), shim: material(0x20b8b3),
+      finger: material(0x74e4dc, 0.85),
+      plate: new THREE.MeshStandardMaterial({ color: 0x77838d, roughness: 0.55, metalness: 0.72 }),
+      sidePlate: new THREE.MeshStandardMaterial({ color: 0xaeb7bf, roughness: 0.62, metalness: 0.62 }),
+      cover: new THREE.MeshStandardMaterial({ color: 0xc1c8ce, roughness: 0.65, metalness: 0.55 }),
+      tire: material(0x292d35, 0.94), hub: material(0x5393b1, 0.55), rim: material(0xd48049, 0.85),
+      driveMotor: material(0xd69b4e, 0.74), caster: material(0x171a1e, 0.92),
+      battery: material(0x28a99d, 0.78), contact: material(0xe1bd53, 0.48),
+      driveAxle: material(0xd92332, 0.5)
+    };
+    function group(name, parent = root) {
+      const result = new THREE.Group();
+      result.name = name;
+      parent.add(result);
+      return result;
+    }
+    function mesh(name, geometry, position, surface, parent) {
+      const result = new THREE.Mesh(geometry, surface);
+      result.name = name;
+      result.position.set(...position);
+      parent.add(result);
+      return result;
+    }
+    function box(name, size, position, surface, parent = root) {
+      return mesh(name, new THREE.BoxGeometry(...size), position, surface, parent);
+    }
+    function cylinder(name, radius, length, position, surface, parent, axis = 'x', sides = 32) {
+      const result = mesh(name, new THREE.CylinderGeometry(radius, radius, length, sides), position, surface, parent);
+      if (axis === 'x') result.rotation.z = Math.PI / 2;
+      if (axis === 'z') result.rotation.x = Math.PI / 2;
+      return result;
+    }
+
+    const baseAssembly = group('Base compacta de aluminio');
+    const structuralPanels = group('Laterales, trasera y marco frontal de la caja', baseAssembly);
+    const chassis = coaxialChassis;
+    const innerFloorY = chassis.bottomY + chassis.bottomPlate;
+    const cassetteFloorY = innerFloorY + chassis.guide;
+    const batteryBottomY = cassetteFloorY + chassis.cassetteFloor + chassis.liner;
+    const batteryTopY = batteryBottomY + chassis.battery.height;
+    const roofUndersideY = batteryBottomY + chassis.batteryBayHeight + chassis.retainer + chassis.clearance;
+    const roofTopY = roofUndersideY + chassis.topPlate;
+    const yawPlateBottomY = roofTopY + chassis.yawBearing;
+    const yawPlateTopY = yawPlateBottomY + chassis.yawPlate;
+    const sideHeight = roofUndersideY - innerFloorY;
+    const sideY = innerFloorY + sideHeight / 2;
+
+    function plateWithBore(name, width, depth, thickness, bottomY, boreRadius, boreZ, surface, parent) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-width / 2, -depth / 2);
+      shape.lineTo(width / 2, -depth / 2);
+      shape.lineTo(width / 2, depth / 2);
+      shape.lineTo(-width / 2, depth / 2);
+      shape.closePath();
+      const hole = new THREE.Path();
+      hole.absarc(0, -boreZ, boreRadius, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+      geometry.rotateX(-Math.PI / 2);
+      return mesh(name, geometry, [0, bottomY, 0], surface, parent);
+    }
+
+    const footprint = chassis.footprint;
+    for (const { size, position } of trayWithCasterOpening) {
+      box('Bandeja inferior de 4 mm · alojamiento trasero de estudio', size, position, colors.plate, baseAssembly);
+    }
+    const fixedTopPlate = plateWithBore('Placa superior de aluminio de 6 mm con paso de cable', footprint, footprint, chassis.topPlate, roofUndersideY, 38, 0, colors.plate, baseAssembly);
+    for (const side of [-1, 1]) {
+      const panel = new THREE.Shape();
+      panel.moveTo(-197, innerFloorY);
+      panel.lineTo(197, innerFloorY);
+      panel.lineTo(197, roofUndersideY);
+      panel.lineTo(-197, roofUndersideY);
+      panel.closePath();
+      // Paso provisional para las orejas en horizontal y sus pletinas.
+      const pass = new THREE.Path();
+      const passX = chassis.driveAxleX, passY = chassis.driveAxleY;
+      pass.moveTo(passX - 39, passY - 24);
+      pass.lineTo(passX - 39, passY + 30);
+      pass.lineTo(passX + 39, passY + 30);
+      pass.lineTo(passX + 39, passY - 24);
+      pass.closePath();
+      panel.holes.push(pass);
+      const panelGeometry = new THREE.ExtrudeGeometry(panel, { depth: 3, bevelEnabled: false });
+      mesh('Panel lateral con abertura provisional para los KFL003', panelGeometry, [0, 0, side > 0 ? 197 : -200], colors.sidePlate, structuralPanels);
+      box('Ala superior de unión del panel lateral', [380, 3, 14], [0, roofUndersideY - 1.5, side * 190], colors.plate, structuralPanels);
+      box('Paño frontal fijo junto a la tapa', [3, sideHeight, 67], [198.5, sideY, side * 163.5], colors.sidePlate, structuralPanels);
+      box('Larguero inferior 2040 tras el paso de eje', [260, 40, 20], [-50, innerFloorY + 20, side * 190], colors.profile, baseAssembly);
+      box('Larguero inferior 2040 delante del paso de eje', [30, 40, 20], [165, innerFloorY + 20, side * 190], colors.profile, baseAssembly);
+      box('Puente de refuerzo 2040 sobre los KFL003', [150, 20, 40], [105, chassis.driveAxleY + 46, side * 177], colors.profile, baseAssembly);
+      box('Tramo delantero 2040', [20, 40, 50], [190, innerFloorY + 20, side * 155], colors.profile, baseAssembly);
+    }
+    box('Panel trasero estructural de aluminio de 3 mm', [3, sideHeight, 394], [-198.5, sideY, 0], colors.sidePlate, structuralPanels);
+    box('Ala superior de unión del panel trasero', [14, 3, 366], [-190, roofUndersideY - 1.5, 0], colors.plate, structuralPanels);
+    box('Travesaño trasero 2040 · elevado en el alojamiento', [20, 40, 360], [-190, chassis.casterHeight + 25, 0], colors.profile, baseAssembly);
+    const frontHatch = box('Tapa frontal desmontable de aluminio de 3 mm', [3, sideHeight, 268], [201.5, sideY, 0], colors.cover, baseAssembly);
+
+    const batteryPack = group('Cassette extraíble con Eementor de 20 Ah', baseAssembly);
+    const battery = chassis.battery;
+    box('Fondo plegado del cassette de 2 mm', [224, chassis.cassetteFloor, 200], [0, cassetteFloorY + chassis.cassetteFloor / 2, 0], colors.plate, batteryPack);
+    box('Apoyo aislante de 2 mm', [battery.length, chassis.liner, battery.width], [0, batteryBottomY - chassis.liner / 2, 0], colors.slot, batteryPack);
+    box('Eementor EE-LFP1220 de 20 Ah · orientación tumbada en estudio', [battery.length, battery.height, battery.width], [0, batteryBottomY + battery.height / 2, 0], colors.battery, batteryPack);
+    for (const side of [-1, 1]) {
+      box('Guía fija del cassette', [305, chassis.guide, 12], [31, innerFloorY + chassis.guide / 2, side * 94], colors.adapter, baseAssembly);
+      box('Ala plegada del cassette', [224, 12, 2], [0, cassetteFloorY + 7, side * 99], colors.plate, batteryPack);
+      box('Pletina superior de retención', [14, chassis.retainer, 196], [side * 63, batteryTopY + chassis.retainer / 2, 0], colors.plate, batteryPack);
+      for (const lateral of [-1, 1]) {
+        box('Tirante de la pletina de retención', [14, batteryTopY - cassetteFloorY - 8, 2], [side * 63, (batteryTopY + cassetteFloorY + 12) / 2, lateral * 97], colors.plate, batteryPack);
+      }
+      cylinder('Borne M5, posición esquemática', 5, 3, [-battery.length / 2 - 1.5, batteryBottomY + battery.height / 2, side * 65], colors.contact, batteryPack, 'x');
+    }
+    box('Soporte fijo del conector del cassette', [8, 61, 90], [-124, innerFloorY + 30.5, 0], colors.adapter, baseAssembly);
+    for (const z of [-24, 24]) {
+      cylinder('Contacto de cassette por presión', 5, 4, [-114, innerFloorY + 45, z], colors.contact, batteryPack);
+      cylinder('Contacto elástico fijo', 5, 4, [-118, innerFloorY + 45, z], colors.contact, baseAssembly);
+    }
+    function ringZ(name, outer, inner, length, position, surface, parent, boltHoles = []) {
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, outer, 0, Math.PI * 2, false);
+      const bore = new THREE.Path();
+      bore.absarc(0, 0, inner, 0, Math.PI * 2, true);
+      shape.holes.push(bore);
+      for (const [x, y] of boltHoles) {
+        const hole = new THREE.Path();
+        hole.absarc(x, y, 2.75, 0, Math.PI * 2, true);
+        shape.holes.push(hole);
+      }
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false, curveSegments: 48 });
+      geometry.translate(0, 0, -length / 2);
+      return mesh(name, geometry, position, surface, parent);
+    }
+
+    const driveAssembly = group('Tracción con ruedas impresas Ø250 y EPDM', baseAssembly);
+    const driveParts = [];
+    const x = chassis.driveAxleX;
+    const axleY = chassis.driveAxleY;
+    const wheelZ = chassis.wheelCenterZ;
+    const motorShift = driveLayout.motorShift;
+
+
+    function addSupport(side, axial, parent) {
+      const support = group('DHM KFL003 Ø17 · brida horizontal', parent);
+      const z = side * axial;
+      ringZ('Cuerpo del KFL003', driveLayout.supportRadius, 17.5, 14, [x, axleY, z], colors.bearing, support);
+      ringZ('Rodamiento incluido · eje Ø17', 17.5, 8.5, 2 * driveLayout.supportHalfLength,
+        [x, axleY, z], colors.fastener, support);
+      for (const earSide of [-1, 1]) {
+        const earX = x + earSide * driveLayout.boltOffset;
+        box('Unión de la oreja al cuerpo', [8, 12, 7], [x + earSide * 21, axleY, z], colors.bearing, support);
+        ringZ('Oreja de fijación del KFL003', 7.5, 3.5, 7, [earX, axleY, z], colors.bearing, support);
+        box('Pletina de estudio unida al bastidor', [12, 33, 5], [earX, axleY + 22, z - side * 6], colors.adapter, parent);
+      }
+    }
+
+    function addPrintedWheel(side, parent) {
+      const z = side * wheelZ;
+      const printed = group('Cuerpo impreso en PETG · Ø250 mm', parent);
+      ringZ('Aro para banda de 50 mm', wheel.bodyRadius, wheel.rimInnerRadius, wheel.width, [x, axleY, z], colors.rim, printed);
+      ringZ('Plato central impreso · taladros ilustrativos', 40, 13, 12, [x, axleY, z], colors.rim, printed, wheelBoltHoles);
+      for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3;
+        const spoke = box('Radio impreso', [75, 14, 14],
+          [x + 74 * Math.cos(angle), axleY + 74 * Math.sin(angle), z], colors.rim, printed);
+        spoke.rotation.z = angle;
+      }
+      const hub = group('Buje metálico Ø17 · propuesta', parent);
+      ringZ('Cubo metálico con alojamiento Ø17', 13, chassis.wheelBoreRadius, 2 * wheel.hubHalfLength, [x, axleY, z], colors.hub, hub);
+      ringZ('Brida metálica atornillada al cuerpo', wheel.hubRadius, chassis.wheelBoreRadius, 5,
+        [x, axleY, z + side * 8.5], colors.hub, hub, wheelBoltHoles);
+      for (const [dx, dy] of wheelBoltHoles) {
+        cylinder('Cabeza de tornillo de estudio', 4, 3, [x + dx, axleY + dy, z + side * 12.5], colors.fastener, hub, 'z', 6);
+      }
+      const band = group('Banda comercial EPDM 50 × 2 mm', parent);
+      ringZ('Banda montada · Ø254 mm', axleHeight, wheel.bodyRadius, wheel.width, [x, axleY, z], colors.tire, band);
+      return { printed, band, hub };
+    }
+
+    for (const side of [-1, 1]) {
+      const module = group('Tracción ' + (side > 0 ? 'derecha' : 'izquierda'), driveAssembly);
+      for (const axial of driveLayout.supportCenters) addSupport(side, axial, module);
+      box('Enlace esquemático de pletinas con puente 2040', [70, 6, 41], [x, axleY + 37, side * 205], colors.adapter, module);
+      cylinder('Motor NFP-GM37-555 90:1 con encoder', 18.5, 57, [x, axleY, side * (140 - motorShift)], colors.driveMotor, module, 'z');
+      cylinder('Brida de salida del reductor', chassis.driveFlangeRadius, 8, [x, axleY, side * (172.5 - motorShift)], colors.driveMotor, module, 'z');
+      ringZ('Soporte de motor dentro de la caja', 24, 13.5, 4, [x, axleY, side * (178.5 - motorShift)], colors.adapter, module);
+      box('Pie del soporte de motor', [53, 2, 12], [x, innerFloorY + 1, side * (178.5 - motorShift)], colors.adapter, module);
+      cylinder('Eje del NFP · sección ilustrativa', 3, 12, [x, axleY, side * (181.5 - motorShift)], colors.driveAxle, module, 'z');
+      cylinder('Acoplamiento flexible de estudio', 13, 20, [x, axleY, side * (188 - motorShift)], colors.hub, module, 'z');
+
+      const spindle = group('Eje independiente Ø17 · longitud de estudio', module);
+      cylinder('Eje Ø17 del acoplamiento al buje', chassis.wheelBoreRadius, shaftEnd - driveLayout.shaftStart,
+        [x, axleY, side * ((driveLayout.shaftStart + shaftEnd) / 2)], colors.driveAxle, spindle, 'z');
+      driveParts.push({ side, spindle, ...addPrintedWheel(side, module) });
+    }
+
+    const casterHeight = chassis.casterHeight;
+    const casterRadius = 40;
+    box('Puente trasero elevado para la rueda loca · propuesta', [100, 5, 108], [casterPivotX, casterHeight + 2.5, 0], colors.adapter, baseAssembly);
+    box('Platina de la Blickle LE-VE 80R', [100, 4, 85], [casterPivotX, casterHeight - 2, 0], colors.plate, baseAssembly);
+    cylinder('Corona giratoria de rueda loca', 28, 11, [casterPivotX, 92.5, 0], colors.fastener, baseAssembly, 'y');
+    for (const side of [-1, 1]) {
+      const fork = box('Brazo de horquilla de rueda loca', [67, 4, 22], [-214, 61, side * 18], colors.bracket, baseAssembly);
+      fork.rotation.z = 0.86;
+    }
+    cylinder('Eje de rueda loca', 4, 39, [casterAxleX, casterRadius, 0], colors.fastener, baseAssembly, 'z');
+    cylinder('Rueda loca Blickle Ø80 × 25', casterRadius, 25, [casterAxleX, casterRadius, 0], colors.caster, baseAssembly, 'z');
+    cylinder('Buje de rueda loca', 20, 27, [casterAxleX, casterRadius, 0], colors.hub, baseAssembly, 'z');
+
+    const floor = new THREE.GridHelper(750, 15, 0x435470, 0x26354a);
+    floor.position.y = -0.3;
+    root.add(floor);
+    const dimensionPoints = [
+      [-40, 0, 219], [-40, chassis.bottomY, 219],
+      [-49, 0, 219], [-31, 0, 219],
+      [-49, chassis.bottomY, 219], [-31, chassis.bottomY, 219]
+    ].map(point => new THREE.Vector3(...point));
+    const dimension = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dimensionPoints), new THREE.LineBasicMaterial({ color: 0xf1be57, depthTest: false }));
+    dimension.renderOrder = 4;
+    baseAssembly.add(dimension);
+    const advanceMarker = new THREE.ArrowHelper(
+      new THREE.Vector3(1, 0, 0), new THREE.Vector3(advanceArrow.start, advanceArrow.height, 0),
+      advanceArrow.end - advanceArrow.start, 0x65c7ff, advanceArrow.head, 2 * advanceArrow.halfWidth);
+    advanceMarker.name = 'Sentido de avance de la base (+X)';
+    baseAssembly.add(advanceMarker);
+
+    box('Entrada lateral del umbilical', [26, 22, 6], [-150, chassis.bottomY + 71, -202], colors.bracket, baseAssembly);
+    const tetherCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-150, chassis.bottomY + 71, -206), new THREE.Vector3(-150, chassis.bottomY + 71, -175),
+      new THREE.Vector3(-100, chassis.bottomY + 98, -134), new THREE.Vector3(-70, roofUndersideY - 5, -103),
+      new THREE.Vector3(-20, roofUndersideY - 3, -58), new THREE.Vector3(0, roofUndersideY - 2, -28),
+      new THREE.Vector3(0, roofTopY + 2, -28)
+    ]);
+    mesh('Canalización fija del umbilical', new THREE.TubeGeometry(tetherCurve, 40, 2, 8), [0, 0, 0], colors.bracket, baseAssembly);
+    const ringShape = new THREE.Shape();
+    ringShape.absarc(0, 0, 67, 0, Math.PI * 2, false);
+    const ringBore = new THREE.Path();
+    ringBore.absarc(0, 0, 43, 0, Math.PI * 2, true);
+    ringShape.holes.push(ringBore);
+    const ringGeometry = new THREE.ExtrudeGeometry(ringShape, { depth: chassis.yawBearing, bevelEnabled: false });
+    ringGeometry.rotateX(-Math.PI / 2);
+    mesh('Reserva anular de 12 mm para el rodamiento giratorio', ringGeometry, [0, roofTopY, 0], colors.bearing, baseAssembly);
+
+    const yawAssembly = group('Columna giratoria limitada a ±90°');
+    yawAssembly.position.y = yawPlateTopY;
+    const yawPlate = plateWithBore('Plato giratorio de 6 mm con salida de cable', 180, 180, chassis.yawPlate, -chassis.yawPlate, 6, 28, colors.plate, yawAssembly);
+    const serviceLoop = mesh('Lazo de servicio del giro, trazado esquemático', new THREE.BufferGeometry(), [0, 0, 0], colors.bracket, baseAssembly);
+    function updateServiceLoop(yawAngle) {
+      const radius = 28;
+      const start = -Math.PI / 2;
+      const end = Math.PI / 2 - yawAngle;
+      const points = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const angle = start + (end - start) * t;
+        points.push(new THREE.Vector3(radius * Math.cos(angle), roofTopY + 2 + 6 * t, radius * Math.sin(angle)));
+      }
+      points.push(new THREE.Vector3(radius * Math.cos(end), yawPlateTopY + 2, radius * Math.sin(end)));
+      const geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, 1.7, 8);
+      serviceLoop.geometry.dispose();
+      serviceLoop.geometry = geometry;
+    }
+    const upperAssembly = group('Columna vertebral y brazos', yawAssembly);
+    upperAssembly.position.y = 200;
+    // En el montaje de brazos el frente es +Z. En la base, el avance es +X.
+    upperAssembly.rotation.y = Math.PI / 2;
+
+    box('Columna 4040 × 400', [40, 400, 40], [0, 0, 0], colors.profile, upperAssembly);
+    for (const sign of [-1, 1]) {
+      box('Perfil 2040 × 200', [200, 40, 20], [sign * 120, 180, 0], colors.profile, upperAssembly);
+      for (const face of [-1, 1]) {
+        box('Ranura B6 esquemática', [200, 1.3, 0.15], [sign * 120, 180, face * 10.1], colors.slot, upperAssembly);
+        const y = 180 + face * 20;
+        box('Escuadra BR20STS', [25, 2, 20], [sign * 32.5, y, 0], colors.bracket, upperAssembly);
+        box('Ala vertical BR20STS', [2, 20, 20], [sign * 21, y - face * 9, 0], colors.bracket, upperAssembly);
+        cylinder('Cabeza M5', 4, 2, [sign * 32.5, y + face * 2, 0], colors.fastener, upperAssembly, 'y');
+        cylinder('Tuerca B6', 4, 2, [sign * 32.5, y - face * 1.5, 0], colors.nut, upperAssembly, 'y', 6);
+      }
+    }
+
+    const dimensions = {
+      shoulderEnd: 220,
+      pivotHeight: 141,
+      motorBody: [38.5, 20.2, 40.2],
+      supportSpan: 46.5,
+      forkGap: 47.5,
+      forkWall: 2,
+      headHeight: 1.5,
+      secondAxisDrop: 54,
+      forkFace: 35,
+      upperArmLength: 150,
+      forearmLength: 100,
+      elbowMountDepth: 19
+    };
+    const forkEdge = dimensions.forkGap / 2 + dimensions.forkWall + dimensions.headHeight;
+
+    function forkCheek(parent, x) {
+      // Perfil simplificado de la OT3657. La abertura central es visible desde ambos lados.
+      const outline = new THREE.Shape();
+      outline.moveTo(-11, -34);
+      outline.lineTo(11, -34);
+      outline.lineTo(11, 0);
+      outline.absarc(0, 0, 11, 0, Math.PI, false);
+      outline.closePath();
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, 4.5, 0, Math.PI * 2, true);
+      outline.holes.push(hole);
+      const geometry = new THREE.ExtrudeGeometry(outline, { depth: dimensions.forkWall, bevelEnabled: false });
+      geometry.translate(0, 0, -dimensions.forkWall / 2);
+      geometry.rotateY(-Math.PI / 2);
+      mesh('Ala móvil OT3657 (cotas supuestas)', geometry, [x, 0, 0], colors.fork, parent);
+    }
+
+    const axisStyles = {
+      shoulder: ['Primer giro', 'Horquilla U1 OT3657', 'Soporte al perfil 2040', colors.motor, colors.motorCap],
+      opening: ['Segundo giro', 'Horquilla U2 OT3657', 'Adaptador al puente de U1', colors.motor2, colors.motor2Cap],
+      elbow: ['Flexión del codo', 'Horquilla del codo OT3657 candidata', 'Soporte del servo al 2020', colors.elbowMotor, colors.elbowCap]
+    };
+    function createAxis(parent, stage) {
+      const [axisName, forkName, supportName, shell, cap] = axisStyles[stage];
+      const servoFrame = group('Orientación del servo · ' + axisName, parent);
+      // Dar la vuelta a la carcasa traslada también el conector y permuta los dos discos.
+      if (stage === 'shoulder') servoFrame.rotation.y = Math.PI;
+      const support = group(supportName, servoFrame);
+      box('Placa superior del soporte', [42, 3, 55], [0, 17.5, 10], colors.adapter, support);
+      const fixingPoints = stage === 'opening' ? [[-6, -12], [-6, 12], [6, -12], [6, 12]]
+        : stage === 'shoulder' ? [[-14, 0], [14, 0]] : [];
+      for (const [x, z] of fixingPoints) {
+        cylinder('Tornillo de soporte', 3, 2.5, [x, 14.75, z], colors.fastener, support, 'y');
+      }
+      if (stage === 'elbow') {
+        box('Ala del soporte del codo (propuesta)', [2, 28, 18], [11, 31, 0], colors.adapter, support);
+        for (const y of [25, 38]) {
+          cylinder('Fijación del soporte a ranura B6', 3.4, 2.4, [13, y, 0], colors.fastener, support);
+          box('Tuerca B6 esquemática', [1.8, 6, 6], [9.4, y, 0], colors.nut, support);
+        }
+      }
+      for (const z of [-13.6, 33.6]) {
+        box('Ala fija frente a oreja del servo', [2.5, 26, 7], [10.85, 4.5, z], colors.adapter, support);
+      }
+
+      const motor = group('SCS15-C022 · ' + axisName, servoFrame);
+      box('Cuerpo SCS15', dimensions.motorBody, [0, 0, 10], shell, motor);
+      for (const face of [-1, 1]) {
+        cylinder('Carcasa del apoyo', 8.4, 0.75, [face * 19.625, 0, 0], cap, motor);
+        cylinder(face > 0 ? 'Apoyo lado motor' : 'Apoyo pasivo integrado', 7.6, 2, [face * 21, 0, 0], colors.bearing, motor);
+      }
+      for (const z of [-13.6, 33.6]) {
+        box('Oreja de fijación del servo', [2.5, 20.2, 7], [8.35, 0, z], cap, motor);
+        for (const y of [-4.9, 4.9]) {
+          cylinder('Fijación de la oreja (patrón ilustrativo)', 1.75, 1, [6.6, y, z], colors.fastener, motor);
+        }
+      }
+      box('Conector TTL (posición aproximada)', [7, 4, 2], [-6, 5, 31], colors.slot, motor);
+      const cablePath = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-6, 5, 31), new THREE.Vector3(-6, 6, 37),
+        new THREE.Vector3(-6, 14, 42), new THREE.Vector3(-6, 21, 41)
+      ]);
+      mesh('Reserva para cable TTL', new THREE.TubeGeometry(cablePath, 16, 0.9, 8), [0, 0, 0], colors.slot, motor);
+
+      const drive = group('Disco de salida 25T', servoFrame);
+      const idler = group('Disco del apoyo pasivo', servoFrame);
+      const pivot = group(axisName, parent);
+      const fork = group(forkName, pivot);
+      box('Puente móvil', [dimensions.forkGap + 2 * dimensions.forkWall, 2, 22],
+        [0, 1 - dimensions.forkFace, 0], colors.fork, fork);
+      for (const face of [-1, 1]) {
+        const endDisk = face > 0 ? drive : idler;
+        cylinder('Eje de giro', 2.95, 3.3, [face * 21.35, 0, 0], colors.axis, endDisk);
+        cylinder('Disco de montaje', 9.2, 1.25, [face * (dimensions.supportSpan / 2 - 0.625), 0, 0], colors.axis, endDisk);
+        const shimWidth = (dimensions.forkGap - dimensions.supportSpan) / 2;
+        cylinder('Calce de estudio', 7, shimWidth, [face * (dimensions.supportSpan / 2 + shimWidth / 2), 0, 0], colors.shim, endDisk);
+        forkCheek(fork, face * (dimensions.forkGap / 2 + dimensions.forkWall / 2));
+        for (const [y, z] of [[6.7, 0], [0, 6.7], [-6.7, 0], [0, -6.7]]) {
+          cylinder('Tornillo al disco (patrón ilustrativo)', 1.65, 4,
+            [face * (forkEdge - 2), y, z], colors.fastener, fork);
+        }
+      }
+      return { motor, drive, idler, pivot, fork };
+    }
+
+    function createSegment(name, length, parent) {
+      const segment = group(name, parent);
+      const start = -dimensions.forkFace;
+      box(name + ' · perfil 2020 B6', [20, length, 20], [0, start - length / 2, 0], colors.profile, segment);
+      for (const sign of [-1, 1]) {
+        box('Ranura longitudinal', [0.16, length, 4], [10.08 * sign, start - length / 2, 0], colors.slot, segment);
+        box('Ranura longitudinal', [4, length, 0.16], [0, start - length / 2, 10.08 * sign], colors.slot, segment);
+      }
+      box('Ala larga de la escuadra en L', [2, 30, 18], [11, start - 15, 0], colors.adapter, segment);
+      box('Ala corta sobre el puente', [15, 2, 18], [17.5, start - 1, 0], colors.adapter, segment);
+      for (const y of [start - 8, start - 22]) {
+        cylinder('Tornillo M5 del perfil', 3.4, 2.4, [13, y, 0], colors.fastener, segment);
+        box('Tuerca B6 esquemática', [1.8, 6, 6], [9.4, y, 0], colors.nut, segment);
+      }
+      for (const z of [-5, 5]) {
+        cylinder('Fijación propuesta al puente', 2.2, 1.6, [18, start - 2.8, z], colors.fastener, segment, 'y');
+      }
+      return segment;
+    }
+
+    function createGripper(forearm) {
+      const gripper = group('Pinza pasiva en V', forearm);
+      gripper.position.y = -(dimensions.forkFace + dimensions.forearmLength);
+      const edge = [[10, 22], [10, 0], [9.5, -26], [14.5, -38]];
+      const outline = new THREE.Shape();
+      outline.moveTo(...edge[0]);
+      for (const point of edge.slice(1)) outline.lineTo(...point);
+      for (const [x, y] of edge.slice().reverse()) outline.lineTo(x + 0.8, y);
+      outline.closePath();
+      const strip = new THREE.ExtrudeGeometry(outline, { depth: 14, bevelEnabled: false });
+      strip.translate(0, 0, -7);
+
+      const fingers = [];
+      for (const side of [-1, 1]) {
+        const jaw = group(side < 0 ? 'Dedo negativo y fijaciones' : 'Dedo positivo y fijaciones', gripper);
+        jaw.scale.x = side;
+        mesh('Dedo de PP · 60 × 14 × 0,8 mm nominales', strip, [0, 0, 0], colors.finger, jaw);
+        for (const y of [6, 17]) {
+          box('Tuerca de martillo B6 M5 · esquema', [2.6, 7, 5.8], [7.4, y, 0], colors.nut, jaw);
+          cylinder('Vástago M5 × 6', 2.5, 6, [8.8, y, 0], colors.fastener, jaw);
+          cylinder('Arandela M5 de 1 mm', 5, 1, [11.3, y, 0], colors.fastener, jaw);
+          cylinder('Cabeza alomada M5 · esquema', 4.6, 2.5, [13.05, y, 0], colors.fastener, jaw);
+        }
+        fingers.push({ jaw, side });
+      }
+      return { gripper, fingers };
+    }
+
+    function createJoint(sign) {
+      const assembly = group(sign > 0 ? 'Hombro derecho' : 'Hombro izquierdo', upperAssembly);
+      assembly.scale.x = sign;
+      const first = createAxis(assembly, 'shoulder');
+      const secondMount = group('Módulo perpendicular unido a U1', first.fork);
+      secondMount.rotation.y = -Math.PI / 2;
+      const second = createAxis(secondMount, 'opening');
+      const upperArm = createSegment('Brazo', dimensions.upperArmLength, second.fork);
+      const elbowMount = group('Soporte al extremo del brazo', upperArm);
+      elbowMount.rotation.y = -Math.PI / 2;
+      const third = createAxis(elbowMount, 'elbow');
+      const forearm = createSegment('Antebrazo', dimensions.forearmLength, third.fork);
+      const hand = createGripper(forearm);
+      return { sign, assembly, first, secondMount, second, upperArm, elbowMount, third, forearm, hand };
+    }
+
+    const joints = [-1, 1].map(createJoint);
+    const inset = byId('inset');
+    const yaw = byId('yaw');
+    const yawValue = byId('yawValue');
+    const extract = byId('extract');
+    const panelsToggle = byId('panelsToggle');
+    const angle = byId('angle');
+    const opening = byId('opening');
+    const elbow = byId('elbow');
+    const explode = byId('explode');
+    const viewButtons = document.querySelectorAll('[data-view]');
+    let currentView = 'arm';
+    function layoutAxis(axis, rotation, separation) {
+      axis.motor.position.y = -26 * separation;
+      axis.drive.position.set(18 * separation, -26 * separation, 0);
+      axis.idler.position.set(-18 * separation, -26 * separation, 0);
+      axis.pivot.position.y = -26 * separation;
+      axis.pivot.rotation.x = THREE.MathUtils.degToRad(rotation);
+      axis.fork.position.y = -35 * separation;
+    }
+
+    function layout() {
+      const inward = Number(inset.value);
+      const separation = Number(explode.value) / 100;
+      const rotation = Number(angle.value);
+      const openingAngle = Number(opening.value);
+      const elbowAngle = Number(elbow.value);
+      for (const joint of joints) {
+        joint.assembly.position.set(joint.sign * (dimensions.shoulderEnd - inward), dimensions.pivotHeight, 0);
+        layoutAxis(joint.first, -rotation, separation);
+        joint.secondMount.position.y = -dimensions.secondAxisDrop - 16 * separation;
+        layoutAxis(joint.second, openingAngle, separation);
+        joint.upperArm.position.y = -24 * separation;
+        joint.elbowMount.position.y = -(dimensions.forkFace + dimensions.upperArmLength + dimensions.elbowMountDepth) - 16 * separation;
+        layoutAxis(joint.third, elbowAngle, separation);
+        joint.forearm.position.y = -24 * separation;
+        for (const { jaw, side } of joint.hand.fingers) jaw.position.x = side * 14 * separation;
+      }
+      byId('insetValue').value = inward + ' mm';
+      byId('angleValue').value = rotation + '°';
+      byId('openingValue').value = openingAngle + '°';
+      byId('elbowValue').value = elbowAngle + '°';
+      byId('explodeValue').value = explode.value + ' %';
+      const margin = inward - forkEdge;
+      const distance = Math.abs(margin).toFixed(1).replace('.', ',');
+      byId('clearance').textContent = margin >= 0
+        ? 'El primer eje conserva ' + distance + ' mm de margen hasta el extremo del perfil según el dibujo. La U2 puede salir de esa proyección al abrirse.'
+        : 'La U1 o su tornillería sobresalen hasta ' + distance + ' mm del perfil según el dibujo.';
+    }
+    function setView(mode) {
+      currentView = mode;
+      upperAssembly.visible = mode !== 'drive' && mode !== 'base';
+      root.updateMatrixWorld(true);
+      const right = joints[1];
+      const subjects = { overview: root, base: baseAssembly, drive: driveAssembly, elbow: right.elbowMount, gripper: right.hand.gripper, arm: right.assembly };
+      const subject = subjects[mode];
+      const bounds = new THREE.Box3().setFromObject(subject);
+      if (mode === 'overview') {
+        bounds.makeEmpty();
+        for (const assembly of [baseAssembly, yawAssembly]) bounds.union(new THREE.Box3().setFromObject(assembly));
+      }
+      if (mode === 'base') bounds.union(new THREE.Box3().setFromObject(yawPlate));
+      if (mode === 'elbow') {
+        const armDetailY = -(dimensions.forkFace + dimensions.upperArmLength - 45);
+        bounds.expandByPoint(right.upperArm.localToWorld(new THREE.Vector3(0, armDetailY, 0)));
+      }
+      const frame = bounds.getBoundingSphere(new THREE.Sphere());
+      const vertical = THREE.MathUtils.degToRad(camera.fov / 2);
+      const limitingFov = Math.min(vertical, Math.atan(Math.tan(vertical) * camera.aspect));
+      const distance = frame.radius / Math.sin(limitingFov) * 1.08;
+      controls.target.copy(frame.center);
+      let direction = mode === 'base' ? new THREE.Vector3(1, 0.4, 0.8) : new THREE.Vector3(0.85, 0.26, 1);
+      if (mode === 'drive') direction = new THREE.Vector3(1, 0.62, 0.44);
+      if (mode === 'gripper') {
+        const origin = subject.localToWorld(new THREE.Vector3());
+        direction = subject.localToWorld(new THREE.Vector3(0.72, -0.70, -1.2)).sub(origin);
+      }
+      camera.position.copy(controls.target).add(direction.setLength(distance));
+      viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === mode)));
+      controls.update();
+    }
+    for (const input of [angle, opening, elbow, explode, inset]) input.addEventListener('input', layout);
+    function updateBase() {
+      const t = Number(extract.value) / 100;
+      batteryPack.position.x = 320 * t;
+      frontHatch.visible = t === 0;
+      structuralPanels.visible = panelsToggle.checked;
+      fixedTopPlate.visible = panelsToggle.checked;
+      const separation = Number(byId('driveExplode').value) / 100;
+      for (const { side, printed, band, hub, spindle } of driveParts) {
+        printed.position.z = side * separation * driveLayout.wheelTravel;
+        hub.position.z = side * separation * driveLayout.hubTravel;
+        band.position.z = side * separation * driveLayout.treadTravel;
+        spindle.position.z = side * separation * driveLayout.shaftTravel;
+      }
+      byId('driveExplodeValue').value = Math.round(separation * 100) + ' %';
+      byId('yawValue').value = yaw.value + '°';
+      byId('extractValue').value = extract.value + ' %';
+    }
+    function updateYaw() {
+      yawAssembly.rotation.y = THREE.MathUtils.degToRad(Number(yaw.value));
+      updateServiceLoop(yawAssembly.rotation.y);
+      updateBase();
+    }
+    yaw.addEventListener('input', updateYaw);
+    extract.addEventListener('input', updateBase);
+    extract.addEventListener('change', () => {
+      if (currentView === 'base' || currentView === 'overview') setView(currentView);
+    });
+    panelsToggle.addEventListener('change', updateBase);
+    byId('driveExplode').addEventListener('input', updateBase);
+    byId('driveExplode').addEventListener('change', () => setView(currentView));
+    explode.addEventListener('change', () => setView(currentView));
+    for (const input of [angle, opening, elbow, inset]) {
+      input.addEventListener('change', () => {
+        if (currentView === 'gripper') setView(currentView);
+      });
+    }
+    function setArmPose(shoulderAngle) {
+      angle.value = String(shoulderAngle);
+      opening.value = '0';
+      elbow.value = '0';
+      explode.value = '0';
+      layout();
+      setView(currentView === 'elbow' ? 'arm' : currentView);
+    }
+    byId('forward').onclick = () => {
+      yaw.value = '0';
+      updateYaw();
+      setArmPose(90);
+    };
+    byId('neutral').onclick = () => setArmPose(0);
+    viewButtons.forEach(button => button.addEventListener('click', () => {
+      if (button.dataset.view === 'drive') {
+        panelsToggle.checked = false;
+        byId('driveExplode').value = 65;
+        updateBase();
+      }
+      setView(button.dataset.view);
+    }));
+    function resize() {
+      camera.aspect = view.clientWidth / view.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(view.clientWidth, view.clientHeight, false);
+    }
+    new ResizeObserver(resize).observe(view);
+    layout();
+    updateYaw();
+    resize();
+    setView('overview');
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  })();
+  </script>
+  <script>
+  (() => {
+    if (document.documentElement.dataset.webgl === 'active') return;
+
+    const byId = id => document.getElementById(id);
+    const view = byId('view');
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) { byId('error').hidden = false; return; }
+    const panels = byId('panelsToggle');
+    const separation = byId('driveExplode');
+    const extract = byId('extract');
+    const yaw = byId('yaw');
+    const chassis = coaxialChassis;
+    const floor = chassis.bottomY;
+    const boxHeight = chassis.bottomPlate + chassis.guide + chassis.cassetteFloor + chassis.liner
+      + chassis.batteryBayHeight + chassis.retainer + chassis.clearance + chassis.topPlate;
+    const deck = floor + boxHeight + chassis.yawBearing + chassis.yawPlate;
+    const colors = { tire: '#292d35', rim: '#d48049', plate: '#8b99a7', cover: '#687682',
+      motor: '#d69b4e', hub: '#5393b1', shaft: '#db5d62', bearing: '#eac84e',
+      finger: '#74e4dc', battery: '#32a79d' };
+    view.prepend(canvas);
+    byId('error').hidden = false;
+    byId('clearance').hidden = true;
+    for (const id of ['angle', 'opening', 'elbow', 'inset', 'explode', 'neutral']) byId(id).disabled = true;
+    for (const button of document.querySelectorAll('[data-view]')) {
+      button.disabled = !['overview', 'base', 'drive'].includes(button.dataset.view);
+    }
+
+    let azimuth = 0.68;
+    let elevation = 0.35;
+    let zoom = 1;
+    let mode = 'overview';
+    let drag = null;
+    let faces = [];
+    const addFace = (points, color) => faces.push({ points, color });
+
+    function cuboid([x, y, z], [sx, sy, sz], color, turn = 0, roll = 0) {
+      const points = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([a,b,c]) => {
+        const lx = a * sx / 2, ly = b * sy / 2;
+        const px = x + lx * Math.cos(roll) - ly * Math.sin(roll), pz = z + c * sz / 2;
+        const py = y + lx * Math.sin(roll) + ly * Math.cos(roll);
+        return [px * Math.cos(turn) + pz * Math.sin(turn), py, pz * Math.cos(turn) - px * Math.sin(turn)];
+      });
+      for (const face of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[1,2,6,5],[0,3,7,4]]) {
+        addFace(face.map(index => points[index]), color);
+      }
+    }
+
+    function revolved([x,y,z], section, color) {
+      const segments = 36;
+      const point = ([radius, axial], step) => {
+        const angle = step * 2 * Math.PI / segments;
+        return [x + radius * Math.cos(angle), y + radius * Math.sin(angle), z + axial];
+      };
+      for (let i = 1; i < section.length; i++) {
+        for (let side = 0; side < segments; side++) {
+          addFace([point(section[i-1],side),point(section[i],side),point(section[i],side+1),point(section[i-1],side+1)], color);
+        }
+      }
+    }
+
+    function tube(position, outer, inner, length, color) {
+      const a = length / 2;
+      revolved(position, [[inner,-a],[outer,-a],[outer,a],[inner,a],[inner,-a]], color);
+    }
+
+    function build() {
+      faces = [];
+      const x = chassis.driveAxleX, y = chassis.driveAxleY;
+      const z = chassis.wheelCenterZ;
+      const amount = Number(separation.value) / 100;
+      const drawnBatteryY = floor + chassis.bottomPlate + chassis.guide + chassis.cassetteFloor + chassis.liner + chassis.battery.height / 2;
+      const pull = 320 * Number(extract.value) / 100;
+      for (const { position, size } of trayWithCasterOpening) cuboid(position, size, colors.plate);
+      if (panels.checked) {
+        cuboid([0,floor+boxHeight-3,0],[400,6,400],colors.plate);
+        for (const side of [-1,1]) cuboid([0,floor+78,side*198.5],[394,148,3],colors.cover);
+        cuboid([-198.5,floor+78,0],[3,148,394],colors.cover);
+      }
+      if (pull === 0 && panels.checked) cuboid([201.5,floor+78,0],[3,148,268],colors.cover);
+      const battery = chassis.battery;
+      cuboid([pull,drawnBatteryY,0],[battery.length,battery.height,battery.width],colors.battery);
+      cuboid([pull,floor+8,0],[224,2,200],colors.plate);
+      cuboid([0,deck-3,0],[180,6,180],colors.plate);
+      for (const side of [-1, 1]) {
+        const shift = driveLayout.motorShift;
+        tube([x, y, side * (140 - shift)], 18.5, 0, 57, colors.motor);
+        tube([x, y, side * (172.5 - shift)], chassis.driveFlangeRadius, 0, 8, colors.motor);
+        tube([x, y, side * (188 - shift)], 13, 0, 20, colors.hub);
+        for (const axial of driveLayout.supportCenters) {
+          tube([x, y, side * axial], driveLayout.supportRadius, 17.5, 14, colors.bearing);
+          tube([x, y, side * axial], 17.5, 8.5, 2 * driveLayout.supportHalfLength, colors.plate);
+          for (const ear of [-1, 1]) {
+            const earX = x + ear * driveLayout.boltOffset;
+            tube([earX, y, side * axial], 7.5, 3.5, 7, colors.bearing);
+            cuboid([x + ear * 21, y, side * axial], [8, 12, 7], colors.bearing);
+            cuboid([earX, y + 22, side * (axial - 6)], [12, 33, 5], colors.hub);
+          }
+        }
+        cuboid([x, y + 37, side * 205], [70, 6, 41], colors.hub);
+        const shaftCenter = (driveLayout.shaftStart + shaftEnd) / 2 + driveLayout.shaftTravel * amount;
+        tube([x, y, side * shaftCenter], 8.5, 0, shaftEnd - driveLayout.shaftStart, colors.shaft);
+        const center = [x, y, side * (z + driveLayout.wheelTravel * amount)];
+        const bandCenter = [x, y, side * (z + driveLayout.treadTravel * amount)];
+        const hubCenter = [x, y, side * (z + driveLayout.hubTravel * amount)];
+        tube(center, wheel.bodyRadius, wheel.rimInnerRadius, wheel.width, colors.rim);
+        tube(center, 40, 13, 12, colors.rim);
+        for (let i = 0; i < 6; i++) {
+          const angle = i * Math.PI / 3;
+          cuboid([x + 74 * Math.cos(angle), y + 74 * Math.sin(angle), center[2]], [75, 14, 14], colors.rim, 0, angle);
+        }
+        tube(hubCenter, 13, chassis.wheelBoreRadius, 2 * wheel.hubHalfLength, colors.hub);
+        tube([x, y, hubCenter[2] + side * 8.5], wheel.hubRadius, chassis.wheelBoreRadius, 5, colors.hub);
+        for (const [dx, dy] of wheelBoltHoles) tube([x + dx, y + dy, hubCenter[2] + side * 12.5], 4, 0, 3, colors.plate);
+        tube(bandCenter, axleHeight, wheel.bodyRadius, wheel.width, colors.tire);
+      }
+      cuboid([casterPivotX, chassis.casterHeight + 2.5, 0], [100, 5, 108], colors.hub);
+      cuboid([casterPivotX, chassis.casterHeight - 2, 0], [100, 4, 85], colors.plate);
+      for (const side of [-1,1]) cuboid([-218,67,side*18],[40,55,4],colors.plate);
+      tube([-230,40,0],40,0,25,colors.tire);
+      tube([-230,40,0],17,0,27,colors.hub);
+      if (mode === 'overview') {
+        const turn = Number(yaw.value) * Math.PI / 180;
+        cuboid([0,deck+200,0],[42,400,42],colors.plate,turn);
+        cuboid([0,deck+380,0],[45,34,440],colors.cover,turn);
+        for (const side of [-1,1]) {
+          cuboid([12,deck+372,side*208],[50,46,42],colors.motor,turn);
+          cuboid([120,deck+359,side*210],[165,22,23],colors.plate,turn);
+          cuboid([204,deck+359,side*210],[49,32,40],colors.hub,turn);
+          cuboid([275,deck+359,side*210],[102,20,22],colors.plate,turn);
+          for (const tip of [-1,1]) cuboid([338,deck+359,side*210+tip*9],[34,9,7],colors.finger,turn);
+        }
+      }
+    }
+
+    function draw() {
+      const width = view.clientWidth, height = view.clientHeight;
+      if (!width || !height) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio,0,0,ratio,0,0);
+      context.fillStyle = '#111827';
+      context.fillRect(0,0,width,height);
+      const c = Math.cos(azimuth), s = Math.sin(azimuth), e = Math.sin(elevation), h = Math.cos(elevation);
+      const project = ([x,y,z]) => [-s*x+c*z, -e*c*x+h*y-e*s*z, h*c*x+e*y+h*s*z];
+      const projected = faces.map(face => {
+        const points = face.points.map(project);
+        return { points, color: face.color, depth: points.reduce((sum,p) => sum + p[2],0) / points.length };
+      });
+      const arrowTail = [advanceArrow.start, advanceArrow.height, 0];
+      const arrowTip = [advanceArrow.end, advanceArrow.height, 0];
+      const arrowHead = [-1, 1].map(side => [advanceArrow.end - advanceArrow.head, advanceArrow.height, side * advanceArrow.halfWidth]);
+      const all = [...projected.flatMap(face => face.points), ...[arrowTail, arrowTip, ...arrowHead].map(project)];
+      const minX = Math.min(...all.map(p => p[0])), maxX = Math.max(...all.map(p => p[0]));
+      const minY = Math.min(...all.map(p => p[1])), maxY = Math.max(...all.map(p => p[1]));
+      const scale = Math.min(width * 0.86 / (maxX-minX),height * 0.80 / (maxY-minY)) * zoom;
+      const screen = ([x,y]) => [width/2+(x-(minX+maxX)/2)*scale,height/2-(y-(minY+maxY)/2)*scale];
+      const path = points => {
+        context.beginPath();
+        for (const [i,p] of points.entries()) {
+          const [x,y] = screen(p);
+          if (i) context.lineTo(x,y); else context.moveTo(x,y);
+        }
+      };
+      context.strokeStyle = '#29374b';
+      for (let n = -350; n <= 350; n += 50) {
+        path([[n,0,-350],[n,0,350]].map(project)); context.stroke();
+        path([[-350,0,n],[350,0,n]].map(project)); context.stroke();
+      }
+      context.strokeStyle = '#65c7ff';
+      context.lineWidth = 3;
+      path([arrowTail, arrowTip].map(project));
+      context.stroke();
+      context.fillStyle = '#65c7ff';
+      path([arrowHead[0], arrowTip, arrowHead[1]].map(project));
+      context.closePath();
+      context.fill();
+      projected.sort((a,b) => a.depth-b.depth);
+      for (const face of projected) {
+        path(face.points);
+        context.closePath();
+        context.fillStyle = face.color;
+        context.fill();
+        context.strokeStyle = '#11182735';
+        context.lineWidth = 0.65;
+        context.stroke();
+      }
+      const anchor = [-110,0,221];
+      path([anchor,[anchor[0],floor,anchor[2]]].map(project));
+      context.strokeStyle = '#f1be57';
+      context.lineWidth = 2;
+      context.stroke();
+      const [labelX,labelY] = screen(project([anchor[0],floor/2,anchor[2]]));
+      context.font = 'bold 13px system-ui';
+      context.strokeStyle = '#111827';
+      context.lineWidth = 4;
+      context.strokeText(floor + ' mm',labelX+8,labelY);
+      context.fillStyle = '#f1be57';
+      context.fillText(floor + ' mm',labelX+8,labelY);
+    }
+
+    function update() {
+      byId('driveExplodeValue').value = separation.value + ' %';
+      byId('extractValue').value = extract.value + ' %';
+      byId('yawValue').value = yaw.value + '°';
+      build(); draw();
+    }
+    for (const control of [panels, separation, extract, yaw]) control.addEventListener('input',update);
+    byId('forward').onclick = () => {
+      yaw.value = '0';
+      document.querySelector('[data-view="overview"]').click();
+    };
+    for (const button of document.querySelectorAll('[data-view]:not(:disabled)')) {
+      button.addEventListener('click', () => {
+        mode = button.dataset.view;
+        zoom = 1;
+        azimuth = mode === 'drive' ? 0.38 : 0.68;
+        elevation = mode === 'drive' ? 0.54 : 0.35;
+        if (mode === 'drive') { panels.checked = false; separation.value = 65; }
+        for (const other of document.querySelectorAll('[data-view]')) other.setAttribute('aria-pressed',String(other === button));
+        update();
+      });
+    }
+    canvas.addEventListener('pointerdown', event => {
+      drag = [event.clientX,event.clientY];
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!drag) return;
+      azimuth += (event.clientX-drag[0])*0.008;
+      elevation = Math.max(-0.35,Math.min(1.38,elevation+(event.clientY-drag[1])*0.008));
+      drag = [event.clientX,event.clientY];
+      draw();
+    });
+    for (const event of ['pointerup','pointercancel']) canvas.addEventListener(event,() => { drag = null; });
+    canvas.addEventListener('wheel',event => {
+      event.preventDefault();
+      zoom = Math.max(0.55,Math.min(2.7,zoom*Math.exp(-event.deltaY*0.001)));
+      draw();
+    },{ passive:false });
+    window.addEventListener('resize',draw);
+    update();
+  })();
+  </script>
+</body>
+</html>

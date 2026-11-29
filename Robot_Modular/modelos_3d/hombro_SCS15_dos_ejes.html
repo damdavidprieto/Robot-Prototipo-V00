@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Robot modular · hombro con dos ejes SCS15</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111827;--panel:#182334;--line:#35445b;--text:#eff3fa;--muted:#b7c4d7}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+    header{padding:16px 24px;border-bottom:1px solid var(--line)}
+    h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}
+    p{margin:0 0 10px;color:var(--muted)}header p{margin:0}
+    main{display:grid;grid-template-columns:minmax(0,1fr) 340px}
+    #view{height:calc(100vh - 84px);min-height:460px;position:relative;overflow:hidden}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    aside{padding:18px;background:var(--panel);border-left:1px solid var(--line)}
+    .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    button{font:inherit;color:inherit;background:#24334a;border:1px solid #536782;border-radius:6px;padding:6px 10px;cursor:pointer}
+    button[aria-pressed=true]{background:#354967;border-color:#a9c4e7}
+    label{display:flex;justify-content:space-between;gap:8px}
+    input{width:100%;accent-color:#88b8f5;margin:5px 0 12px}
+    .legend{list-style:none;padding:0;margin:0;display:grid;gap:4px;color:var(--muted)}
+    .legend span{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px}
+    .note{padding:10px;border:1px solid var(--line);border-radius:6px}
+    .badge{position:absolute;bottom:12px;left:12px;margin:0;background:#111827e6;padding:6px 10px;border-radius:6px;pointer-events:none}
+    .error{position:absolute;inset:24px auto auto 24px}
+    @media(max-width:800px){main{grid-template-columns:1fr}#view{height:60vh;min-height:330px}aside{border-left:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hombro de dos ejes con FEETECH SCS15-C022</h1>
+    <p>Dos giros independientes por hombro · montaje a escala esquemática</p>
+  </header>
+  <main>
+    <section id="view" aria-label="Montaje 3D de ambos ejes">
+      <p class="badge">Arrastra para girar la vista · rueda para acercar</p>
+      <p id="error" class="error" hidden>El visor requiere WebGL y acceso a la biblioteca Three.js por internet.</p>
+    </section>
+    <aside>
+      <div class="buttons" aria-label="Vistas del montaje">
+        <button id="detail" aria-pressed="true">Detalle del hombro</button>
+        <button id="overview" aria-pressed="false">Conjunto</button>
+        <button id="neutral">Poner giros a cero</button>
+      </div>
+      <label for="angle">Eje 1 · delante y atrás <output id="angleValue">0°</output></label>
+      <input id="angle" type="range" min="-45" max="45" value="0">
+      <label for="opening">Eje 2 · apertura lateral <output id="openingValue">22°</output></label>
+      <input id="opening" type="range" min="-20" max="45" value="22">
+      <label for="explode">Separación de piezas <output id="explodeValue">0 %</output></label>
+      <input id="explode" type="range" min="0" max="100" value="0">
+      <label for="inset">Retranqueo del primer eje <output id="insetValue">30 mm</output></label>
+      <input id="inset" type="range" min="20" max="45" value="30">
+      <p class="note" id="clearance" aria-live="polite"></p>
+      <h2>Qué gira y qué queda fijo</h2>
+      <ul class="legend">
+        <li><span style="background:#45484d"></span>Perfil 2040 · gris mate</li>
+        <li><span style="background:#df8631"></span>Servo 1 · fijo al perfil</li>
+        <li><span style="background:#dc79ac"></span>Servo 2 · unido al puente de la U1</li>
+        <li><span style="background:#3b82b8"></span>Adaptadores de los servos · propuesta</li>
+        <li><span style="background:#101114"></span>U1 y U2 · OT3657 seleccionada en ambos ejes</li>
+        <li><span style="background:#f0c928"></span>Apoyos integrados de los servos</li>
+        <li><span style="background:#d92332"></span>Salida motriz y eje pasivo · coaxiales</li>
+        <li><span style="background:#24a36b"></span>Tuercas de perfil · verde</li>
+      </ul>
+      <h2>Comprobaciones de encaje</h2>
+      <p>Los ejes forman 90°. En reposo, sus centros están separados 54 mm en vertical. La primera horquilla mueve el módulo completo del segundo eje. La segunda horquilla es la interfaz para el futuro brazo.</p>
+      <p>Cada horquilla se une por un ala al disco de salida del servo y por la otra al disco del apoyo pasivo. FEETECH dibuja 46,5 mm para el conjunto con ambos discos.</p>
+      <p>Los 47,5 mm entre alas son una hipótesis del visor. Queda por medir el hueco de la OT3657 y comprobar el patrón de fijación a cada disco. Los calces, el adaptador y los ángulos de giro son de estudio.</p>
+    </aside>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+  (() => {
+    const byId = id => document.getElementById(id);
+    const view = byId('view');
+    if (!window.THREE || !THREE.OrbitControls) {
+      byId('error').hidden = false;
+      return;
+    }
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      byId('error').hidden = false;
+      return;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    view.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111827);
+    const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    const root = new THREE.Group();
+    scene.add(root);
+    scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x323b47, 1.65));
+    const key = new THREE.DirectionalLight(0xffffff, 1.7);
+    key.position.set(250, 360, 300);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xaccbfa, 0.65);
+    fill.position.set(-250, -100, -250);
+    scene.add(fill);
+
+    function material(color, roughness = 0.7) {
+      return new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.18 });
+    }
+    const colors = {
+      profile: material(0x45484d, 0.95), slot: material(0x292c30), fork: material(0x101114),
+      motor: material(0xdf8631), motorCap: material(0xab551e),
+      motor2: material(0xdc79ac), motor2Cap: material(0xa4497e), axis: material(0xd92332),
+      nut: material(0x24a36b), bearing: material(0xf0c928), adapter: material(0x3b82b8),
+      bracket: material(0x9563c4), fastener: material(0xc4cbd3), shim: material(0x20b8b3)
+    };
+    function group(name, parent = root) {
+      const result = new THREE.Group();
+      result.name = name;
+      parent.add(result);
+      return result;
+    }
+    function mesh(name, geometry, position, surface, parent) {
+      const result = new THREE.Mesh(geometry, surface);
+      result.name = name;
+      result.position.set(...position);
+      parent.add(result);
+      return result;
+    }
+    function box(name, size, position, surface, parent = root) {
+      return mesh(name, new THREE.BoxGeometry(...size), position, surface, parent);
+    }
+    function cylinder(name, radius, length, position, surface, parent, axis = 'x', sides = 32) {
+      const result = mesh(name, new THREE.CylinderGeometry(radius, radius, length, sides), position, surface, parent);
+      if (axis === 'x') result.rotation.z = Math.PI / 2;
+      return result;
+    }
+
+    box('Columna 4040 × 400', [40, 400, 40], [0, 0, 0], colors.profile);
+    for (const sign of [-1, 1]) {
+      box('Perfil 2040 × 200', [200, 40, 20], [sign * 120, 180, 0], colors.profile);
+      for (const face of [-1, 1]) {
+        box('Ranura B6 esquemática', [200, 1.3, 0.15], [sign * 120, 180, face * 10.1], colors.slot);
+        const y = 180 + face * 20;
+        box('Escuadra BR20STS', [25, 2, 20], [sign * 32.5, y, 0], colors.bracket);
+        box('Ala vertical BR20STS', [2, 20, 20], [sign * 21, y - face * 9, 0], colors.bracket);
+        cylinder('Cabeza M5', 4, 2, [sign * 32.5, y + face * 2, 0], colors.fastener, root, 'y');
+        cylinder('Tuerca B6', 4, 2, [sign * 32.5, y - face * 1.5, 0], colors.nut, root, 'y', 6);
+      }
+    }
+
+    const dimensions = {
+      shoulderEnd: 220,
+      pivotHeight: 141,
+      motorBody: [38.5, 20.2, 40.2],
+      supportSpan: 46.5,
+      forkGap: 47.5,
+      forkWall: 2,
+      headHeight: 1.5,
+      secondAxisDrop: 54
+    };
+    const forkEdge = dimensions.forkGap / 2 + dimensions.forkWall + dimensions.headHeight;
+
+    function forkCheek(parent, x) {
+      // Perfil simplificado de la OT3657. La abertura central es visible desde ambos lados.
+      const outline = new THREE.Shape();
+      outline.moveTo(-11, -34);
+      outline.lineTo(11, -34);
+      outline.lineTo(11, 0);
+      outline.absarc(0, 0, 11, 0, Math.PI, false);
+      outline.closePath();
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, 4.5, 0, Math.PI * 2, true);
+      outline.holes.push(hole);
+      const geometry = new THREE.ExtrudeGeometry(outline, { depth: dimensions.forkWall, bevelEnabled: false });
+      geometry.translate(0, 0, -dimensions.forkWall / 2);
+      geometry.rotateY(-Math.PI / 2);
+      mesh('Ala móvil OT3657 (cotas supuestas)', geometry, [x, 0, 0], colors.fork, parent);
+    }
+
+    function createAxis(parent, second = false) {
+      const shell = second ? colors.motor2 : colors.motor;
+      const cap = second ? colors.motor2Cap : colors.motorCap;
+      const support = group(second ? 'Adaptador del servo 2 al puente de U1' : 'Soporte fijo al perfil 2040', parent);
+      box('Placa superior del soporte', [42, 3, 55], [0, 17.5, 10], colors.adapter, support);
+      const fixingPoints = second ? [[-6, -12], [-6, 12], [6, -12], [6, 12]] : [[-14, 0], [14, 0]];
+      for (const [x, z] of fixingPoints) {
+        cylinder(second ? 'Tornillo de interfaz U1 (propuesto)' : 'Tornillo a ranura B6',
+          second ? 2.8 : 3.6, 2.5, [x, 14.75, z], colors.fastener, support, 'y');
+      }
+      for (const z of [-13.6, 33.6]) {
+        box('Ala fija frente a oreja del servo', [2.5, 26, 7], [10.85, 4.5, z], colors.adapter, support);
+      }
+
+      const motor = group(second ? 'Servo 2 FEETECH SCS15-C022' : 'Servo 1 FEETECH SCS15-C022', parent);
+      box('Cuerpo SCS15', dimensions.motorBody, [0, 0, 10], shell, motor);
+      for (const face of [-1, 1]) {
+        cylinder('Carcasa del apoyo', 8.4, 0.75, [face * 19.625, 0, 0], cap, motor);
+        cylinder(face > 0 ? 'Apoyo lado motor' : 'Apoyo pasivo integrado', 7.6, 2, [face * 21, 0, 0], colors.bearing, motor);
+      }
+      for (const z of [-13.6, 33.6]) {
+        box('Oreja de fijación del servo', [2.5, 20.2, 7], [8.35, 0, z], cap, motor);
+        for (const y of [-4.9, 4.9]) {
+          cylinder('Fijación de la oreja (patrón ilustrativo)', 1.75, 1, [6.6, y, z], colors.fastener, motor);
+        }
+      }
+      box('Conector TTL (posición aproximada)', [7, 4, 2], [-6, 5, 31], colors.slot, motor);
+      const cablePath = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-6, 5, 31), new THREE.Vector3(-6, 6, 37),
+        new THREE.Vector3(-6, 14, 42), new THREE.Vector3(-6, 21, 41)
+      ]);
+      mesh('Reserva para cable TTL', new THREE.TubeGeometry(cablePath, 16, 0.9, 8), [0, 0, 0], colors.slot, motor);
+
+      const drive = group('Disco de salida 25T', parent);
+      const idler = group('Disco del apoyo pasivo', parent);
+      const pivot = group(second ? 'Segundo giro perpendicular' : 'Primer giro', parent);
+      const fork = group(second ? 'Horquilla móvil U2 OT3657' : 'Horquilla móvil U1 OT3657', pivot);
+      box('Puente móvil', [dimensions.forkGap + 2 * dimensions.forkWall, 2, 22], [0, -34, 0], colors.fork, fork);
+      for (const face of [-1, 1]) {
+        const endDisk = face > 0 ? drive : idler;
+        cylinder('Eje de giro', 2.95, 3.3, [face * 21.35, 0, 0], colors.axis, endDisk);
+        cylinder('Disco de montaje', 9.2, 1.25, [face * (dimensions.supportSpan / 2 - 0.625), 0, 0], colors.axis, endDisk);
+        const shimWidth = (dimensions.forkGap - dimensions.supportSpan) / 2;
+        cylinder('Calce de estudio', 7, shimWidth, [face * (dimensions.supportSpan / 2 + shimWidth / 2), 0, 0], colors.shim, endDisk);
+        forkCheek(fork, face * (dimensions.forkGap / 2 + dimensions.forkWall / 2));
+        for (const [y, z] of [[6.7, 0], [0, 6.7], [-6.7, 0], [0, -6.7]]) {
+          cylinder('Tornillo al disco (patrón ilustrativo)', 1.65, 4,
+            [face * (forkEdge - 2), y, z], colors.fastener, fork);
+        }
+      }
+      return { motor, drive, idler, pivot, fork };
+    }
+
+    function createJoint(sign) {
+      const assembly = group(sign > 0 ? 'Hombro derecho' : 'Hombro izquierdo');
+      assembly.scale.x = sign;
+      const first = createAxis(assembly);
+      const secondMount = group('Módulo perpendicular unido a U1', first.fork);
+      secondMount.rotation.y = -Math.PI / 2;
+      const second = createAxis(secondMount, true);
+      return { sign, assembly, first, secondMount, second };
+    }
+
+    const joints = [-1, 1].map(createJoint);
+    const inset = byId('inset');
+    const angle = byId('angle');
+    const opening = byId('opening');
+    const explode = byId('explode');
+    let detail = true;
+    function layoutAxis(axis, rotation, separation) {
+      axis.motor.position.y = -26 * separation;
+      axis.drive.position.set(18 * separation, -26 * separation, 0);
+      axis.idler.position.set(-18 * separation, -26 * separation, 0);
+      axis.pivot.position.y = -26 * separation;
+      axis.pivot.rotation.x = THREE.MathUtils.degToRad(rotation);
+      axis.fork.position.y = -35 * separation;
+    }
+
+    function layout() {
+      const inward = Number(inset.value);
+      const separation = Number(explode.value) / 100;
+      const rotation = Number(angle.value);
+      const openingAngle = Number(opening.value);
+      for (const joint of joints) {
+        joint.assembly.position.set(joint.sign * (dimensions.shoulderEnd - inward), dimensions.pivotHeight, 0);
+        layoutAxis(joint.first, rotation, separation);
+        joint.secondMount.position.y = -dimensions.secondAxisDrop - 16 * separation;
+        layoutAxis(joint.second, openingAngle, separation);
+      }
+      byId('insetValue').value = inward + ' mm';
+      byId('angleValue').value = rotation + '°';
+      byId('openingValue').value = openingAngle + '°';
+      byId('explodeValue').value = explode.value + ' %';
+      const margin = inward - forkEdge;
+      const distance = Math.abs(margin).toFixed(1).replace('.', ',');
+      byId('clearance').textContent = margin >= 0
+        ? 'El primer eje conserva ' + distance + ' mm de margen hasta el extremo del perfil según el dibujo. La U2 puede salir de esa proyección al abrirse.'
+        : 'La U1 o su tornillería sobresalen hasta ' + distance + ' mm del perfil según el dibujo.';
+    }
+    function setView(close) {
+      detail = close;
+      if (detail) {
+        const x = dimensions.shoulderEnd - Number(inset.value);
+        const separation = Number(explode.value) / 100;
+        controls.target.set(x, 105 - 62 * separation, 6);
+        camera.position.copy(controls.target).add(
+          new THREE.Vector3(170, 106, 199).multiplyScalar(1 + 0.55 * separation)
+        );
+      } else {
+        camera.position.set(555, 335, 600);
+        controls.target.set(0, 15, 0);
+      }
+      byId('detail').setAttribute('aria-pressed', String(detail));
+      byId('overview').setAttribute('aria-pressed', String(!detail));
+      controls.update();
+    }
+    for (const input of [angle, opening, explode, inset]) input.addEventListener('input', layout);
+    explode.addEventListener('change', () => {
+      if (detail) setView(true);
+    });
+    byId('neutral').onclick = () => {
+      angle.value = '0';
+      opening.value = '0';
+      layout();
+    };
+    byId('detail').onclick = () => setView(true);
+    byId('overview').onclick = () => setView(false);
+    function resize() {
+      camera.aspect = view.clientWidth / view.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(view.clientWidth, view.clientHeight, false);
+    }
+    new ResizeObserver(resize).observe(view);
+    layout();
+    resize();
+    setView(true);
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  })();
+  </script>
+</body>
+</html>

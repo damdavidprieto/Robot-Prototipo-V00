@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base móvil modular — propuesta 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1520;--panel:#172231;--line:#34465d;--text:#eef4fa;--muted:#a9b9cb;--accent:#79b8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:15px 20px;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0 0 3px}header p{margin:0;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:calc(100vh - 70px)}#stage{position:relative;min-height:640px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1c2a3b,#0e1520 72%)}canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+.badge{position:absolute;left:12px;bottom:10px;background:#0c1420dd;color:#d8e4f2;border:1px solid #45556a;border-radius:7px;padding:7px 10px;pointer-events:none;font-size:12px}
+aside{padding:16px 18px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;max-height:calc(100vh - 70px)}h2{font-size:14px;margin:16px 0 8px;color:#dbe8f7}.controls{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}button{background:#26374c;color:var(--text);border:1px solid #536983;border-radius:6px;padding:7px 9px;font:inherit;cursor:pointer}button:hover{background:#344c68}label{display:flex;justify-content:space-between;gap:10px;color:#d4dfeb;margin-top:10px}input[type=range]{width:100%;accent-color:var(--accent);margin:5px 0 8px}.check{display:flex;gap:8px;align-items:center;color:var(--muted);margin:7px 0}.check input{accent-color:var(--accent)}
+.box{border:1px solid var(--line);border-radius:7px;padding:10px;margin:9px 0;background:#101a27;color:var(--muted)}.box strong{color:var(--text)}.status{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;margin-left:4px;border:1px solid}.prop{color:#ffd28b;border-color:#946934;background:#4b371a44}.cand{color:#9dd5ff;border-color:#437ba2;background:#17354a66}.ok{color:#9be5be;border-color:#357958;background:#163b2a66}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:5px;color:var(--muted)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}.small{font-size:12px;color:var(--muted)}.dim{color:#bed0e1}.metric{display:grid;grid-template-columns:1fr auto;gap:3px 12px}.warn{border-left:3px solid #e8b24c;padding-left:9px;color:#e6d5b5}
+@media(max-width:850px){main{grid-template-columns:1fr}#stage{height:64vh;min-height:380px}aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><h1>Base móvil modular — propuesta de montaje</h1><p>Vista esquemática 3D. Gris mate: perfiles; batería y tracción siguen como propuestas/candidatas, no como selección final.</p></header>
+<main>
+<section id="stage" aria-label="Modelo 3D esquemático de la base del robot"><canvas id="view"></canvas><div class="badge">Arrastra para orbitar · rueda para zoom · gira la columna con el control</div></section>
+<aside>
+ <div class="controls"><button id="iso">Isométrica</button><button id="top">Superior</button><button id="reset">Restablecer vista</button></div>
+ <label for="yaw">Giro de columna <output id="yawv">0°</output></label><input id="yaw" type="range" min="-90" max="90" value="0">
+ <label for="explode">Extraer batería/tapa <output id="exv">0 %</output></label><input id="explode" type="range" min="0" max="100" value="0">
+ <label class="check"><input id="support" type="checkbox" checked>Mostrar triángulo de apoyo</label>
+ <label class="check"><input id="upper" type="checkbox" checked>Mostrar columna de referencia</label>
+ <h2>Propuesta geométrica</h2>
+ <div class="box"><strong>Huella y equilibrio.</strong> Bastidor nominal de 400 × 400 mm. Las ruedas motrices quedan simétricas, con centros separados 440 mm; la rueda loca va detrás. El centroide geométrico del triángulo de apoyo coincide con el eje de columna. Un cassette de referencia queda bajo y centrado; la estabilidad real requiere pesaje y pruebas.</div>
+ <div class="metric small"><span>Ruedas motrices</span><span>2 × Ø80 mm</span><span>Velocidad habitual / límite</span><span>0,3 / 0,6 m/s</span><span>Pendiente mínima deseada</span><span>10°</span><span>Umbilical</span><span>3 m</span><span>Giro de columna</span><span>180° limitados</span></div>
+ <h2>Piezas y estado</h2>
+ <ul class="legend">
+  <li><i style="background:#343a41"></i>5 perfiles 2040: laterales, frente y trasera partida <span class="status prop">propuesta</span></li>
+  <li><i style="background:#171a1e"></i>Rueda loca orientable en la zona trasera <span class="status prop">por elegir</span></li>
+  <li><i style="background:#20242a"></i>Ruedas Cytron WL‑SPG‑80, Ø80 <span class="status cand">candidatas</span></li>
+  <li><i style="background:#d69b4e"></i>2 NFP‑GM37‑555‑EN con encoder <span class="status cand">provisionales</span></li>
+  <li><i style="background:#32a9a0"></i>Envolvente de referencia LiFePO₄ 100 Ah <span class="status prop">no seleccionada</span></li>
+  <li><i style="background:#d9bd45"></i>Plataforma giratoria + actuador <span class="status prop">sin modelo elegido</span></li>
+  <li><i style="background:#df8b3d"></i>Entrada trasera del umbilical y lazo de servicio <span class="status prop">trazado conceptual</span></li>
+ </ul>
+ <h2>Vista del montaje</h2>
+ <p class="small">El eje motriz se sitúa 60 mm hacia el frente del centro de la base y la rueda loca 120 mm hacia atrás. Así, el centro geométrico del triángulo de apoyo coincide con el eje de la columna. Los motores quedan simétricos; el hueco trasero de 260 mm permite proponer la extracción longitudinal del cassette de 260 × 168 × 220 mm, tras retirar la tapa. Corresponde a una envolvente de referencia comercial LiFePO₄ de 12,8 V / 100 Ah, unos 10 kg; no está seleccionada ni demuestra la autonomía.</p>
+ <p class="small">La columna se representa con el perfil 4040 × 400 mm del proyecto. La plataforma tiene giro limitado de −90° a +90° y el cable cruza por el centro con un bucle flexible; no se presupone giro continuo ni se ha seleccionado el rodamiento/actuador.</p>
+ <div class="box warn"><strong>Equilibrio y autonomía aún no certificados.</strong> El diseño baja y centra la envolvente de referencia. Quedan unos 24 mm nominales entre su parte superior y la placa del plato; habrá que comprobar tolerancias. La capacidad de 100 Ah no demuestra 24 h con 12 h acumuladas de movimiento. Faltan consumos reales, reserva energética, masa final y compatibilidad eléctrica; el centro de masas debe medirse y quedar dentro del triángulo en varias posturas de los brazos y la columna.</div>
+ <div class="box warn"><strong>Interfaces por comprobar.</strong> El motor candidato no tiene confirmada aquí la forma/longitud del eje; la rueda requiere eje D de 6 mm. La rueda no publica carga admisible. El cassette, sus contactos, la tapa, los soportes de motor y el giro de columna son diseños preliminares.</div>
+ <p class="small dim">Escala de estudio: bastidor 400 × 400 mm nominal, rueda Ø80 mm. El cable de 3 m se acorta en el dibujo para que quepa. La geometría de perfiles, longitudes de corte y fijaciones no es un plano de fabricación.</p>
+</aside>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const ui={yaw:document.getElementById('yaw'),yawv:document.getElementById('yawv'),ex:document.getElementById('explode'),exv:document.getElementById('exv'),support:document.getElementById('support'),upper:document.getElementById('upper')};
+let az=.78,el=.48,zoom=1,drag=null,topView=false;
+const V=(x,y,z)=>({x,y,z});
+const shade=(hex,k)=>{let n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(r)},${f(g)},${f(b)})`};
+function meshBox(out,name,c,s,color,opts={}){
+ const [sx,sy,sz]=s,[x,y,z]=[c.x,c.y,c.z],hx=sx/2,hy=sy/2,hz=sz/2;
+ const p=[V(x-hx,y-hy,z-hz),V(x+hx,y-hy,z-hz),V(x+hx,y+hy,z-hz),V(x-hx,y+hy,z-hz),V(x-hx,y-hy,z+hz),V(x+hx,y-hy,z+hz),V(x+hx,y+hy,z+hz),V(x-hx,y+hy,z+hz)];
+ const f=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]];
+ for(let i=0;i<f.length;i++)out.push({name,color,alpha:opts.alpha??1,rot:!!opts.rot,pts:f[i].map(j=>p[j]),edge:opts.edge!==false});
+}
+function meshCylinder(out,name,c,r,len,color,axis='z',opts={}){
+ const n=24,lo=[],hi=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,co=Math.cos(a)*r,si=Math.sin(a)*r;
+  if(axis==='z'){lo.push(V(c.x+co,c.y+si,c.z-len/2));hi.push(V(c.x+co,c.y+si,c.z+len/2))}
+  else{lo.push(V(c.x+co,c.y-len/2,c.z+si));hi.push(V(c.x+co,c.y+len/2,c.z+si))}}
+ for(let i=0;i<n;i++){const j=(i+1)%n;out.push({name,color,alpha:opts.alpha??1,rot:!!opts.rot,pts:[lo[i],lo[j],hi[j],hi[i]],edge:false});}
+ out.push({name,color,alpha:opts.alpha??1,rot:!!opts.rot,pts:axis==='z'?lo:hi,edge:false},{name,color,alpha:opts.alpha??1,rot:!!opts.rot,pts:axis==='z'?hi:lo,edge:false});
+}
+function meshRingY(out,name,c,ro,ri,h,color){
+ const n=32,bo=[],bi=[],to=[],ti=[];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,co=Math.cos(a),si=Math.sin(a);bo.push(V(c.x+ro*co,c.y-h/2,c.z+ro*si));bi.push(V(c.x+ri*co,c.y-h/2,c.z+ri*si));to.push(V(c.x+ro*co,c.y+h/2,c.z+ro*si));ti.push(V(c.x+ri*co,c.y+h/2,c.z+ri*si))}
+ for(let i=0;i<n;i++){const j=(i+1)%n;out.push({name,color,alpha:1,rot:false,pts:[bo[i],bo[j],to[j],to[i]],edge:false},{name,color,alpha:1,rot:false,pts:[bi[i],ti[i],ti[j],bi[j]],edge:false},{name,color,alpha:1,rot:false,pts:[to[i],to[j],ti[j],ti[i]],edge:false},{name,color,alpha:1,rot:false,pts:[bo[i],bi[i],bi[j],bo[j]],edge:false})}
+}
+function addLine(lines,pts,color,width=2,dash=[],rot=false){lines.push({pts,color,width,dash,rot})}
+function model(){const m=[],lines=[],ex=Number(ui.ex.value)/100,yaw=Number(ui.yaw.value)*Math.PI/180;
+ // Five 2040 members: sides, front beam, two rear stubs preserving a 260 mm cassette opening; cuts/joints remain proposals.
+ const frame='#343a41';
+ meshBox(m,'Larguero lateral izquierdo',V(0,130,-190),[360,40,20],frame);
+ meshBox(m,'Larguero lateral derecho',V(0,130,190),[360,40,20],frame);
+ meshBox(m,'Travesaño delantero',V(190,130,0),[20,40,360],frame);
+ meshBox(m,'Travesaño trasero izquierdo (deja hueco para cassette)',V(-190,130,-155),[20,40,50],frame);
+ meshBox(m,'Travesaño trasero derecho (deja hueco para cassette)',V(-190,130,155),[20,40,50],frame);
+ meshBox(m,'Travesaño delantero auxiliar',V(150,130,0),[20,40,360],frame);
+ // Four proposed standoffs support the yaw deck while leaving the battery cassette removable.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  meshBox(m,'Montante de soporte del plato (propuesta)',V(sx*145,212,sz*100),[16,124,16],'#68737e');
+  meshBox(m,'Pie de montaje del plato (propuesta)',V(sx*145,154,sz*144),[20,8,100],'#7b858f');
+ }
+ // Reinforcement / rotating-table support plate.
+ meshBox(m,'Placa superior de reparto (propuesta)',V(0,279,0),[330,10,250],'#515a64');
+ // Drive units and wheels, symmetric across the centerline.
+ for(const sign of [-1,1]){
+  const z=sign*220;
+  meshCylinder(m,'Neumático WL-SPG-80 candidato',V(60,40,z),40,28,'#20242a','z');
+  meshCylinder(m,'Buje ABS de la rueda',V(60,40,z+sign*1),18,30,'#58738b','z');
+  meshCylinder(m,'Motorreductor NFP candidato',V(60,40,sign*174),18.5,62,'#d69b4e','z');
+  meshCylinder(m,'Brida/caja reductora',V(60,40,sign*207),21,8,'#8f7959','z');
+  meshBox(m,'Soporte de motor (propuesta)',V(60,58,sign*178),[74,8,42],'#7d8791');
+  meshBox(m,'Bajada del soporte de motor',V(60,86,sign*178),[8,56,8],'#7d8791');
+  meshBox(m,'Bajada del soporte de motor',V(60,94,sign*178),[8,36,8],'#7d8791');
+  // visible shaft between candidate motor and candidate wheel: dotted because fit is unverified
+  addLine(lines,[V(60,40,sign*204),V(60,40,sign*205)],'#ed6b55',2,[3,4]);
+ }
+ // Swivel caster at the rear, centered.
+ meshBox(m,'Travesaño de soporte de rueda loca',V(-150,107,0),[60,8,72],'#6b747e');
+ meshBox(m,'Unión izquierda de rueda loca',V(-178,99,-22),[8,16,8],'#6b747e');
+ meshBox(m,'Unión derecha de rueda loca',V(-178,99,22),[8,16,8],'#6b747e');
+ meshBox(m,'Placa de horquilla de rueda loca',V(-120,88,0),[52,8,42],'#5b6570');
+ meshCylinder(m,'Eje giratorio de rueda loca',V(-120,72,0),7,26,'#b2bac3','y');
+ meshBox(m,'Horquilla de rueda loca',V(-120,48,0),[40,42,8],'#606a75');
+ meshCylinder(m,'Rueda loca propuesta',V(-120,20,0),20,18,'#171a1e','z');
+ // Low, centered battery cassette and rear service hatch. The box is a study envelope only.
+ meshBox(m,'Guías inferiores del cassette',V(-5,26,0),[260,8,168],'#65737e');
+ meshBox(m,'Cassette de batería — envolvente de referencia 100 Ah',V(-ex*150,140,0),[260,220,168],'#32a9a0',{edge:true});
+ meshBox(m,'Tapa de acceso posterior',V(-194-ex*70,140,0),[8,240,188],'#66818e',{alpha:.82});
+ meshBox(m,'Contactos por presión (propuesta)',V(-137-ex*18,140,-28),[8,14,8],'#d2a44a');
+ meshBox(m,'Contactos por presión (propuesta)',V(-137-ex*18,140,28),[8,14,8],'#d2a44a');
+ // Power/data inlet and shortened tether indication (3 m not to scale).
+ meshBox(m,'Entrada umbilical',V(-198,128,0),[14,28,32],'#df8b3d');
+ addLine(lines,[V(-214,128,0),V(-250,125,0),V(-280,105,18),V(-310,96,18)],'#df8b3d',4,[],false);
+ addLine(lines,[V(-310,96,18),V(-335,96,18)],'#df8b3d',3,[7,5],false);
+ // Turntable: fixed ring bearing, rotating deck and actuator are proposals.
+ meshRingY(m,'Rodamiento/plataforma giratoria — propuesta',V(0,289,0),68,29,10,'#d9bd45');
+ meshBox(m,'Plataforma giratoria',V(0,298,0),[174,8,174],'#58636e',{rot:true});
+ meshBox(m,'Placa de unión a columna',V(0,303,0),[100,10,100],'#707a84',{rot:true});
+ meshBox(m,'Motorreductor de giro (sin seleccionar)',V(-92,289,0),[42,32,38],'#df8b3d');
+ meshCylinder(m,'Piñón de giro conceptual',V(-67,298,0),13,12,'#c1a847','y');
+ meshBox(m,'Tope de giro ±90° (propuesta)',V(0,306,76),[12,14,8],'#c85b53',{rot:true});
+ // Rotating 4040 column and lightweight reference mass.
+ if(ui.upper.checked){
+  meshBox(m,'Columna 4040 × 400 mm',V(0,508,0),[40,400,40],'#454b52',{rot:true});
+  meshBox(m,'Hombros 2040 × 200 mm — referencia',V(0,670,-120),[20,40,200],'#394048',{rot:true});
+  meshBox(m,'Hombros 2040 × 200 mm — referencia',V(0,670,120),[20,40,200],'#394048',{rot:true});
+  meshBox(m,'Envolvente superior de estudio',V(0,750,0),[100,100,120],'#9ba9b8',{alpha:.24,rot:true,edge:true});
+  // faint arm references; not detailed mechanisms
+  meshBox(m,'Referencia de brazo izquierdo',V(0,670,-285),[20,20,130],'#59616b',{alpha:.48,rot:true});
+  meshBox(m,'Referencia de brazo derecho',V(0,670,285),[20,20,130],'#59616b',{alpha:.48,rot:true});
+ }
+ // 3 m tether is shortened in the viewport; show the 180-degree service loop near yaw axis.
+ const loop=[];for(let i=0;i<=20;i++){const a=i*Math.PI*2/20;loop.push(V(33*Math.cos(a),301,33*Math.sin(a)))}
+ addLine(lines,loop,'#f0a258',3,[],true);
+ // Support triangle: drive wheel contacts at x=+60, caster at x=-120; centroid lies at x=0.
+ if(ui.support.checked){
+  addLine(lines,[V(60,1,-220),V(60,1,220),V(-120,1,0),V(60,1,-220)],'#efc15e',2,[7,5],false);
+  addLine(lines,[V(-18,2,0),V(18,2,0)],'#f1f0dc',2);
+  addLine(lines,[V(0,2,-18),V(0,2,18)],'#f1f0dc',2);
+ }
+ return {m,lines,yaw};
+}
+function rotate(p,ang){const c=Math.cos(ang),s=Math.sin(ang),dx=p.x,dz=p.z;return V(dx*c+dz*s,p.y,-dx*s+dz*c)}
+function transform(p,rot,yaw){if(!rot)return p;const q=V(p.x,p.y-298,p.z),r=rotate(q,yaw);return V(r.x,r.y+298,r.z)}
+function project(p,rot,yaw,w,h,scale){const q=transform(p,rot,yaw),ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);const u=q.x*ca-q.z*sa,d=q.x*sa+q.z*ca,v=q.y*ce-d*se,dep=q.y*se+d*ce;return {x:w/2+u*scale,y:h*.55-v*scale,depth:dep}}
+function resize(){const r=stage.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function draw(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const scale=Math.min(w/980,h/(ui.upper.checked?960:520))*.92*zoom;const {m,lines,yaw}=model();
+ // Floor grid
+ ctx.save();ctx.strokeStyle='#29384a';ctx.lineWidth=1;for(let k=-300;k<=300;k+=100){for(const pair of [[V(-300,0,k),V(300,0,k)],[V(k,0,-300),V(k,0,300)]]){const a=project(pair[0],false,0,w,h,scale),b=project(pair[1],false,0,w,h,scale);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}ctx.restore();
+ const faces=[];for(const o of m){const pts=o.pts.map(p=>project(p,o.rot,yaw,w,h,scale));const depth=pts.reduce((s,p)=>s+p.depth,0)/pts.length;faces.push({...o,sp:pts,depth})}
+ faces.sort((a,b)=>a.depth-b.depth);for(const f of faces){ctx.beginPath();ctx.moveTo(f.sp[0].x,f.sp[0].y);for(let i=1;i<f.sp.length;i++)ctx.lineTo(f.sp[i].x,f.sp[i].y);ctx.closePath();ctx.globalAlpha=f.alpha;const k=f.sp.length===4?.92:1.05;ctx.fillStyle=shade(f.color,k);ctx.fill();if(f.edge){ctx.strokeStyle='#0a1017';ctx.lineWidth=.7;ctx.stroke()}ctx.globalAlpha=1}
+ // cables / support polygon on top for legibility
+ for(const l of lines){ctx.beginPath();const pp=l.pts.map(p=>project(p,l.rot,yaw,w,h,scale));pp.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=l.color;ctx.lineWidth=l.width;ctx.setLineDash(l.dash);ctx.stroke();ctx.setLineDash([])}
+ // Small orientation marker
+ ctx.fillStyle='#c9d8e8';ctx.font='12px system-ui';const f=project(V(225,0,0),false,0,w,h,scale);ctx.fillText('FRENTE',f.x-30,f.y+16);
+ document.getElementById('yawv').value=ui.yaw.value+'°';document.getElementById('exv').value=ui.ex.value+' %';
+}
+ui.yaw.addEventListener('input',draw);ui.ex.addEventListener('input',draw);ui.support.addEventListener('change',draw);ui.upper.addEventListener('change',draw);
+document.getElementById('iso').onclick=()=>{az=.78;el=.48;topView=false;draw()};document.getElementById('top').onclick=()=>{az=0;el=1.35;topView=true;draw()};document.getElementById('reset').onclick=()=>{az=.78;el=.48;zoom=1;ui.yaw.value=0;ui.ex.value=0;ui.upper.checked=true;ui.support.checked=true;draw()};
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;az+=dx*.008;el=Math.max(-.2,Math.min(1.45,el+dy*.006));draw()});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom*(e.deltaY<0?1.08:.92)));draw()},{passive:false});window.addEventListener('resize',resize);resize();
+})();
+</script>
+</body>
+</html>

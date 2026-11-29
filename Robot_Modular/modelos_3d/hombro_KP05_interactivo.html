@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Robot modular · columna, unión T y hombros</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111827;--panel:#182334;--line:#35445b;--text:#e8eef7;--muted:#a9b7ca;--amber:#d3a04f;--blue:#8fa8c2;--green:#48a879;--red:#f06464}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+    header{padding:18px 22px 12px;border-bottom:1px solid var(--line)}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:var(--muted)}
+    main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:calc(100vh - 75px)}#view{position:relative;min-height:650px;overflow:hidden}canvas{display:block;width:100%;height:100%;min-height:650px}
+    aside{background:var(--panel);border-left:1px solid var(--line);padding:18px;overflow:auto}.controls{display:grid;gap:10px;margin-bottom:18px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{background:#24334a;color:var(--text);border:1px solid #52627a;border-radius:7px;padding:8px 10px;cursor:pointer}button:hover,button.active{background:#354967}label{color:var(--muted);font-size:13px}input[type=range]{width:100%;accent-color:#79aef5}input[type=checkbox]{accent-color:#79aef5}h2{font-size:15px;margin:18px 0 8px}.legend{display:grid;gap:8px}.item{display:flex;align-items:center;gap:9px;color:var(--muted)}.swatch{width:13px;height:13px;border-radius:3px;flex:none}.status{border:1px solid var(--line);border-radius:9px;padding:11px;margin:12px 0;background:#111a27}.status strong{display:block;margin-bottom:3px}.status.warn{border-color:#956b30;background:#2b2419}.status.bad{border-color:#8b4040;background:#2b1c20}.small{font-size:12px;color:var(--muted)}.dims{border-collapse:collapse;width:100%;font-size:13px}.dims td{border-bottom:1px solid var(--line);padding:6px 0;vertical-align:top}.dims td:first-child{color:var(--muted);padding-right:8px}.pill{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:2px 7px;color:var(--muted)}#hint{position:absolute;left:14px;bottom:12px;color:#dce5f0;background:#121b29d9;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;pointer-events:none}
+    @media(max-width:850px){main{grid-template-columns:1fr}#view{min-height:55vh}canvas{min-height:55vh}aside{border-left:0;border-top:1px solid var(--line)}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Robot modular: conjunto montado hasta el hombro</h1>
+    <p>Columna, unión en T y articulaciones propuestas · esquema 3D, no plano de fabricación</p>
+  </header>
+  <main>
+    <section id="view" aria-label="Vista 3D interactiva"><div id="hint">Arrastra para girar · rueda para acercar · botón derecho para desplazar</div></section>
+    <aside>
+      <div class="controls">
+        <div class="row"><button id="assembled" class="active">Montado</button><button id="exploded">Separado</button><button id="home">Vista inicial</button></div>
+        <label for="explode">Separación de piezas</label><input id="explode" type="range" min="0" max="100" value="0">
+        <div class="row"><label for="inset">Retranqueo del eje desde el extremo del hombro: <b id="insetText">25 mm</b></label><input id="inset" type="range" min="0" max="40" value="25"></div>
+        <div id="insetStatus" class="small">Ajuste provisional. El retranqueo mueve juntas U1, eje, KP05, placa y U2 para conservar la alineación.</div>
+        <label>Geometría para comprobar interferencia (supuesto, editable)</label>
+        <div class="row"><label for="gap">Hueco interior de U1: <b id="gapText">20 mm</b></label><input id="gap" type="range" min="18" max="32" value="20"></div>
+        <div class="row"><input id="collision" type="checkbox" checked><label for="collision">Resaltar posible choque U1/KP05</label></div>
+      </div>
+      <div id="collisionStatus" class="status bad"><strong>Posible interferencia geométrica</strong>Con 20 mm de hueco supuesto en U1 y 27 mm de ancho del KP05, la interferencia teórica sería de 7 mm en total. Es una alerta condicional: la cota real de OT3657 no está publicada.</div>
+      <div class="legend">
+        <div class="item"><span class="swatch" style="background:#45484d"></span>Perfiles de aluminio 4040 y 2040 · gris mate</div>
+        <div class="item"><span class="swatch" style="background:#101114"></span>Horquillas U1 y U2 · negro</div>
+        <div class="item"><span class="swatch" style="background:#d92332"></span>Ejes DIN 931 · rojo</div>
+        <div class="item"><span class="swatch" style="background:#24a36b"></span>Tuercas DIN 985 y martillo · verde</div>
+        <div class="item"><span class="swatch" style="background:#f0c928"></span>Rodamientos KP05 · amarillo</div>
+        <div class="item"><span class="swatch" style="background:#3b82b8"></span>Placas adaptadoras · azul</div>
+        <div class="item"><span class="swatch" style="background:#9563c4"></span>Escuadras BR20STS · morado</div>
+        <div class="item"><span class="swatch" style="background:#c4cbd3"></span>Tornillos de fijación · plata</div>
+        <div class="item"><span class="swatch" style="background:#20b8b3"></span>Separadores ilustrativos · turquesa</div>
+        <div class="item"><span class="swatch" style="background:#f06464"></span>Interferencia supuesta · rojo translúcido</div>
+      </div>
+      <h2>Cotas y estado</h2>
+      <table class="dims">
+        <tr><td>Columna</td><td>Perfil 4040 × 400 mm, seleccionado</td></tr>
+        <tr><td>Hombros</td><td>2 perfiles 2040 × 200 mm, seleccionados. Ejes retraídos 25 mm desde sus extremos en esta vista</td></tr>
+        <tr><td>Unión en T</td><td>4 escuadras BR20STS, 8 tornillos M5×8 y 8 tuercas martillo M5 B6, seleccionados; validación física pendiente</td></tr>
+        <tr><td>KP05</td><td>2 unidades propuestas: 53 × 27 × 13 mm; eje 5 mm; anclajes Ø5 a 40 mm</td></tr>
+        <tr><td>Placa</td><td>60 × 40 × 3 mm, acero: propuesta; patrón KP05 representado, unión a U2 por definir</td></tr>
+        <tr><td>U1</td><td>2 horquillas OT3657, aluminio 2 mm; medidas exactas no publicadas</td></tr>
+        <tr><td>U2</td><td>2 horquillas genéricas para mostrar la idea; aún sin modelo seleccionado</td></tr>
+        <tr><td>Eje y tuerca</td><td>DIN 931 M5 × 70 candidato (rojo) + DIN 985 (verde); 54 mm lisos nominales, ajuste con el aro sin verificar</td></tr>
+        <tr><td>Movilidad</td><td>Este conjunto muestra un solo eje. El segundo eje perpendicular no está resuelto</td></tr>
+      </table>
+      <h2>Lectura mecánica</h2>
+      <div class="small">El montaje incluye la estructura definida hasta ahora: columna, hombros, unión en T y las dos uniones de hombro propuestas. La articulación mostrada con KP05 aporta un eje por lado; el segundo eje perpendicular sigue pendiente.</div>
+      <div class="small" style="margin-top:10px">La placa parece suficiente para ubicar los anclajes KP05 a 40 mm en su dimensión de 60 mm. Eso no confirma su resistencia, ni el patrón para sujetarla a U2. Modelo simplificado: el perfil no reproduce las ranuras B6 y las horquillas no son geometría CAD del fabricante.</div>
+      <p class="small"><span class="pill">ESTADO: PROPUESTA</span> No fabricar ni cargar basándose en esta vista.</p>
+    </aside>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+  (()=>{
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0x111827);
+    const view=document.getElementById('view');
+    const camera=new THREE.PerspectiveCamera(38,1,1,2000);camera.position.set(560,380,590);
+    const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;view.prepend(renderer.domElement);
+    const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,10,0);controls.enableDamping=true;
+    scene.add(new THREE.HemisphereLight(0xe8f0ff,0x242833,1.8));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(-220,360,320);scene.add(key);
+    const grid=new THREE.GridHelper(600,60,0x41516a,0x29364a);grid.position.y=-205;scene.add(grid);
+    const mat=(c,rough=.65,metal=.2)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+    const mats={profile:mat(0x45484d,.96,.03),slot:mat(0x292c30,.98,.02),u:mat(0x101114,.72,.28),axis:mat(0xd92332,.42,.45),nut:mat(0x24a36b,.58,.25),bearing:mat(0xf0c928,.52,.28),plate:mat(0x3b82b8,.7,.38),angle:mat(0x9563c4,.65,.35),screw:mat(0xc4cbd3,.42,.62),washer:mat(0x20b8b3,.45,.35),hole:mat(0x121519,.95,.05),collision:new THREE.MeshStandardMaterial({color:0xf06464,transparent:true,opacity:.78,roughness:.8})};
+    const root=new THREE.Group();scene.add(root);
+    function group(name,parent=root){const g=new THREE.Group();g.name=name;parent.add(g);return g}
+    function box(name,size,pos,material,parent=root){const o=new THREE.Mesh(new THREE.BoxGeometry(...size),material);o.name=name;o.position.set(...pos);parent.add(o);return o}
+    function cyl(name,r,len,pos,material,axis='y',parent=root,radial=32){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,radial),material);o.name=name;o.position.set(...pos);if(axis==='z')o.rotation.x=Math.PI/2;else if(axis==='x')o.rotation.z=Math.PI/2;parent.add(o);return o}
+    function nut(name,pos,axis='y',parent=root){return cyl(name,4.2,3.4,pos,mats.nut,axis,parent,6)}
+
+    // Estructura seleccionada: columna 4040 y dos hombros 2040.
+    const column=group('Columna 4040 x 400');
+    box('Perfil de columna 4040 x 400',[40,400,40],[0,0,0],mats.profile,column);
+    for(const x of [-6,6])for(const z of [-20.8,20.8])box('Ranura B6 simplificada',[2,400,1.2],[x,0,z],mats.slot,column);
+    const beams=[];
+    for(const sign of [-1,1]){
+      const beam=group(sign<0?'Hombro 2040 izquierdo':'Hombro 2040 derecho');
+      const cx=sign*120,y=180;
+      box('Perfil 2040 x 200',[200,40,20],[cx,y,0],mats.profile,beam);
+      for(const z of [-10.8,10.8])box('Ranura B6 simplificada',[200,1.2,1.2],[cx,y,z],mats.slot,beam);
+      beams.push(beam);
+    }
+    // Cuatro escuadras de la T: dos en cada lado, con fijaciones M5 esquemáticas.
+    for(const sign of [-1,1])for(const upper of [true,false]){
+      const y=upper?199:161, verticalY=upper?190:170;
+      const bracket=group('BR20STS '+(sign<0?'izquierda ':'derecha ')+(upper?'superior':'inferior'));
+      box('Ala horizontal escuadra',[26,2,20],[sign*31,y,0],mats.angle,bracket);
+      box('Ala vertical escuadra',[2,20,20],[sign*21,verticalY,0],mats.angle,bracket);
+      // Dos M5 por escuadra y sus tuercas verdes; se omiten tolerancias y ranuras reales.
+      cyl('Tornillo M5x8',2.7,8,[sign*31,upper?204:156,0],mats.screw,'y',bracket);
+      cyl('Tornillo M5x8',2.7,8,[sign*(upper?25:25),verticalY,0],mats.screw,'x',bracket);
+      nut('Tuerca martillo M5 B6',[sign*31,upper?197:163,0],'y',bracket);
+      nut('Tuerca martillo M5 B6',[sign*(upper?17:17),verticalY,0],'x',bracket);
+    }
+
+    const joints=[];
+    const gapSlider=document.getElementById('gap'),insetSlider=document.getElementById('inset');
+    for(const sign of [-1,1]){
+      const assembly=group(sign<0?'Articulación izquierda':'Articulación derecha');
+      assembly.position.set(sign*(220-(+insetSlider.value)),162,0);if(sign<0)assembly.scale.x=-1;
+      const U1=group('U1 OT3657 aproximada',assembly);
+      const gap=+gapSlider.value,wall=2,sideZ=gap/2+wall/2;
+      box('Puente U1',[42,2,gap+2*wall],[0,-3,0],mats.u,U1);
+      const cheek1=box('Ala U1 exterior',[42,36,2],[0,-21,-sideZ],mats.u,U1);
+      const cheek2=box('Ala U1 exterior',[42,36,2],[0,-21,sideZ],mats.u,U1);
+      // Las marcas de agujero son esquemáticas; posición y diámetro reales pendientes.
+      for(const z of [-sideZ-1.1,sideZ+1.1])cyl('Marca de agujero U1',3,.4,[0,-34,z],mats.hole,'z',U1);
+      const axleGroup=group('Eje DIN 931 M5 x 70 candidato',U1);
+      cyl('Vástago DIN 931',2.5,70,[0,-34,0],mats.axis,'z',axleGroup);
+      cyl('Cabeza hexagonal del eje DIN 931',4.3,3.5,[0,-34,-36.5],mats.axis,'z',axleGroup,6);
+      nut('Tuerca DIN 985 M5',[0,-34,36],'z',axleGroup);
+      // Alerta de interferencia según 27 mm de ancho publicado del KP05 frente al hueco supuesto de U1.
+      const conflict=group('Interferencia supuesta',assembly);
+      for(const z of [-sideZ,sideZ])box('Volumen de posible choque',[20,16,1],[0,-34,z],mats.collision,conflict);
+      const KP=group('Rodamiento KP05 candidato',assembly);
+      box('Base KP05, envolvente 53 x 27',[53,3,27],[0,-39,0],mats.bearing,KP);
+      cyl('Cuerpo circular KP05, simplificado',6.5,27,[0,-34,0],mats.bearing,'z',KP);
+      cyl('Abertura de eje KP05, visual',2.8,28,[0,-34,0],mats.hole,'z',KP);
+      const plate=group('Placa adaptadora 60 x 40 x 3 propuesta',assembly);
+      box('Placa adaptadora',[60,3,40],[0,-42,0],mats.plate,plate);
+      for(const x of [-20,20]){
+        cyl('Tornillo de fijación KP05',2.5,7,[x,-37,0],mats.screw,'y',plate);
+        cyl('Agujero placa esquemático',2.5,.5,[x,-40.2,0],mats.hole,'y',plate);
+      }
+      const U2=group('U2 sin modelo seleccionado',assembly);
+      box('Travesaño U2',[60,3,40],[0,-45,0],mats.u,U2);
+      box('Ala U2',[3,47,40],[-28.5,-70.5,0],mats.u,U2);
+      box('Ala U2',[3,47,40],[28.5,-70.5,0],mats.u,U2);
+      // Retenedores internos/espaciadores aún no dimensionados: se dibujan en turquesa como propuesta.
+      for(const z of [-14,14]){const spacer=new THREE.Mesh(new THREE.TorusGeometry(3.2,.75,8,28),mats.washer);spacer.name='Arandela o separador propuesto';spacer.position.set(0,-34,z);assembly.add(spacer)}
+      joints.push({sign,assembly,U1,cheek1,cheek2,KP,plate,U2,conflict});
+    }
+
+    function setExplode(v){const f=v/100;for(const j of joints){j.KP.position.y=-42*f;j.plate.position.y=-40*f;j.U2.position.y=-38*f;j.conflict.position.y=-42*f}document.getElementById('explode').value=v;document.getElementById('assembled').classList.toggle('active',v===0);document.getElementById('exploded').classList.toggle('active',v===100)}
+    setExplode(0);
+    const explode=document.getElementById('explode');explode.addEventListener('input',()=>setExplode(+explode.value));document.getElementById('assembled').onclick=()=>setExplode(0);document.getElementById('exploded').onclick=()=>setExplode(100);
+    document.getElementById('home').onclick=()=>{camera.position.set(560,380,590);controls.target.set(0,10,0);controls.update()};
+    function updateInset(){const v=+insetSlider.value;document.getElementById('insetText').textContent=v+' mm';const status=document.getElementById('insetStatus');for(const j of joints)j.assembly.position.x=j.sign*(220-v);if(v>=21){status.textContent='Con el ancho de U1 aproximado de 42 mm, a '+v+' mm de retranqueo su borde exterior queda '+(v-21)+' mm dentro del extremo del perfil. Es geométrico y provisional.'}else{status.textContent='Con el ancho de U1 aproximado de 42 mm, a '+v+' mm de retranqueo sobresaldría '+(21-v)+' mm del extremo del perfil. La dimensión real de OT3657 falta medir.'}}insetSlider.addEventListener('input',updateInset);updateInset();
+    function updateGap(){const v=+gapSlider.value,over=27-v;document.getElementById('gapText').textContent=v+' mm';const status=document.getElementById('collisionStatus');
+      for(const j of joints){const z=v/2+1; j.cheek1.position.z=-z;j.cheek2.position.z=z;j.U1.children[0].scale.z=(v+4)/24;const red1=j.conflict.children[0],red2=j.conflict.children[1];red1.position.z=-(v/2+over/4);red2.position.z=(v/2+over/4);red1.scale.z=Math.max(.08,over/2);red2.scale.z=Math.max(.08,over/2);j.conflict.visible=over>0&&document.getElementById('collision').checked}
+      if(over>0){status.className='status bad';status.innerHTML='<strong>Posible interferencia geométrica</strong>Con '+v+' mm de hueco supuesto en U1 y 27 mm de ancho del KP05, la interferencia teórica sería de '+over+' mm en total. Es condicional: falta la cota real de OT3657.'}else{status.className='status warn';status.innerHTML='<strong>La envolvente supuesta deja holgura</strong>El hueco supuesto alcanza '+v+' mm frente a los 27 mm del KP05. Aún faltan cotas reales, tolerancias y espacio de montaje.'}}
+    gapSlider.addEventListener('input',updateGap);document.getElementById('collision').addEventListener('change',updateGap);updateGap();
+    function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+    function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+  })();
+  </script>
+</body>
+</html>
+
