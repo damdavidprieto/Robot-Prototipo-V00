@@ -86,12 +86,13 @@
         <li><span style="background:#292d35"></span>Banda de caucho EPDM · 50 × 2 mm</li>
         <li><span style="background:#d69b4e"></span>Motorreductores NFP 90:1</li>
         <li><span style="background:#f0c928"></span>Cuatro soportes KFL003 · dos por lado</li>
-        <li><span style="background:#5393b1"></span>Buje metálico para eje Ø17 · geometría de estudio</li>
+        <li><span style="background:#5393b1"></span>Buje metálico con brida y eje Ø17 integrados · propuesta</li>
       </ul>
       <h2>Base elevada con motores protegidos</h2>
       <p class="note"><strong>97 mm</strong> de suelo a bandeja, <strong>127 mm</strong> a eje y <strong>273 mm</strong> al plato. Son cotas nominales sin carga. El despeje requerido es de 100 mm con carga.</p>
       <p>Cuerpo impreso de <strong>Ø250 mm</strong> con una tira comercial de <strong>50 mm de ancho × 2 mm de espesor</strong>. Diámetro exterior montado de <strong>254 mm</strong>. Referencia de banda <a href="https://www.greendalerubber.nl/en/epdm-skirtingboard-2x50mm" target="_blank" rel="noopener noreferrer">Greendale EP2X50BND</a>.</p>
-      <p>Abre «Tracción» y usa el deslizador para separar la goma, el aro y el buje. Las pletinas, el buje de Ø17 y la fijación de la banda quedan por validar.</p>
+      <p>En «Tracción», el motor NFP-GM37-555-1221 90:1 conecta con el buje por un alojamiento axial. El eje Ø17 forma parte del buje y gira en los dos KFL003. Usa el deslizador para separar la goma, la rueda y el buje-eje.</p>
+      <p>La salida del motor se representa como Ø6 × 12 mm provisionales. El tornillo lateral señala dónde se fijaría al plano del eje si se confirma el perfil en D. Quedan por verificar la salida real, la retención axial, la alineación y la tornillería de la brida.</p>
       <p>La rueda loca Blickle Ø80 se dibuja con un alojamiento trasero que eleva 5 mm su plano de montaje respecto a la cara inferior de la bandeja.</p>
       <p>Base de 400 × 400 mm. Las planchas inferior y superior miden 4 y 6 mm. Los laterales y la trasera de 3 mm unen las dos placas. La tapa frontal se retira para sacar el cassette.</p>
       <p>La Eementor de 20 Ah se dibuja en la posición tumbada de estudio, con 78 mm de altura. Queda por confirmar esa orientación con el fabricante. La caja conserva la envolvente para la batería mediana. Las guías, la retención y los contactos del cassette son esquemáticos.</p>
@@ -106,7 +107,7 @@
     </aside>
   </main>
   <script>
-    const wheel = Object.freeze({ bodyRadius: 125, treadThickness: 2, width: 50, rimInnerRadius: 109, hubRadius: 36, hubHalfLength: 16, boltRadius: 28 });
+    const wheel = Object.freeze({ bodyRadius: 125, treadThickness: 2, width: 50, rimInnerRadius: 109, plateThickness: 14, pilotRadius: 13, hubRadius: 36, flangeThickness: 5, boltRadius: 28 });
     const axleHeight = wheel.bodyRadius + wheel.treadThickness;
     const coaxialChassis = Object.freeze({
       footprint: 400,
@@ -125,23 +126,48 @@
       driveAxleX: 115,
       driveAxleY: axleHeight,
       wheelCenterZ: 266, // Posición de estudio para el buje metálico.
-      wheelBoreRadius: 8.5,
-      casterHeight: 102,
-      driveFlangeRadius: 21
+      casterHeight: 102
     });
     const driveLayout = Object.freeze({
-      motorShift: 12,
+      shaftRadius: 8.5,
+      motorFace: 164.5,
+      gearboxLength: 24,
+      motorBodyLength: 57,
+      encoderLength: 8,
+      motorShaftRadius: 3, // A verificar en el motor recibido.
+      motorShaftLength: 12,
+      mountThickness: 4,
+      hubEntry: 169.5,
+      hubSocketDepth: 9,
+      hubScrewAt: 174,
       supportCenters: [198, 224],
       supportRadius: 23,
       supportHalfLength: 10,
       boltOffset: 28,
-      shaftStart: 177,
       wheelTravel: 120,
-      hubTravel: 66,
-      treadTravel: 185,
-      shaftTravel: 27
+      hubTravel: 225,
+      treadTravel: 185
     });
-    const shaftEnd = coaxialChassis.wheelCenterZ + 12;
+    // El plato y los radios nacen en la cara interior del aro, como en la probeta STL.
+    const plateInside = coaxialChassis.wheelCenterZ - wheel.width / 2;
+    const plateCenter = plateInside + wheel.plateThickness / 2;
+    const flangeInside = plateInside + wheel.plateThickness;
+    const flangeOutside = flangeInside + wheel.flangeThickness;
+    const shoulderAt = plateInside - 3;
+    const socketEnd = driveLayout.hubEntry + driveLayout.hubSocketDepth;
+    const hubSection = [
+      [driveLayout.motorShaftRadius, driveLayout.hubEntry], [driveLayout.shaftRadius, driveLayout.hubEntry],
+      [driveLayout.shaftRadius, shoulderAt], [wheel.pilotRadius, shoulderAt],
+      [wheel.pilotRadius, flangeOutside], [0, flangeOutside], [0, socketEnd],
+      [driveLayout.motorShaftRadius, socketEnd], [driveLayout.motorShaftRadius, driveLayout.hubEntry]
+    ];
+    const motorSections = [
+      { name: 'Reductora 90:1', radius: 18.5, length: driveLayout.gearboxLength, end: driveLayout.motorFace },
+      { name: 'Cuerpo del motor 12 V / 21 W', radius: 18.5, length: driveLayout.motorBodyLength,
+        end: driveLayout.motorFace - driveLayout.gearboxLength },
+      { name: 'Envolvente de encoder · estudio', radius: 16, length: driveLayout.encoderLength,
+        end: driveLayout.motorFace - driveLayout.gearboxLength - driveLayout.motorBodyLength }
+    ];
     const wheelBoltHoles = Array.from({ length: 4 }, (_, index) => {
       const angle = Math.PI / 4 + index * Math.PI / 2;
       return [wheel.boltRadius * Math.cos(angle), wheel.boltRadius * Math.sin(angle)];
@@ -335,14 +361,12 @@
     const x = chassis.driveAxleX;
     const axleY = chassis.driveAxleY;
     const wheelZ = chassis.wheelCenterZ;
-    const motorShift = driveLayout.motorShift;
-
 
     function addSupport(side, axial, parent) {
       const support = group('DHM KFL003 Ø17 · brida horizontal', parent);
       const z = side * axial;
       ringZ('Cuerpo del KFL003', driveLayout.supportRadius, 17.5, 14, [x, axleY, z], colors.bearing, support);
-      ringZ('Rodamiento incluido · eje Ø17', 17.5, 8.5, 2 * driveLayout.supportHalfLength,
+      ringZ('Rodamiento incluido · eje Ø17', 17.5, driveLayout.shaftRadius, 2 * driveLayout.supportHalfLength,
         [x, axleY, z], colors.fastener, support);
       for (const earSide of [-1, 1]) {
         const earX = x + earSide * driveLayout.boltOffset;
@@ -356,40 +380,60 @@
       const z = side * wheelZ;
       const printed = group('Cuerpo impreso en PETG · Ø250 mm', parent);
       ringZ('Aro para banda de 50 mm', wheel.bodyRadius, wheel.rimInnerRadius, wheel.width, [x, axleY, z], colors.rim, printed);
-      ringZ('Plato central impreso · taladros ilustrativos', 40, 13, 12, [x, axleY, z], colors.rim, printed, wheelBoltHoles);
+      ringZ('Plato PETG con cuatro taladros propuestos', 40, wheel.pilotRadius, wheel.plateThickness,
+        [x, axleY, side * plateCenter], colors.rim, printed, wheelBoltHoles);
       for (let i = 0; i < 6; i++) {
         const angle = i * Math.PI / 3;
-        const spoke = box('Radio impreso', [75, 14, 14],
-          [x + 74 * Math.cos(angle), axleY + 74 * Math.sin(angle), z], colors.rim, printed);
+        const spoke = box('Radio impreso', [75, 14, wheel.plateThickness],
+          [x + 74 * Math.cos(angle), axleY + 74 * Math.sin(angle), side * plateCenter], colors.rim, printed);
         spoke.rotation.z = angle;
-      }
-      const hub = group('Buje metálico Ø17 · propuesta', parent);
-      ringZ('Cubo metálico con alojamiento Ø17', 13, chassis.wheelBoreRadius, 2 * wheel.hubHalfLength, [x, axleY, z], colors.hub, hub);
-      ringZ('Brida metálica atornillada al cuerpo', wheel.hubRadius, chassis.wheelBoreRadius, 5,
-        [x, axleY, z + side * 8.5], colors.hub, hub, wheelBoltHoles);
-      for (const [dx, dy] of wheelBoltHoles) {
-        cylinder('Cabeza de tornillo de estudio', 4, 3, [x + dx, axleY + dy, z + side * 12.5], colors.fastener, hub, 'z', 6);
       }
       const band = group('Banda comercial EPDM 50 × 2 mm', parent);
       ringZ('Banda montada · Ø254 mm', axleHeight, wheel.bodyRadius, wheel.width, [x, axleY, z], colors.tire, band);
-      return { printed, band, hub };
+      return { printed, band };
+    }
+
+    function addIntegratedHub(side, parent) {
+      const hub = group('Buje metálico con eje Ø17 integrado · propuesta', parent);
+      const profile = hubSection.map(([radius, axial]) => new THREE.Vector2(radius, axial));
+      const body = mesh('Eje Ø17, centrado Ø26 y alojamiento ciego para el motor',
+        new THREE.LatheGeometry(profile, 96), [x, axleY, 0], colors.hub, hub);
+      body.rotation.x = side * Math.PI / 2;
+      ringZ('Brida integrada Ø72 · cuatro taladros en Ø56', wheel.hubRadius, wheel.pilotRadius, wheel.flangeThickness,
+        [x, axleY, side * (flangeInside + flangeOutside) / 2], colors.hub, hub, wheelBoltHoles);
+      cylinder('Posición del tornillo lateral · fijación por confirmar', 1.8, 0.6,
+        [x, axleY + 8.2, side * driveLayout.hubScrewAt], colors.fastener, hub, 'y', 6);
+      for (const [dx, dy] of wheelBoltHoles) {
+        cylinder('Tornillo pasante M5 · vástago de estudio', 2.5, 24,
+          [x + dx, axleY + dy, side * (flangeOutside - 12)], colors.fastener, hub, 'z');
+        cylinder('Cabeza del tornillo M5', 4, 3,
+          [x + dx, axleY + dy, side * (flangeOutside + 1.5)], colors.fastener, hub, 'z', 6);
+        ringZ('Arandela de reparto sobre el PETG', 5, 2.75, 1,
+          [x + dx, axleY + dy, side * (plateInside - 0.5)], colors.fastener, hub);
+        cylinder('Tuerca autoblocante · propuesta', 4.5, 4,
+          [x + dx, axleY + dy, side * (plateInside - 3)], colors.fastener, hub, 'z', 6);
+      }
+      return hub;
     }
 
     for (const side of [-1, 1]) {
       const module = group('Tracción ' + (side > 0 ? 'derecha' : 'izquierda'), driveAssembly);
       for (const axial of driveLayout.supportCenters) addSupport(side, axial, module);
       box('Enlace esquemático de pletinas con puente 2040', [70, 6, 41], [x, axleY + 37, side * 205], colors.adapter, module);
-      cylinder('Motor NFP-GM37-555 90:1 con encoder', 18.5, 57, [x, axleY, side * (140 - motorShift)], colors.driveMotor, module, 'z');
-      cylinder('Brida de salida del reductor', chassis.driveFlangeRadius, 8, [x, axleY, side * (172.5 - motorShift)], colors.driveMotor, module, 'z');
-      ringZ('Soporte de motor dentro de la caja', 24, 13.5, 4, [x, axleY, side * (178.5 - motorShift)], colors.adapter, module);
-      box('Pie del soporte de motor', [53, 2, 12], [x, innerFloorY + 1, side * (178.5 - motorShift)], colors.adapter, module);
-      cylinder('Eje del NFP · sección ilustrativa', 3, 12, [x, axleY, side * (181.5 - motorShift)], colors.driveAxle, module, 'z');
-      cylinder('Acoplamiento flexible de estudio', 13, 20, [x, axleY, side * (188 - motorShift)], colors.hub, module, 'z');
-
-      const spindle = group('Eje independiente Ø17 · longitud de estudio', module);
-      cylinder('Eje Ø17 del acoplamiento al buje', chassis.wheelBoreRadius, shaftEnd - driveLayout.shaftStart,
-        [x, axleY, side * ((driveLayout.shaftStart + shaftEnd) / 2)], colors.driveAxle, spindle, 'z');
-      driveParts.push({ side, spindle, ...addPrintedWheel(side, module) });
+      const motor = group('NFP-GM37-555-1221 · 12 V, 21 W, 90:1', module);
+      for (const section of motorSections) {
+        cylinder(section.name, section.radius, section.length,
+          [x, axleY, side * (section.end - section.length / 2)],
+          section.length === driveLayout.gearboxLength ? colors.motorCap : colors.driveMotor, motor, 'z');
+      }
+      const mountCenter = driveLayout.motorFace + driveLayout.mountThickness / 2;
+      ringZ('Pletina del motor · taladros pendientes de la unidad real', 24, 6.5, driveLayout.mountThickness,
+        [x, axleY, side * mountCenter], colors.adapter, module);
+      box('Pie de la pletina del motor', [53, 2, 12],
+        [x, innerFloorY + 1, side * mountCenter], colors.adapter, module);
+      cylinder('Salida del NFP · Ø6 × 12 provisionales', driveLayout.motorShaftRadius, driveLayout.motorShaftLength,
+        [x, axleY, side * (driveLayout.motorFace + driveLayout.motorShaftLength / 2)], colors.driveAxle, motor, 'z');
+      driveParts.push({ side, hub: addIntegratedHub(side, module), ...addPrintedWheel(side, module) });
     }
 
     const casterHeight = chassis.casterHeight;
@@ -730,11 +774,10 @@
       structuralPanels.visible = panelsToggle.checked;
       fixedTopPlate.visible = panelsToggle.checked;
       const separation = Number(byId('driveExplode').value) / 100;
-      for (const { side, printed, band, hub, spindle } of driveParts) {
+      for (const { side, printed, band, hub } of driveParts) {
         printed.position.z = side * separation * driveLayout.wheelTravel;
         hub.position.z = side * separation * driveLayout.hubTravel;
         band.position.z = side * separation * driveLayout.treadTravel;
-        spindle.position.z = side * separation * driveLayout.shaftTravel;
       }
       byId('driveExplodeValue').value = Math.round(separation * 100) + ' %';
       byId('yawValue').value = yaw.value + '°';
@@ -883,13 +926,16 @@
       cuboid([pull,floor+8,0],[224,2,200],colors.plate);
       cuboid([0,deck-3,0],[180,6,180],colors.plate);
       for (const side of [-1, 1]) {
-        const shift = driveLayout.motorShift;
-        tube([x, y, side * (140 - shift)], 18.5, 0, 57, colors.motor);
-        tube([x, y, side * (172.5 - shift)], chassis.driveFlangeRadius, 0, 8, colors.motor);
-        tube([x, y, side * (188 - shift)], 13, 0, 20, colors.hub);
+        for (const { radius, length, end } of motorSections) {
+          tube([x, y, side * (end - length / 2)], radius, 0, length, colors.motor);
+        }
+        const mountCenter = driveLayout.motorFace + driveLayout.mountThickness / 2;
+        tube([x, y, side * mountCenter], 24, 6.5, driveLayout.mountThickness, colors.hub);
+        tube([x, y, side * (driveLayout.motorFace + driveLayout.motorShaftLength / 2)],
+          driveLayout.motorShaftRadius, 0, driveLayout.motorShaftLength, colors.shaft);
         for (const axial of driveLayout.supportCenters) {
           tube([x, y, side * axial], driveLayout.supportRadius, 17.5, 14, colors.bearing);
-          tube([x, y, side * axial], 17.5, 8.5, 2 * driveLayout.supportHalfLength, colors.plate);
+          tube([x, y, side * axial], 17.5, driveLayout.shaftRadius, 2 * driveLayout.supportHalfLength, colors.plate);
           for (const ear of [-1, 1]) {
             const earX = x + ear * driveLayout.boltOffset;
             tube([earX, y, side * axial], 7.5, 3.5, 7, colors.bearing);
@@ -898,20 +944,24 @@
           }
         }
         cuboid([x, y + 37, side * 205], [70, 6, 41], colors.hub);
-        const shaftCenter = (driveLayout.shaftStart + shaftEnd) / 2 + driveLayout.shaftTravel * amount;
-        tube([x, y, side * shaftCenter], 8.5, 0, shaftEnd - driveLayout.shaftStart, colors.shaft);
-        const center = [x, y, side * (z + driveLayout.wheelTravel * amount)];
+        const wheelOffset = driveLayout.wheelTravel * amount;
+        const hubOffset = driveLayout.hubTravel * amount;
+        const center = [x, y, side * (z + wheelOffset)];
         const bandCenter = [x, y, side * (z + driveLayout.treadTravel * amount)];
-        const hubCenter = [x, y, side * (z + driveLayout.hubTravel * amount)];
+        const wheelPlateZ = side * (plateCenter + wheelOffset);
         tube(center, wheel.bodyRadius, wheel.rimInnerRadius, wheel.width, colors.rim);
-        tube(center, 40, 13, 12, colors.rim);
+        tube([x, y, wheelPlateZ], 40, wheel.pilotRadius, wheel.plateThickness, colors.rim);
         for (let i = 0; i < 6; i++) {
           const angle = i * Math.PI / 3;
-          cuboid([x + 74 * Math.cos(angle), y + 74 * Math.sin(angle), center[2]], [75, 14, 14], colors.rim, 0, angle);
+          cuboid([x + 74 * Math.cos(angle), y + 74 * Math.sin(angle), wheelPlateZ],
+            [75, 14, wheel.plateThickness], colors.rim, 0, angle);
         }
-        tube(hubCenter, 13, chassis.wheelBoreRadius, 2 * wheel.hubHalfLength, colors.hub);
-        tube([x, y, hubCenter[2] + side * 8.5], wheel.hubRadius, chassis.wheelBoreRadius, 5, colors.hub);
-        for (const [dx, dy] of wheelBoltHoles) tube([x + dx, y + dy, hubCenter[2] + side * 12.5], 4, 0, 3, colors.plate);
+        revolved([x, y, side * hubOffset], hubSection.map(([radius, axial]) => [radius, side * axial]), colors.hub);
+        tube([x, y, side * (hubOffset + (flangeInside + flangeOutside) / 2)],
+          wheel.hubRadius, wheel.pilotRadius, wheel.flangeThickness, colors.hub);
+        for (const [dx, dy] of wheelBoltHoles) {
+          tube([x + dx, y + dy, side * (hubOffset + flangeOutside + 1.5)], 4, 0, 3, colors.plate);
+        }
         tube(bandCenter, axleHeight, wheel.bodyRadius, wheel.width, colors.tire);
       }
       cuboid([casterPivotX, chassis.casterHeight + 2.5, 0], [100, 5, 108], colors.hub);

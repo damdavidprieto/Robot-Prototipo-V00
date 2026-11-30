@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot · rueda al motor</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101722; color: #edf3fa; }
+  body { max-width: 1140px; margin: auto; padding: clamp(14px, 4vw, 40px); }
+  h1 { margin: 0 0 14px; font-size: clamp(24px, 5vw, 38px); }
+  .controls, ul { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  button { font: inherit; padding: 7px 13px; color: inherit; background: #24344a; border: 1px solid #527092; border-radius: 7px; cursor: pointer; }
+  label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  input { accent-color: #82c6f8; }
+  output { min-width: 3.5em; }
+  canvas { display: block; width: 100%; height: clamp(290px, 58vh, 660px); background: #172130; border: 1px solid #344660; border-radius: 12px; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  ul { padding: 0; list-style: none; }
+  i { display: inline-block; width: .85em; height: .85em; margin-right: .4em; border-radius: 3px; border: 1px solid #a4b2c2; background: var(--color); }
+  p { color: #c1cee0; margin: 12px 0; }
+  a { color: #a5d9ff; }
+  button[aria-pressed="true"] { border-color: #a5d9ff; background: #385777; }
+  dt { font-weight: 700; }
+  dd { margin: 0 0 .8em; color: #c1cee0; }
+</style>
+<main>
+  <h1>De la rueda al motor</h1>
+  <p><strong>El motor gira el buje y el buje gira la rueda.</strong> Los dos KFL003 soportan el eje integrado del buje y se fijan al chasis.</p>
+  <div class="controls">
+    <button id="assembled" aria-pressed="true">Montado</button>
+    <button id="exploded">Despiece</button>
+    <button id="motor-detail" aria-pressed="false">Motor y unión al buje</button>
+    <button id="reset">Restaurar ángulo</button>
+    <label for="separation">Separación <input id="separation" type="range" min="0" max="100" value="0"><output id="percentage" for="separation">0 %</output></label>
+  </div>
+  <p>Arrastra para girar. Usa la rueda del ratón para acercar o alejar.</p>
+  <canvas id="assembly" aria-label="Montaje 3D de la banda, la rueda, el buje con eje integrado, los dos rodamientos y el motor">El montaje requiere un navegador compatible con Canvas.</canvas>
+  <ul aria-label="Piezas del montaje">
+    <li><i style="--color:#383f4b"></i>Banda EPDM 50 × 2 mm</li>
+    <li><i style="--color:#dc8147"></i>Rueda PETG Ø250</li>
+    <li><i style="--color:#569dcb"></i>Buje con eje Ø17 integrado</li>
+    <li><i style="--color:#d8b148"></i>Dos KFL003</li>
+    <li><i style="--color:#9aaabc"></i>Motor NFP-GM37-555-1221</li>
+    <li><i style="--color:#e35f62"></i>Salida del motor</li>
+  </ul>
+  <h2>Motor seleccionado</h2>
+  <dl>
+    <dt>NFP-GM37-555-1221 con encoder</dt>
+    <dd>12 V CC · 21 W · reductora 90:1 de 24 mm · 83 rpm en vacío · 58 rpm y 2,65 N·m a carga nominal.</dd>
+    <dt>Salida del motor en rojo</dt>
+    <dd>Ø6 × 12 mm representados, con 7 mm de inserción en el buje. Son cotas provisionales de encaje. Falta verificar el diámetro, el perfil y la longitud útil de la unidad exacta.</dd>
+    <dt>Extremo del buje en azul</dt>
+    <dd>Encaja sobre la salida del motor. El resto del buje continúa como eje Ø17 por los dos rodamientos. La brida se fija a la rueda con cuatro M5 en círculo Ø56 y se centra por un resalte Ø26.</dd>
+  </dl>
+  <p><a href="https://nfpshop.ch/product/37mm-metal-gear-motor-model-nfp-gm37-555-en">Ficha y fotos del motor NFP</a> · <a href="https://nfpmotor.com/products/37mm-spur-gear-motor/images/595bf7d9-high-power-gearbox-motor-outline-drawing.jpg">Plano de la familia GM37-555</a></p>
+</main>
+<script>
+'use strict';
+const canvas = document.getElementById('assembly');
+const ctx = canvas.getContext('2d');
+const separation = document.getElementById('separation');
+const percentage = document.getElementById('percentage');
+const assembledButton = document.getElementById('assembled');
+const explodedButton = document.getElementById('exploded');
+const detailButton = document.getElementById('motor-detail');
+const palette = {
+  rubber: [56, 63, 75], petg: [220, 129, 71], hub: [86, 157, 203],
+  kfl: [216, 177, 72], motor: [154, 170, 188], gearbox: [113, 133, 157],
+  encoder: [69, 81, 102], shaft: [227, 95, 98], steel: [173, 194, 212],
+  plate: [95, 113, 140]
+};
+const home = { azimuth: -0.32, elevation: 0.27 };
+let { azimuth, elevation } = home;
+let zoom = 1;
+let drag;
+let motorDetail = false;
+const segments = 72;
+const circle = Array.from({length: segments + 1}, (_, i) => {
+  const angle = i * 2 * Math.PI / segments;
+  return [Math.cos(angle), Math.sin(angle)];
+});
+
+function mesh(amount) {
+  const faces = [];
+  function add(points, color, hole) { faces.push({points, color, hole}); }
+  function turn(section, color, cx = 0, cy = 0) {
+    const vertex = ([radius, z], [u, v]) => [cx + radius*u, cy + radius*v, z];
+    for (let row = 1; row < section.length; row++) {
+      const a = section[row - 1], b = section[row];
+      for (let j = 0; j < segments; j++) {
+        const u = circle[j], v = circle[j + 1];
+        add([vertex(a,u),vertex(b,u),vertex(b,v),vertex(a,v)], color);
+      }
+    }
+  }
+  function ring(outer, inner, start, end, color, cx = 0, cy = 0) {
+    turn([[inner,start],[outer,start],[outer,end],[inner,end],[inner,start]], color, cx, cy);
+  }
+  function perforatedRing(outer, inner, start, end, color) {
+    turn([[outer,start],[outer,end]], color);
+    turn([[inner,end],[inner,start]], color);
+    const quadrant = segments / 4;
+    for (let q = 0; q < 4; q++) {
+      const arc = circle.slice(q*quadrant, (q+1)*quadrant+1);
+      const [u,v] = arc[quadrant/2];
+      const cx = 28*u, cy = 28*v;
+      turn([[2.75,end],[2.75,start]], color, cx, cy);
+      for (const z of [start, end]) {
+        const contour = [...arc.map(([x,y]) => [outer*x,outer*y,z]),
+          ...arc.slice().reverse().map(([x,y]) => [inner*x,inner*y,z])];
+        const hole = circle.map(([x,y]) => [cx+2.75*x,cy+2.75*y,z]);
+        add(contour, color, hole);
+      }
+    }
+  }
+  function box(cx, cy, cz, width, height, length, color, angle = 0) {
+    const vertices = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([u,v,w]) => {
+      const x = u*width/2, y = v*height/2;
+      return [cx + x*Math.cos(angle) - y*Math.sin(angle), cy + x*Math.sin(angle) + y*Math.cos(angle), cz + w*length/2];
+    });
+    for (const side of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[3,7,6,2],[0,4,7,3]]) {
+      add(side.map(i => vertices[i]), color);
+    }
+  }
+
+  ring(16, 0, 75.5, 83.5, palette.encoder);
+  ring(18.5, 0, 83.5, 140.5, palette.motor);
+  ring(18.5, 0, 140.5, 164.5, palette.gearbox);
+  ring(24, 6.5, 164.5, 168.5, palette.plate);
+  ring(3, 0, 164.5, 176.5, palette.shaft);
+  if (motorDetail) {
+    // Muestra el extremo real del eje integrado, recortado antes de los rodamientos.
+    const gap = 30;
+    turn([[3,169.5],[8.5,169.5],[8.5,188],[0,188],[0,178.5],[3,178.5],[3,169.5]]
+      .map(([r,z]) => [r,z + gap]), palette.hub);
+    box(0, 8, 174 + gap, 3, 1, 3, palette.steel);
+    return faces;
+  }
+  for (const center of [198, 224]) {
+    ring(23, 17.5, center - 7, center + 7, palette.kfl);
+    ring(17.5, 8.5, center - 10, center + 10, palette.steel);
+    for (const ear of [-1, 1]) {
+      box(ear*21, 0, center, 8, 12, 7, palette.kfl);
+      ring(7.5, 3.5, center - 3.5, center + 3.5, palette.kfl, ear*28);
+    }
+  }
+
+  // Locations follow the integrated prototype in the assembled pose.
+  const wheelTravel = 120 * amount;
+  const hubTravel = 280 * amount;
+  const rubberTravel = 350 * amount;
+  ring(127, 125, 241 + rubberTravel, 291 + rubberTravel, palette.rubber);
+  ring(125, 109, 241 + wheelTravel, 291 + wheelTravel, palette.petg);
+  perforatedRing(40, 13, 241 + wheelTravel, 255 + wheelTravel, palette.petg);
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    box(74*Math.cos(angle), 74*Math.sin(angle), 248 + wheelTravel, 75, 14, 14, palette.petg, angle);
+  }
+  turn([[3,169.5],[8.5,169.5],[8.5,238],[13,238],[13,260],
+    [0,260],[0,178.5],[3,178.5],[3,169.5]].map(([r,z]) => [r,z + hubTravel]), palette.hub);
+  perforatedRing(36, 13, 255 + hubTravel, 260 + hubTravel, palette.hub);
+  box(0, 8, 174 + hubTravel, 3, 1, 3, palette.steel);
+  for (let i = 0; i < 4; i++) {
+    const angle = Math.PI / 4 + i * Math.PI / 2;
+    const x = 28*Math.cos(angle), y = 28*Math.sin(angle);
+    ring(4, 0, 260 + hubTravel, 263 + hubTravel, palette.steel, x, y);
+    ring(5, 2.75, 240 + wheelTravel, 241 + wheelTravel, palette.steel, x, y);
+    ring(2.5, 0, 236 + hubTravel, 260 + hubTravel, palette.steel, x, y);
+    ring(4.5, 0, 236 + wheelTravel, 240 + wheelTravel, palette.steel, x, y);
+  }
+  return faces;
+}
+
+function shade(color, points) {
+  const [a,b,c,d] = points;
+  const u = b.map((v,i) => v - a[i]);
+  const v = (d || c).map((v,i) => v - a[i]);
+  const n = [u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]];
+  const length = Math.hypot(...n);
+  const light = length ? Math.abs((0.45*n[0] + 0.79*n[1] - 0.41*n[2]) / length) : 0.5;
+  return 'rgb(' + color.map(c => Math.round(c*(0.61 + 0.43*light))).join(',') + ')';
+}
+
+function draw() {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!ctx || !width || !height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#172130';
+  ctx.fillRect(0, 0, width, height);
+
+  const ca = Math.cos(azimuth), sa = Math.sin(azimuth), ce = Math.cos(elevation), se = Math.sin(elevation);
+  function project([x,y,z]) {
+    const depth = ca*x + sa*z;
+    return [-sa*x + ca*z, ce*y - se*depth, ce*depth + se*y];
+  }
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const faces = mesh(Number(separation.value)/100).map(({points,color,hole}) => {
+    const mapped = points.map(project);
+    let depth = 0;
+    for (const [x,y,z] of mapped) {
+      minX = Math.min(minX,x); maxX = Math.max(maxX,x);
+      minY = Math.min(minY,y); maxY = Math.max(maxY,y);
+      depth += z;
+    }
+    return {pts:mapped, hole:hole?.map(project), fill:shade(color,points), depth:depth/mapped.length};
+  });
+  const scale = zoom * Math.min((width-34)/(maxX-minX), (height-34)/(maxY-minY));
+  const screen = ([x,y]) => [width/2 + (x-(minX+maxX)/2)*scale, height/2 - (y-(minY+maxY)/2)*scale];
+  const axisEnd = motorDetail ? 228 : 300 + 350*Number(separation.value)/100;
+  const centerLine = [project([0,0,63]), project([0,0,axisEnd])];
+  ctx.setLineDash([6,6]);
+  ctx.beginPath();
+  ctx.moveTo(...screen(centerLine[0]));
+  ctx.lineTo(...screen(centerLine[1]));
+  ctx.strokeStyle = '#627c9b';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 0.45;
+  function trace(points) {
+    ctx.moveTo(...screen(points[0]));
+    for (const point of points.slice(1)) ctx.lineTo(...screen(point));
+    ctx.closePath();
+  }
+  for (const {pts,hole,fill} of faces.sort((a,b) => a.depth - b.depth)) {
+    ctx.beginPath();
+    trace(pts);
+    if (hole) trace(hole);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = fill;
+    ctx.fill('evenodd');
+    ctx.stroke();
+  }
+}
+
+function update() {
+  percentage.value = separation.value + ' %';
+  assembledButton.setAttribute('aria-pressed', String(!motorDetail && Number(separation.value) === 0));
+  explodedButton.setAttribute('aria-pressed', String(!motorDetail && Number(separation.value) === 100));
+  detailButton.setAttribute('aria-pressed', String(motorDetail));
+  separation.disabled = motorDetail;
+  draw();
+}
+function resetView() {
+  ({azimuth,elevation} = motorDetail ? {azimuth:-0.14,elevation:0.075} : home);
+  zoom = 1;
+}
+separation.addEventListener('input', update);
+for (const [button,value] of [[assembledButton,0],[explodedButton,100]]) {
+  button.addEventListener('click', () => {
+    motorDetail = false;
+    separation.value = value;
+    resetView();
+    update();
+  });
+}
+detailButton.addEventListener('click', () => {
+  motorDetail = true;
+  resetView();
+  update();
+});
+document.getElementById('reset').addEventListener('click', () => { resetView(); draw(); });
+canvas.addEventListener('pointerdown', event => {
+  drag = [event.clientX, event.clientY];
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (!drag) return;
+  azimuth += (event.clientX - drag[0])*0.009;
+  elevation = Math.max(-1.35, Math.min(1.35, elevation + (event.clientY-drag[1])*0.009));
+  drag = [event.clientX, event.clientY];
+  draw();
+});
+for (const name of ['pointerup','pointercancel','lostpointercapture']) {
+  canvas.addEventListener(name, () => { drag = undefined; });
+}
+canvas.addEventListener('wheel', event => {
+  event.preventDefault();
+  zoom = Math.max(0.6, Math.min(3, zoom * Math.exp(-event.deltaY*0.001)));
+  draw();
+}, {passive:false});
+window.addEventListener('resize', draw);
+update();
+</script>
+</html>
