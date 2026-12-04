@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const d=require('./division-p00-p.js');
+const p={ancho:300,fondo:120,espesor:5,taladros:[]};
+const a=d.proponer(p);assert.equal(a.cortesX.length,1);assert.equal(a.modulos.length,2);assert.deepEqual(a.errores,[]);assert.ok(a.modulos.every(m=>m.huellaX<=180));
+assert.deepEqual(d.proponer({...p,taladros:[{x:162,y:50,diametro:5}]}).errores,[]);
+assert.ok(d.evaluar({...p,taladros:[{x:150,y:50,diametro:5}]},{cortesX:[150],cortesY:[]}).errores.some(e=>e.includes('Taladro')));
+assert.ok(d.evaluar(p,{cortesX:[1,1],cortesY:[]}).errores.length);
+assert.ok(d.evaluar(p,{cortesX:[200],cortesY:[]}).errores.some(e=>e.includes('M1-1')));
+assert.equal(d.proponer({ancho:120,fondo:80,espesor:5,taladros:[]}).modulos.length,1);
+assert.ok(d.proponer(p,{margen:90}).errores.length);
+console.log('División candidata: casos de cabida, cortes y conflicto correctos.');

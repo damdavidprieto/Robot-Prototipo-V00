@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller 3D · Prototipo 00</title>
+  <link rel="stylesheet" href="../interfaz.css">
+  <link rel="stylesheet" href="taller-3d.css?v=20261204g">
+  <script defer src="taller-3d.js?v=20261204e"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca"><span class="marca-simbolo" aria-hidden="true">◇</span><h1>Taller 3D</h1><span class="proyecto">Prototipo 00</span></div>
+    <a class="volver" href="../index.html#diseno">Volver al laboratorio</a>
+  </header>
+  <div class="espacio-taller">
+  <aside class="barra-piezas" aria-label="Selección de piezas">
+    <h2>Piezas</h2>
+    <nav aria-label="Piezas del taller" id="piezas">
+      <a href="#placa" aria-current="page">Placa <span>P00-P · editable</span></a>
+      <a href="#escuadra">Escuadra <span>P00-E V0 · consulta</span></a>
+    </nav>
+  </aside>
+  <main>
+    <section id="placa" aria-labelledby="titulo-placa">
+      <div class="pieza-titulo"><div><p class="eyebrow">Pieza · P00-P</p><h2 id="titulo-placa" tabindex="-1">Placa de montaje</h2></div><span class="estado-pieza">Editable · en desarrollo</span></div>
+      <p class="ayuda-pieza">El borrador se mantiene al cambiar de pieza. Guarda una versión o exporta una copia antes de salir.</p>
+      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1" data-taller></iframe>
+    </section>
+    <section id="escuadra" aria-labelledby="titulo-escuadra" hidden>
+      <div class="pieza-titulo"><div><p class="eyebrow">Pieza · P00-E V0</p><h2 id="titulo-escuadra" tabindex="-1">Escuadra de unión</h2></div><span class="estado-pieza">Consulta · en desarrollo</span></div>
+      <p class="ayuda-pieza">Consulta el modelo y sus medidas. La edición y las versiones de la escuadra siguen pendientes.</p>
+      <iframe title="Visor de la escuadra P00-E" src="visor-escuadra.html?integrado=1" data-taller></iframe>
+    </section>
+  </main>
+  </div>
+  <noscript><p>Activa JavaScript para cambiar de pieza. También puedes abrir la <a href="taller-p00-p.html">placa</a> o la <a href="visor-escuadra.html">escuadra</a> directamente.</p></noscript>
+</body>
+</html>

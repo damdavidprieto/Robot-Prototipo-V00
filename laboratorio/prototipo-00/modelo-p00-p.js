@@ -1,0 +1,40 @@
+/* P00-P: núcleo geométrico inicial, mm. No representa todavía uniones ni genera STL. */
+(function (root) {
+  'use strict';
+  function validar(p) {
+    const errores = [];
+    if (!p || typeof p !== 'object') return ['Falta el diseño.'];
+    for (const k of ['ancho', 'fondo', 'espesor']) {
+      if (!Number.isFinite(p[k]) || p[k] <= 0 || p[k] > 3000) errores.push(k + ': debe ser mayor que 0 y no superar 3000 mm.');
+    }
+    if (!Array.isArray(p.taladros)) return errores.concat('Lista de taladros no válida.');
+    p.taladros.forEach((h, i) => {
+      if (!h || ![h.x, h.y, h.diametro].every(Number.isFinite) || h.diametro <= 0) {
+        errores.push('Taladro ' + (i + 1) + ': coordenadas o diámetro no válidos.'); return;
+      }
+      if (h.x - h.diametro / 2 <= 0 || h.x + h.diametro / 2 >= p.ancho || h.y - h.diametro / 2 <= 0 || h.y + h.diametro / 2 >= p.fondo)
+        errores.push('Taladro ' + (i + 1) + ': sale de la placa o toca el borde.');
+      for (let j = 0; j < i; j++) {
+        const a = p.taladros[j];
+        if (a && [a.x, a.y, a.diametro].every(Number.isFinite) && Math.hypot(a.x - h.x, a.y - h.y) <= (a.diametro + h.diametro) / 2)
+          errores.push('Taladros ' + (j + 1) + ' y ' + (i + 1) + ': se tocan o se solapan.');
+      }
+    });
+    return errores;
+  }
+  function convertirAnterior(p) {
+    if (!p || !['ancho','alto','espesor','diametro','pasoX','pasoY'].every(k => Number.isFinite(p[k]))) throw new Error('Versión anterior inválida.');
+    const taladros = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) taladros.push({ x: (p.ancho + sx * p.pasoX) / 2, y: (p.alto + sy * p.pasoY) / 2, diametro: p.diametro });
+    const salida = { ancho: p.ancho, fondo: p.alto, espesor: p.espesor, taladros };
+    if (validar(salida).length) throw new Error('La geometría anterior requiere revisión.');
+    return salida;
+  }
+  function scad(p) {
+    const fallos = validar(p); if (fallos.length) throw new Error(fallos.join(' '));
+    return '// P00-P: mm, estudio geométrico; sin uniones ni tornillos.\n$fn=96;\ndifference() {\n  cube([' + [p.ancho,p.fondo,p.espesor].join(', ') + ']);\n' + p.taladros.map(h => '  translate([' + [h.x,h.y,-1].join(', ') + ']) cylinder(h=' + (p.espesor + 2) + ', d=' + h.diametro + ');').join('\n') + '\n}\n';
+  }
+  const api = { validar, convertirAnterior, scad };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.modeloP00P = api;
+})(typeof window !== 'undefined' ? window : globalThis);

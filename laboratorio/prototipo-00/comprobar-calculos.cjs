@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+global.window = {};
+require('../calculos.js');
+const calc = window.calculosLaboratorio.calcular;
+const get = (input, name) => calc(input).find(x => x.nombre === name).valor;
+const near = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} != ${b}`);
+near(get({}, 'Velocidad del centro'), 0.41887902047863906);
+near(get({rpmIzquierda:-100,rpmDerecha:100}, 'Velocidad angular'), 3.8079910952603555);
+near(get({rpmIzquierda:0,rpmDerecha:0}, 'Velocidad del centro'),0);
+near(get({parContinuo:0.06,eficienciaTransmision:50}, 'Relación par disponible/requerido'), 0.06/0.04943);
+near(get({eficienciaTransmision:50}, 'Par requerido antes de transmisión adicional'), 0.09886);
+assert.equal(get({masaBase:-1}, 'Masa sin carga'), 'Entrada inválida');
+console.log('Casos de avance, giro, reposo, pérdidas, par en rueda y entrada inválida: correctos.');

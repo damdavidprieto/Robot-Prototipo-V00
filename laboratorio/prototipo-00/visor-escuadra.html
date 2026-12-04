@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escuadra P00-E · Laboratorio</title>
+  <link rel="stylesheet" href="../interfaz.css">
+  <script>if (new URLSearchParams(location.search).has('integrado')) document.documentElement.classList.add('integrado');</script>
+  <style>
+    .visor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); gap: 1rem; }
+    .viewport { height: min(65vh, 38rem); min-height: 20rem; background: #101923; border: 1px solid #40546a; border-radius: .6rem; overflow: hidden; }
+    .viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .controles { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .medidas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .medidas div { background: #101923; border-radius: .4rem; padding: .6rem; }
+    .medidas strong { display: block; font-size: 1.15rem; }
+    @media(max-width: 760px) { .visor-layout { grid-template-columns: 1fr; } .viewport { height: 45vh; } }
+  </style>
+  <link rel="stylesheet" href="taller-visual.css?v=20261204g">
+</head>
+<body>
+<header class="cabecera">
+  <p><a href="../index.html#diseno">Laboratorio</a> / Prototipo 00</p>
+  <h1>Escuadra P00-E</h1>
+  <p>Modelo de estudio V0 · unión interior entre dos placas</p>
+</header>
+<main>
+  <div class="taller visor-layout">
+    <section aria-label="Visor tridimensional de la escuadra">
+      <div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div>
+      <div class="barra-visor"><span class="etiqueta-visor">Vista de la escuadra</span><span>Arrastra para girar</span></div>
+      <div class="linea" id="camaras" role="group" aria-label="Controles de cámara">
+        <button type="button" data-vista="general">3D</button>
+        <button type="button" data-vista="superior">Superior</button>
+        <button type="button" data-vista="frontal">Frontal</button>
+        <button type="button" data-vista="lateral">Lateral</button>
+        <button type="button" id="acercar">Acercar</button>
+        <button type="button" id="alejar">Alejar</button>
+        <button type="button" data-vista="general">Centrar</button>
+      </div>
+      <div class="opciones-visor"><label><input id="giro" type="checkbox"> Rotar continuamente</label></div>
+    </section>
+    <aside class="panel inspector-pieza">
+      <h2>Una pieza, cuatro fijaciones</h2>
+      <p>Se coloca dentro de la caja para unir el suelo y una pared. Los agujeros son pasantes; las placas necesitan taladros alineados.</p>
+      <div class="medidas">
+        <div>Ancho<strong>40 mm</strong></div><div>Alas<strong>40 × 40 mm</strong></div>
+        <div>Espesor<strong>5 mm</strong></div><div>Taladros<strong>4 × Ø5,5 mm</strong></div>
+      </div>
+      <p>Separación entre centros: 20 mm. La forma es una propuesta para comprobar el ajuste; todavía no está ensayada.</p>
+      <p><a href="p00-e-escuadra.md">Ver ficha técnica</a> · <a href="p00-e-escuadra.scad" download>Descargar modelo OpenSCAD</a></p>
+      <p><small>La pieza requiere comprobar impresión, fijaciones y resistencia antes de usarla en el robot.</small></p>
+    </aside>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="visor-escuadra.js"></script>
+<script src="altura-marco.js"></script></body>
+</html>

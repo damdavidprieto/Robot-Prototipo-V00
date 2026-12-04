@@ -1,0 +1,178 @@
+/* Mantener las dimensiones correctas aunque el visor no sirva la hoja compartida. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+:root { color-scheme: dark; font-family: "Geist", Inter, system-ui, sans-serif; line-height: 1.5; --panel: #191f1d; --borde: #303b35; --enlace: #d6f88a; }
+body { background: #0c1520; }
+.integrado body > header { display: none; }
+.integrado body > main { padding: 0; max-width: none; }
+.integrado body > main > p:first-child { color: #d3e2e8; font-size: 1rem; margin: 0 0 1rem; }
+.taller { grid-template-columns: minmax(0, 1.35fr) minmax(19rem, .8fr); gap: 1rem; align-items: start; }
+.taller > section { background: #13222d; border: 1px solid #2b414e; border-radius: .85rem; padding: 1rem; }
+.vista, .viewport { border-radius: .6rem; border: 1px solid #354c5a; overflow: hidden; }
+.vista { height: clamp(300px, 42vw, 520px); }
+#error3d, .viewport #estado { padding: 1rem; }
+.taller h2, .visor-layout h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin: .5rem 0 .9rem; }
+.taller button, .visor-layout button { border-color: #6a8793; border-radius: .45rem; background: #1b303a; font: inherit; font-weight: 600; padding: .65rem .8rem; }
+.taller button:hover, .visor-layout button:hover { border-color: #76ddcf; background: #24413f; }
+.taller input, .taller select { border-color: #77929e; border-radius: .4rem; background: #0e1b25; font-size: 1rem; }
+.taller label, .visor-layout label { font-size: 1rem; line-height: 1.5; }
+.taller small, .visor-layout small { font-size: 1rem; }
+.taller :focus-visible, .visor-layout :focus-visible { outline: 3px solid #ffc96e; outline-offset: 3px; }
+.atajos-taller { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.atajos-taller a { color: #b6f3e8; border-color: #698d94; padding: .65rem .8rem; }
+#historial { scroll-margin-top: 1rem; margin-top: 1.5rem; }
+#versiones:empty::after { content: 'No hay revisiones visibles. Guarda una versión para empezar.'; display: block; color: #d3e2e8; margin: .5rem 0 1rem; }
+#persistencia:not(:empty) { padding: .75rem; background: #193b36; border-left: 4px solid #80d5c1; }
+#form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .65rem; }
+#form > * { grid-column: 1 / -1; }
+#form > label:nth-of-type(-n+3) { grid-column: auto; font-size: 1rem; color: #e2edf2; }
+#form > label:nth-of-type(-n+3) input { width: 100%; margin: .3rem 0 0; }
+#form > .linea { gap: .25rem; }
+#form > .linea button { margin: 0; }
+#form > button[type=submit] { background: #69d9c6; color: #08251e; font-weight: 700; border-color: #69d9c6; }
+#estado, #resultado-cortes { color: #e1f3ed; font-size: 1rem; }
+#croquis { background: #0e1b25; border-radius: .6rem; margin-top: .5rem; }
+#plan-division { border-top: 1px solid #304957; padding-top: 1rem; margin-top: 1.2rem; }
+.integrado .visor-layout { gap: 1rem; }
+.integrado .visor-layout > section { background: #13222d; border: 1px solid #2b414e; border-radius: .85rem; padding: 1rem; }
+.integrado .visor-layout aside { margin: 0; }
+.integrado .viewport { height: clamp(20rem, 42vw, 38rem); }
+@media (max-width: 750px) { .taller { grid-template-columns: minmax(0, 1fr); } .vista { height: 300px; } }
+
+/* Presentación compartida del taller y las vistas independientes. */
+:root { color: #f0f5ed; background: #0c130f; --panel: #151f19; --borde: #405344; --enlace: #d3f879; }
+body { background: #0c130f; }
+.integrado body > main > p:first-child { color: #d4dfd1; }
+.taller > section, .integrado .visor-layout > section { background: #141f19; border-color: #3a4d3e; }
+.taller > section:first-child, .integrado .visor-layout > section { padding: .8rem; }
+.vista, .viewport { background: #1a2a20; border-color: #455b48; }
+.vista canvas, .viewport canvas { filter: none; }
+#rotar { display: inline-block; vertical-align: middle; }
+.taller button, .visor-layout button { color: #f0f5ed; background: #202e24; border-color: #69806c; }
+.taller button:hover, .visor-layout button:hover { color: #f2ffdc; border-color: #d3f879; background: #31432d; }
+.taller input, .taller select { color: #f0f5ed; background: #101914; border-color: #91a28e; }
+#form > label:nth-of-type(-n+3) { color: #e4ede1; }
+#form > button[type=submit] { color: #16220b; background: #d3f879; border-color: #d3f879; }
+.atajos-taller a { color: #d9fa9c; border-color: #708766; }
+#estado, #resultado-cortes { color: #e5f1de; }
+#persistencia:not(:empty) { color: #f0f8e9; background: #263d2b; border-color: #d3f879; }
+#versiones:empty::after { color: #d4dfd1; }
+#croquis { background: #101914; }
+.integrado .visor-layout aside { background: #151f19; border-color: #405344; }
+.medidas div { background: #101914; }
+
+/* Colores y proporciones del taller original de Robot V00. */
+:root { color: #f0f4ee; background: #121716; --panel: #191f1d; --borde: #303b35; --enlace: #d6f88a; }
+body { background: #121716; }
+.taller { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(250px, 30%, 294px)); gap: 14px; }
+.taller > section, .integrado .visor-layout > section, .integrado .visor-layout aside { background: #191f1d; border-color: #303b35; border-radius: 13px; }
+.vista, .viewport { background: #1b2320; border-color: #303b35; }
+.vista { height: clamp(390px, 62vh, 760px); }
+.taller button, .visor-layout button { background: #202825; border-color: #303b35; color: #f0f4ee; border-radius: 8px; }
+.taller button:hover, .visor-layout button:hover { background: #293627; border-color: #687961; color: #d6f88a; }
+.taller input, .taller select { background: #121716; border-color: #48554b; color: #f0f4ee; }
+#form > button[type=submit] { background: #d6f88a; border-color: #d6f88a; color: #202816; }
+#estado { background: #202825; border-color: #8ba784; }
+.barra-visor, .opciones-visor { color: #a9b5ad; }
+@media (max-width: 920px) { .taller { grid-template-columns: minmax(0, 1fr); } .vista { height: clamp(310px, 55vh, 650px); } }
+
+/* Todas las piezas comparten escenario, controles y panel de información. */
+.visor-layout { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(250px, 30%, 294px)); gap: 14px; align-items: start; }
+.integrado .visor-layout > section { padding: 0; overflow: hidden; }
+.viewport, .integrado .viewport { height: clamp(390px, 62vh, 760px); min-height: 0; border: 0; border-radius: .8rem .8rem 0 0; }
+.inspector-pieza { min-width: 0; margin: 0; padding: 1rem; }
+.taller, .taller > section, .visor-layout, .visor-layout > section, .inspector-pieza, #form, #plan-division, #versiones { min-width: 0; max-width: 100%; }
+.taller p, .taller label, .taller button, .taller a, .visor-layout p, .visor-layout a { overflow-wrap: anywhere; }
+.taller button, .visor-layout button { max-width: 100%; white-space: normal; }
+.taller input:not([type=checkbox]), .taller select { min-width: 0; max-width: 100%; }
+.medidas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.medidas > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 920px) { .visor-layout { grid-template-columns: minmax(0, 1fr); } .viewport, .integrado .viewport { height: clamp(310px, 55vh, 650px); } }
+
+/* El visor y sus mandos forman una sola superficie de trabajo. */
+.taller > section:first-child { padding: 0; }
+.taller .vista { border: 0; border-radius: .8rem .8rem 0 0; }
+#camaras { padding: .65rem .8rem 0; gap: .35rem; }
+#camaras button { margin: 0; }
+.barra-visor { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; padding: .65rem .8rem 0; color: #d4dfd1; }
+.etiqueta-visor { color: #f0f5ed; font-weight: 700; }
+.opciones-visor { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: .5rem .8rem 0; }
+.opciones-visor label { display: inline-flex; align-items: center; gap: .4rem; }
+.opciones-visor input { display: inline-block; width: 1.15rem; height: 1.15rem; margin: 0; }
+#cotas, #croquis { margin-left: .8rem; margin-right: .8rem; }
+#cotas { color: #d4dfd1; }
+#croquis { max-width: calc(100% - 1.6rem); }
+.atajos-taller { padding-bottom: 1rem; border-bottom: 1px solid #405344; }
+.atajos-taller a { text-decoration: none; }
+.atajos-taller a:hover { background: #31432d; }
+#form > label input:not([type=checkbox]) { max-width: 100%; }
+#estado { padding: .75rem; border-left: 4px solid #9bb98e; background: #1d3022; margin: .25rem 0; }
+#estado.estado-error, #estado-stl:not(:empty) { border-left: 4px solid #f0b768; background: #352b1e; color: #fff1d9; padding: .75rem; }
+#estado-stl:empty { display: none; }
+#plan-division summary { padding: .5rem 0; color: #e6f8cd; }
+#versiones .panel { padding: .8rem; overflow-wrap: anywhere; }
+#versiones .panel p { margin: 0 0 .5rem; }
+@media (max-width: 480px) {
+  #camaras button { flex: 1 1 auto; }
+  .atajos-taller a { flex: 1 1 auto; text-align: center; }
+}
+
+/* Controles del taller original: superficies discretas y una acción principal. */
+.taller button, .visor-layout button {
+  background: #202825;
+  border: 1px solid #303b35;
+  border-radius: 8px;
+  color: #f0f4ee;
+  font: inherit;
+  font-weight: 400;
+  padding: .5rem .75rem;
+  transition: background-color .15s, border-color .15s;
+}
+.taller button:hover:not(:disabled), .visor-layout button:hover:not(:disabled) {
+  background: #293627;
+  border-color: #687961;
+  color: #f0f4ee;
+}
+.taller button:disabled, .visor-layout button:disabled { opacity: .5; cursor: default; }
+.taller :focus-visible, .visor-layout :focus-visible { outline: 2px solid #d6f88a; outline-offset: 3px; }
+.atajos-taller { gap: .25rem; margin: -.25rem -.25rem 1rem; padding: 0 0 .45rem; border-bottom: 1px solid #303b35; }
+.atajos-taller a {
+  flex: 0 1 auto;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: #c9d4cc;
+  padding: .5rem .35rem;
+  text-decoration: none;
+}
+.atajos-taller a:hover, .atajos-taller a:focus-visible { background: transparent; color: #f0f4ee; border-bottom-color: #d6f88a; }
+#camaras { padding: .75rem .8rem 0; gap: .35rem; }
+#camaras button { padding: .4rem .65rem; font-size: .95rem; }
+#form > .linea { gap: .4rem; }
+#form > .linea button { background: transparent; border-color: #48554b; }
+#form > .linea button:hover { background: #293627; border-color: #687961; }
+#form > button[type=submit] { background: #d6f88a; border-color: #d6f88a; color: #202816; font-weight: 700; }
+#form > button[type=submit]:hover { background: #e6ffaf; border-color: #e6ffaf; color: #202816; }
+@media (max-width: 480px) { .atajos-taller a { flex: 0 1 auto; text-align: left; } }
+
+/* Pantallas táctiles: altura ligada al ancho, no al alto del iframe. */
+@media (max-width: 760px) {
+  .taller, .visor-layout { grid-template-columns: minmax(0, 1fr); }
+  .taller > section, .visor-layout > section, .inspector-pieza { min-width: 0; }
+  .taller .vista, .viewport, .integrado .viewport { height: clamp(16rem, 78vw, 23rem); min-height: 0; }
+  .vista canvas, .viewport canvas { touch-action: pan-y !important; }
+  #camaras { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+  #camaras button { min-width: 0; min-height: 44px; margin: 0; }
+  .opciones-visor { gap: .5rem; padding: .8rem; }
+  .opciones-visor label { min-height: 44px; }
+  .atajos-taller { display: flex; flex-wrap: wrap; }
+  .atajos-taller a { display: inline-flex; align-items: center; min-height: 44px; }
+  #form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+  #form > label input:not([type=checkbox]), #plan-division input { width: 100%; max-width: 100%; }
+  #taladros .linea { gap: .5rem; }
+  #taladros .linea label { flex: 1 1 6rem; min-width: 0; }
+  #taladros .linea input { width: 100%; margin-left: 0; margin-right: 0; }
+  #taladros .linea button { min-height: 44px; align-self: end; }
+  #croquis { height: auto; }
+  #versiones .panel button { min-height: 44px; }
+}

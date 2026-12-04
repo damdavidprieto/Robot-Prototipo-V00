@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laboratorio · concepto compacto 01</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101823;color:#edf4fa}body{margin:0}header{padding:1rem 1.4rem;border-bottom:1px solid #42546a}h1{font-size:1.35rem;margin:0}p{line-height:1.5}main{display:grid;grid-template-columns:minmax(0,1fr) 330px}#vista{height:70vh;min-height:360px;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}aside{padding:1.2rem;background:#1a2939}button{background:#30465c;color:white;border:1px solid #7890a5;border-radius:5px;padding:.5rem;margin:.2rem;cursor:pointer}label{display:block;margin:1rem 0}input{width:100%}a{color:#8ed8ee}.aviso{color:#ffdc91}#error{position:absolute;top:1rem;left:1rem;background:#102033;padding:.6rem} @media(max-width:800px){main{grid-template-columns:1fr}#vista{height:55vh;min-height:300px}}
+</style></head><body><header><h1>Concepto compacto 01 · estudio de volumen</h1><p class="aviso">Propuesta sin validar · geometría ilustrativa · no es plano de fabricación</p></header>
+<main><section id="vista" aria-label="Vista interactiva del concepto compacto"><p id="error">Cargando visor 3D. Si no aparece, comprueba la conexión a internet y WebGL.</p></section><aside>
+<h2>Explorar</h2><p>Arrastra para girar y usa la rueda para acercar. Las vistas también se pueden elegir con los botones.</p><div><button data-vista="general">Conjunto</button><button data-vista="superior">Superior</button><button data-vista="lateral">Lateral</button></div>
+<label for="separacion">Separación ilustrativa de módulos: <output id="valor">0 %</output><input id="separacion" type="range" min="0" max="100" value="0"></label>
+<label><input id="bandeja" type="checkbox" checked style="width:auto"> Mostrar bandeja</label>
+<h2>Qué representa</h2><p>Dos volúmenes de chasis, dos ruedas, rueda loca y bandeja. Los motores, ejes, fijaciones, batería, sensores, cables y elementos de parada no están representados ni seleccionados.</p>
+<p>Envolvente dibujada del chasis: 200 × 140 mm; ruedas Ø80 mm y vía montada 220 mm entre centros; dimensiones arbitrarias para comparar espacio, no interfaz aprobada. La separación del despiece cambia la vía dibujada y no modifica la calculadora. Los dos bloques no son piezas imprimibles ni tienen uniones diseñadas. No se garantiza el despeje anterior de 100 mm.</p>
+<p><a href="catalogo.md">Ficha CON-BASE-COMPACTA-01</a> · <a href="analisis-v01.md">Análisis y supuestos</a> · <a href="../Robot_Modular/modelos_3d/robot_modular_brazos_pinzas_base.html">Visor histórico del humanoide</a> · <a href="README.md">Laboratorio</a></p></aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+const cont=document.getElementById('vista'), error=document.getElementById('error');
+if(!window.THREE || !THREE.OrbitControls){error.textContent='No se pudieron cargar las bibliotecas 3D. Se necesita conexión a internet.';return;}
+let renderer; try { renderer=new THREE.WebGLRenderer({antialias:true}); } catch(e) { error.textContent='No se pudo iniciar WebGL en este navegador.'; return; }
+error.hidden=true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));cont.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101823);
+const camera=new THREE.PerspectiveCamera(42,1,1,3000);camera.position.set(330,260,350);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,55,0);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x40516a,1.15));const light=new THREE.DirectionalLight(0xffffff,.8);light.position.set(200,350,250);scene.add(light);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72});const frame=mat(0x418fa8), wheel=mat(0x252c34), tray=mat(0xd79c54), caster=mat(0x9caab1);
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o;}
+const left=box(98,20,140,frame,-51,65,0),right=box(98,20,140,frame,51,65,0);const bed=box(190,8,130,tray,0,85,0);
+function cyl(radius,width,m,x,y,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,width,32),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);scene.add(o);return o;}
+const wl=cyl(40,18,wheel,-110,40,-20),wr=cyl(40,18,wheel,110,40,-20);const c=new THREE.Mesh(new THREE.SphereGeometry(15,20,12),caster);c.position.set(0,15,53);scene.add(c);box(12,30,12,caster,0,42,53);
+const grid=new THREE.GridHelper(600,12,0x506273,0x2b3c4a);scene.add(grid);
+function size(){const w=cont.clientWidth,h=cont.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}window.addEventListener('resize',size);size();
+const slider=document.getElementById('separacion');slider.addEventListener('input',()=>{let n=Number(slider.value);document.getElementById('valor').textContent=n+' %';left.position.x=-51-n*.35;right.position.x=51+n*.35;wl.position.x=-110-n*.35;wr.position.x=110+n*.35;bed.position.y=85+n*.4;});
+document.getElementById('bandeja').addEventListener('change',e=>bed.visible=e.target.checked);
+document.querySelectorAll('[data-vista]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.vista;if(v==='superior')camera.position.set(0,500,1);else if(v==='lateral')camera.position.set(500,100,0);else camera.position.set(330,260,350);controls.target.set(0,55,0);controls.update();}));
+function draw(){requestAnimationFrame(draw);controls.update();renderer.render(scene,camera);}draw();
+})();
+</script></body></html>

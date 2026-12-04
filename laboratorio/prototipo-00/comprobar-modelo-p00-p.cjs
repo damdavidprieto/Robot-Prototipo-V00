@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const m = require('./modelo-p00-p.js');
+const base = {ancho:120,fondo:80,espesor:5,taladros:[]};
+assert.deepEqual(m.validar(base), []);
+assert.ok(m.scad(base).includes('cube([120, 80, 5])'));
+assert.equal(m.validar({...base,taladros:[{x:0,y:20,diametro:5}]}).length,1);
+assert.ok(m.validar({...base,taladros:[{x:20,y:20,diametro:5},{x:24,y:20,diametro:5}]}).some(s=>s.includes('solapan')));
+assert.ok(m.validar({...base,ancho:NaN}).length);
+const viejo = {ancho:100,alto:80,espesor:5,diametro:5,pasoX:70,pasoY:50};
+const migrado = m.convertirAnterior(viejo);
+assert.equal(migrado.taladros.length,4);
+assert.deepEqual(migrado.taladros[0],{x:15,y:15,diametro:5});
+assert.equal(viejo.alto,80);
+assert.throws(()=>m.scad({...base,espesor:0}));
+console.log('P00-P: validación, conversión anterior sin mutación y SCAD correctos.');
