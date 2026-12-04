@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const enlaces = [...document.querySelectorAll('#piezas a')];
+  const enlaces = [...document.querySelectorAll('#piezas a, #probetas a')];
   const secciones = enlaces.map(enlace => document.querySelector(enlace.hash));
   const marcos = [...document.querySelectorAll('iframe[data-taller]')];
 
@@ -51,8 +51,10 @@
     // Los visores calculan su tamaño al recibir resize, también al mostrarse de nuevo.
     try {
       const marco = seccion.querySelector('iframe');
-      marco.contentWindow.dispatchEvent(new Event('resize'));
-      ajustarMarco(marco);
+      if (marco) {
+        marco.contentWindow.dispatchEvent(new Event('resize'));
+        ajustarMarco(marco);
+      }
     } catch (_) {
       // Los enlaces directos siguen disponibles si el navegador aísla los archivos locales.
     }

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taller 3D · Prototipo 00</title>
   <link rel="stylesheet" href="../interfaz.css">
-  <link rel="stylesheet" href="taller-3d.css?v=20261204g">
-  <script defer src="taller-3d.js?v=20261204e"></script>
+  <link rel="stylesheet" href="taller-3d.css?v=20261204h">
+  <script defer src="taller-3d.js?v=20261204h"></script>
 </head>
 <body>
   <header class="cabecera">
@@ -14,11 +14,18 @@
     <a class="volver" href="../index.html#diseno">Volver al laboratorio</a>
   </header>
   <div class="espacio-taller">
-  <aside class="barra-piezas" aria-label="Selección de piezas">
+  <aside class="barra-piezas" aria-label="Selección del taller">
     <h2>Piezas</h2>
     <nav aria-label="Piezas del taller" id="piezas">
       <a href="#placa" aria-current="page">Placa <span>P00-P · editable</span></a>
       <a href="#escuadra">Escuadra <span>P00-E V0 · consulta</span></a>
+    </nav>
+    <h2>Probetas</h2>
+    <nav aria-label="Probetas del taller" id="probetas">
+      <a href="#probeta-union">Unión y fijación <span>Concepto · modelo pendiente</span></a>
+      <a href="#probeta-taladros">Taladros <span>P00-PR01 · conceptual</span></a>
+      <a href="#probeta-encaje">Lengüeta y canal <span>P00-PR02 · conceptual</span></a>
+      <a href="#probeta-barra">Barra de comparación <span>P00-PR03 · conceptual</span></a>
     </nav>
   </aside>
   <main>
@@ -31,6 +38,26 @@
       <div class="pieza-titulo"><div><p class="eyebrow">Pieza · P00-E V0</p><h2 id="titulo-escuadra" tabindex="-1">Escuadra de unión</h2></div><span class="estado-pieza">Consulta · en desarrollo</span></div>
       <p class="ayuda-pieza">Consulta el modelo y sus medidas. La edición y las versiones de la escuadra siguen pendientes.</p>
       <iframe title="Visor de la escuadra P00-E" src="visor-escuadra.html?integrado=1" data-taller></iframe>
+    </section>
+    <section id="probeta-union" class="ficha-probeta" aria-labelledby="titulo-probeta-union" hidden>
+      <div class="pieza-titulo"><div><p class="eyebrow">Probeta · concepto</p><h2 id="titulo-probeta-union" tabindex="-1">Unión y fijación</h2></div><span class="estado-pieza">Modelo pendiente</span></div>
+      <p class="ayuda-pieza">Estudiar cómo se unen y desmontan dos piezas impresas con tornillería comercial.</p>
+      <div class="panel"><p>La ficha explica el montaje, los agujeros de paso y piloto, y cómo comparar el ajuste y el deterioro tras varios desmontajes. El material y la variante del tornillo aún no están elegidos.</p><a class="descarga-probeta" href="probetas/union-fijacion-concepto.pdf" download>Descargar PDF explicativo</a></div>
+    </section>
+    <section id="probeta-taladros" class="ficha-probeta" aria-labelledby="titulo-probeta-taladros" hidden>
+      <div class="pieza-titulo"><div><p class="eyebrow">Probeta · P00-PR01</p><h2 id="titulo-probeta-taladros" tabindex="-1">Taladros de referencia</h2></div><span class="estado-pieza">Conceptual · sin validar</span></div>
+      <p class="ayuda-pieza">Comparar diámetros diseñados con los obtenidos al imprimir.</p>
+      <div class="panel"><p>El modelo permite estudiar la desviación geométrica de los agujeros. Sus diámetros no son pilotos definitivos para tornillos.</p><a class="descarga-probeta" href="probetas/P00-PR01-ficha.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR01-taladros.scad" download>Descargar modelo OpenSCAD</a></div>
+    </section>
+    <section id="probeta-encaje" class="ficha-probeta" aria-labelledby="titulo-probeta-encaje" hidden>
+      <div class="pieza-titulo"><div><p class="eyebrow">Probeta · P00-PR02</p><h2 id="titulo-probeta-encaje" tabindex="-1">Lengüeta y canal</h2></div><span class="estado-pieza">Conceptual · sin validar</span></div>
+      <p class="ayuda-pieza">Comparar el ajuste deslizante entre dos superficies impresas.</p>
+      <div class="panel"><p>Sirve para estudiar holguras y montaje. No representa todavía una unión atornillada del robot.</p><a class="descarga-probeta" href="probetas/P00-PR02-ficha.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR02-encaje.scad" download>Descargar modelo OpenSCAD</a></div>
+    </section>
+    <section id="probeta-barra" class="ficha-probeta" aria-labelledby="titulo-probeta-barra" hidden>
+      <div class="pieza-titulo"><div><p class="eyebrow">Probeta · P00-PR03</p><h2 id="titulo-probeta-barra" tabindex="-1">Barra de comparación</h2></div><span class="estado-pieza">Conceptual · sin validar</span></div>
+      <p class="ayuda-pieza">Comparar el comportamiento de muestras impresas con distintas orientaciones o ajustes.</p>
+      <div class="panel"><p>Es una muestra comparativa no normalizada; por sí sola no acredita la resistencia estructural del robot.</p><a class="descarga-probeta" href="probetas/P00-PR03-ficha.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR03-barra.scad" download>Descargar modelo OpenSCAD</a></div>
     </section>
   </main>
   </div>
