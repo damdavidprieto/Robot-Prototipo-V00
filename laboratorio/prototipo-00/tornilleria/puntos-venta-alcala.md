@@ -28,3 +28,7 @@ Consultados el 05/12/2026. Son comercios con evidencia pública de venta de torn
 
 No aceptar “equivalente” únicamente por diámetro o aspecto. Pedir la referencia de fabricante y la ficha; comprobar que no se cambia rosca autorroscante por métrica ni inoxidable por acero zincado sin decisión consciente.
 
+## Accesorios de las fijaciones M5
+
+Para el sistema M5 B6 y el pivote, preguntar también por: tuerca martillo **tipo B ranura 6 M5**, DIN 985 M5 autoblocante clase 8 con inserto de nailon, tuerca hexagonal M5 clase 8, arandela plana DIN 125A M5 (5,3 × 10 × 1 mm), arandela ancha DIN 9021 M5 (5,3 × 15 × 1,2 mm), llave Allen 3 mm y llave fija/combinada 8 mm. Son medidas y modelos de referencia; **ningún comercio local ha confirmado stock**. Llevar las referencias de las fichas y confirmar que no ofrecen ranura B6 como si fuera tipo I.
+
