@@ -71,4 +71,4 @@ Acordar misión real, carga, recorrido, desniveles, distancia de parada, tiempo 
 
 ## Investigación de baterías compactas
 
-La [comparativa y las fichas de baterías comerciales de 75–100 Wh](baterias/seleccion-75-100wh/README.md) son una investigación de candidatos, no una selección de compra ni un cambio automático del escenario de 40 Wh / 30 minutos de este documento. La compatibilidad final depende de cerrar los motores, los drivers, los convertidores y medir el ciclo real.
+La [comparativa y las fichas del catálogo de baterías comerciales para robot pequeño](baterias/catalogo-robot-pequeno/README.md) son una investigación de candidatos, no una selección de compra ni un cambio automático del escenario de 40 Wh / 30 minutos de este documento. La compatibilidad final depende de cerrar los motores, los drivers, los convertidores y medir el ciclo real.

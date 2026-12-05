@@ -16,6 +16,37 @@
 
 Las fichas distinguen **dato de norma/fabricante**, **dato del vendedor**, **cálculo derivado** y **pendiente de comprobar**. La condición A2 por sí sola no identifica una clase mecánica A2-70 ni un par de apriete. No se asigna capacidad de unión ni resistencia del plástico por la apariencia o el precio.
 
+## Cierre de componentes M3/M4 y herramientas
+
+La primera versión tenía tornillos de máquina M3/M4, pero no cerraba de forma explícita sus contrapartes ni todas las herramientas requeridas. Estas fichas completan el catálogo de piezas sueltas y dejan una combinación de montaje verificable por interfaz nominal; la longitud y la geometría final siguen dependiendo del espesor real y del diseño de unión.
+
+| ID | Elemento | Uso / dimensiones principales | Coste publicado | Ficha |
+|---|---|---|---:|---|
+| N-934-M3 | Tuerca DIN 934 M3 zincada | M3×0,5; 5,5 mm entre caras; llave 5,5 mm | 0,086 €/ud, múltiplos de 10 | [Ficha](tuerca-din934-m3-zincada.md) |
+| W-125-M3 | Arandela DIN 125 M3 A2 | 3,3 × 7 × 0,5 mm | 0,23 €/100 antes de impuestos | [Ficha](arandela-din125-m3-a2.md) |
+| N-934-M4 | Tuerca DIN 934 M4 zincada | M4×0,7; 7 mm entre caras; llave 7 mm | 0,02 €/ud, pedido mínimo 10 | [Ficha](tuerca-din934-m4-zincada.md) |
+| W-125-M4 | Arandela DIN 125 M4 A2 | 4,3 × 9 × 0,8 mm | 2,03 €/100 IVA incluido | [Ficha](arandela-din125-m4-a2.md) |
+| H-HEX-2.5 | Llave Allen Bahco 1995M-2.5 | Huella hexagonal 2,5 mm | 0,63 € | [Ficha](llave-allen-bahco-1995m-2-5.md) |
+| H-PH1 | Destornillador Bahco PH1 × 100 mm | Para tornillos Phillips M3 del catálogo | 4,95 € IVA incluido | [Ficha](destornillador-bahco-ph1-100.md) |
+| H-PZ1 | Punta Bahco PZ1 × 25 mm | 1/4 in; requiere portapuntas | 1,32 € IVA incluido | [Ficha](punta-bahco-pz1-1-4.md) |
+| H-IP10 | Punta Format Torx Plus 10IP × 25 mm | 1/4 in; unidad de embalaje 10 | 2,42 €/ud antes de IVA | [Ficha](punta-format-torx-plus-10ip.md) |
+| H-5.5/7 | Llave fija Bahco 9626M-5.5-7 | Dos bocas para tuercas M3/M4 | 3,85 € | [Ficha](llave-bahco-9626m-5-5-7.md) |
+
+### Combinaciones de referencia
+
+| Unión de estudio | Componentes que encajan por rosca/huella | Herramientas | Límite que queda abierto |
+|---|---|---|---|
+| M3 máquina, desmontable | KRAFTBERG M3×10 DIN 912 + una o dos arandelas DIN 125 M3 + tuerca DIN 934 M3 | HEX 2,5 mm + llave fija 5,5 mm | Longitud útil, espesor, borde, cantidad y necesidad real de arandelas; probar aplastamiento/aflojamiento en material definitivo. |
+| M3 Phillips, pasante | Bossard M3×8 ISO 7045 o M3×16 ISO 7046 + DIN 125 M3 + DIN 934 M3 | Phillips PH1 + llave fija 5,5 mm | Para la cabeza avellanada M3×16, avellanado compatible y espesor suficiente; no poner arandela bajo una cabeza avellanada si perjudica el asiento. |
+| M4 máquina, desmontable | KRAFTBERG M4×10 ISO 7380-2 + DIN 125 M4 + DIN 934 M4 | HEX 2,5 mm + llave fija 7 mm | Tornillo M4×10 solo sirve si el espesor de las piezas y contraparte dejan rosca suficiente sin hacer fondo. |
+| M5 para perfil B6 | DIN 7380-1 M5×6/8/12 + tuerca martillo B6 M5; DIN 125 M5 solo si el asiento lo necesita | HEX 3 mm | Confirmar ranura/perfil B6 real, espesor de apoyo y profundidad; la tuerca reporta falta de stock en consulta previa. |
+| M5 articulación | Perno Kramp M5×70 + arandelas/casquillo según ancho + tuerca DIN 985 M5 | Dos apoyos de 8 mm para contrasujetar, según acceso | La rosca no debe trabajar como superficie de giro; definir tramo liso, ancho, holgura axial y retención; no está dimensionado. |
+| Plástico termoplástico | Bossard BN 82427 → PZ1; Bossard BN 20167 o EJOT DELTA PT → Torx Plus 10IP | PZ1 o Torx Plus 10IP exacto, nunca PH1/T10 por aproximación | No usar tuerca/arandela: son tornillos formadores. El piloto y la longitud de engrane dependen del plástico concreto; validar con probetas impresas y ficha de fabricante. |
+
+Estas combinaciones cierran el **catálogo de compra**, no certifican una unión. Las arandelas planas distribuyen carga, pero no bloquean vibración. Una tuerca DIN 934 es reutilizable y no autoblocante; para el pivote M5 se mantiene la DIN 985 ya documentada. Elegir acero y acabado compatibles con ambiente y con el tornillo; no mezclar materiales por defecto si existe humedad/corrosión.
+
+Los tornillos de plástico no se mezclan en la tabla de unión pasante: no llevan tuerca ni arandela como contraparte. Su geometría de rosca necesita un piloto específico. El punto que faltaba no era “más tornillos” sin criterio, sino poder pasar de cada huella y rosca catalogada a la herramienta, tuerca y arandela que realmente le corresponden.
+
 ## Extensión M5 — fijaciones, apoyo y herramienta
 
 Estas referencias proceden de interfaces que ya aparecen en el diseño modular: perfil B6, pinza pasiva y eje de hombro. Las longitudes M5×6/8/12 son candidatas de catálogo con usos distintos; el M5×70 sigue siendo **candidato geométrico**, no un eje aprobado. La lista de abajo complementa las siete fichas anteriores; no sustituye a la selección ni a las cantidades históricas del diseño.
