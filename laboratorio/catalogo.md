@@ -26,4 +26,8 @@ Duplicados bajo `Robot_Modular/modelos_3d/`: confirmar identidad y gestionar ver
 | CON-BASE-COMPACTA-01 | Base diferencial modular, bandeja y dos ruedas | [Visor conceptual 0.1](visor-concepto-compacto-01.html), no CAD fabricable; geometría ilustrativa, material, masa, fijaciones y coste pendientes. |
 | CON-UMBILICAL-01 | Mando y corte físico de potencia | Esquema y piezas pendientes; análisis de fallos y ensayos necesarios. |
 
+## Tornillería en investigación
+
+Se inició un catálogo de candidatos con fichas individuales, ofertas orientativas y puntos de venta. No hay tornillo seleccionado para P00-P ni compatibilidad validada con una pieza impresa. Véase [catálogo de tornillería](prototipo-00/tornilleria/README.md).
+
 Para nuevas fichas: versión, función, dimensiones y tolerancias, CAD y licencia, materiales/composición y masa medidos o estimados, proceso, interfaces, montaje y herramientas, fuentes múltiples, fecha, coste completo, disponibilidad, pruebas y límites.

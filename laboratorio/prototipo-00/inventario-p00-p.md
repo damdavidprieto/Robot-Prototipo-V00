@@ -2,6 +2,8 @@
 
 **Fecha de consulta:** 03/12/2026 · **Estado:** primera ficha para estudio y revisión independiente. P00-P es la placa de montaje del Prototipo 00. El cierre desmontable acordado se describe en [decisiones de P00-P](propuesta-taller-3d-x0.md). Una ficha de familia comercial no acredita compatibilidad, compra ni existencias en el taller. Identificador interno provisional: **P00-P-F01**.
 
+**Ampliación de mercado:** el [catálogo de tornillería del Prototipo 00](tornilleria/README.md) compara variantes concretas, costes publicados y comercios físicos de Alcalá. Esta ficha inicial conserva su análisis; las fichas nuevas son investigación, no selección.
+
 ## P00-P-F01 · Tornillo avellanado formador de rosca para plástico
 
 **Función:** fijar de forma desmontable una unión de módulos impresos con machihembrado, formando rosca en un agujero piloto del módulo receptor. Cabeza enrasada o ligeramente por debajo de la cara útil. El montaje debe definir qué módulo tiene agujero de paso y avellanado y cuál recibe la rosca, sin atravesar una zona crítica ni impedir el cierre.
