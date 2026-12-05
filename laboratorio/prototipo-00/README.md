@@ -68,3 +68,7 @@ Batería → protección de batería y distribución → corte físico de tracci
 ## Decisiones para David y el asesor
 
 Acordar misión real, carga, recorrido, desniveles, distancia de parada, tiempo útil, presupuesto, necesidad de forma humanoide y alcance de umbilical. Decidir cuáles objetivos históricos se conservan y la nomenclatura definitiva de robot, revisiones, piezas y configuraciones. Hasta entonces M-01, R-*, A y B son identificadores provisionales, no criterios aprobados.
+
+## Investigación de baterías compactas
+
+La [comparativa y las fichas de baterías comerciales de 75–100 Wh](baterias/seleccion-75-100wh/README.md) son una investigación de candidatos, no una selección de compra ni un cambio automático del escenario de 40 Wh / 30 minutos de este documento. La compatibilidad final depende de cerrar los motores, los drivers, los convertidores y medir el ciclo real.
