@@ -134,3 +134,9 @@ La cesta del 06/12/2026 se conserva arriba como instantánea inicial; esta entra
 - **Financiación:** David informa que la compra se realizó con Klarna en tres pagos. La página del pedido confirma la compra y el pago neto total, pero no muestra importe, calendario ni coste/TAE de cada cuota. No inferir que sean tres cuotas iguales o sin intereses.
 - **Privacidad:** no copiar al repositorio el número de pedido, dirección, teléfono, correo, datos de tarjeta ni identificadores de Klarna.
 - **Seguimiento pendiente:** comprobar separadamente en Klarna el calendario y valor de cada pago, el coste total financiado y las condiciones contractuales; revisar después el seguimiento de envío cuando Bambu lo publique. Estado observado en la tienda: **Procesando**, aún no enviado.
+
+### 07/12/2026 · Comprobación de entrega
+
+- Revisión en Edge de la ficha del pedido: continúa en **Procesando**; no aparece fecha de entrega, transportista ni número de seguimiento.
+- Búsqueda en Gmail de avisos recientes de Bambu: no apareció un correo de envío o seguimiento.
+- Por tanto, **no hay una fecha real de llegada disponible todavía**. Se conserva solo la ventana orientativa mostrada antes del pago: impresora **1–3 días laborables** y filamentos **4–8 días laborables**; si salen de almacenes distintos podrían llegar por separado. Sin fecha de despacho ni tracking no es responsable convertir esa ventana en un día de calendario garantizado.
