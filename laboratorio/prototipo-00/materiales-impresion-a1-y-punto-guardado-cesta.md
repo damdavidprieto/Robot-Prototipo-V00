@@ -119,3 +119,9 @@ No se deben asignar funciones definitivas a un color hasta que David apruebe la 
 - **Estado del pedido:** sin confirmar. No consta número de pedido ni fecha de entrega asignada.
 
 La cesta del 06/12/2026 se conserva arriba como instantánea inicial; esta entrada registra el estado posterior del checkout. Al retomarlo, volver a verificar stock, impuestos, cupón, transporte y condiciones de pago antes de cualquier confirmación.
+
+### 07/12/2026 · Solicitud de pago en tres plazos en curso
+
+- **Informado por David:** está rellenando el formulario de Klarna e introduciendo sus datos para solicitar el fraccionamiento en tres pagos.
+- Este registro no incluye los datos personales introducidos. La solicitud sigue en curso: no consta todavía aprobación, importe y fecha de cada cuota, TIN/TAE, comisiones, total a devolver ni confirmación del pedido.
+- **Siguiente punto de revisión:** anotar solo el resumen financiero que muestre Klarna (sin datos identificativos), comprobar el coste total y las fechas, y distinguir aprobación de financiación de confirmación de compra.
