@@ -149,3 +149,10 @@ La cesta del 06/12/2026 se conserva arriba como instantánea inicial; esta entra
 - La ventana de filamentos se acerca y puede solaparse con la indisponibilidad comunicada del **14 al 17 de diciembre**. No se puede garantizar que el pedido llegue antes, durante o después de esas fechas; la impresora y los filamentos incluso podrían llegar en días distintos.
 - **Acción práctica recomendada, pendiente de David:** contactar hoy con soporte desde el pedido y pedir que confirmen si pueden aplazar el despacho/entrega hasta el 18 de diciembre o cambiar el destino antes de que salga. Si lo despachan antes, usar el seguimiento para coordinar con la empresa asignada una nueva fecha o alternativa de entrega. No consta que ninguna de estas opciones esté garantizada; no rechazar el paquete sin consultar, pues la política indica que el coste de devolución por rechazo corre a cargo del cliente.
 - No se ha contactado con Bambu Lab ni se ha cambiado dirección, fecha o pedido.
+
+### 07/12/2026 · Seguimiento diario programado
+
+- Se programó en Codex una revisión diaria del estado del pedido hasta el 13/12/2026 inclusive. La tarea consultará Edge solo si el pedido está visible en una sesión ya autenticada; no almacenará credenciales ni efectuará cambios.
+- Debe avisar si aparece una fecha que coincida con la ausencia del 14–17, si hay tracking/avance que haga urgente coordinar la entrega, o si no se puede revisar el pedido. No contactará con Bambu ni con el transportista y no modificará el destino.
+- Automatización: `20b327bc-f533-4577-8541-037a6ec2324e`.
+- Criterio temporal: si el pedido sigue sin una fecha útil o sin una solución clara alrededor del **10/12**, revisar ya con Bambu/transportista si es posible retenerlo hasta el 18 o enviarlo a otro destino. Esperar unos días es razonable mientras siga en preparación, pero no conviene esperar a que el reparto esté encima.
