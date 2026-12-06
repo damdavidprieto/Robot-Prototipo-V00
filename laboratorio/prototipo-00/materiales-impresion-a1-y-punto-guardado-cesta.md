@@ -105,3 +105,17 @@ No se deben asignar funciones definitivas a un color hasta que David apruebe la 
 - **Pendiente:** verificar selección de rueda del Prototipo 00; no incorporar automáticamente la rueda histórica V00 de 250 mm.
 - **Pendiente:** revisar precios, campaña, códigos y envío en la web al reconstruir el carrito. Los valores del 06/12/2026 son históricos.
 - **Pendiente:** confirmar la compatibilidad de las piezas con la A1 y sus orientaciones en el laminador antes de imprimir.
+
+## Seguimiento de la cesta y decisión de pago
+
+### 07/12/2026 · Revisión de checkout en Edge
+
+- Se conservan las mismas siete unidades: A1 base, dos PETG Basic azules y cuatro PLA Basic (gris, negro, rojo y blanco jade), bobinas de 1 kg.
+- En el checkout, con impuestos recalculados para el destino de envío, los importes de línea visibles eran: A1 **243,02 €**; PETG **10,23 € cada uno**; PLA **10,77 € cada uno**.
+- Aparece aplicado un descuento de suscripción de **10,00 €**. El envío figura como **10,00 €**; el total mostrado es **306,56 €**, con **53,22 €** de impuestos incluidos y ahorro total mostrado de **66,37 €**. No guardar aquí el código promocional.
+- Plazos publicados en el checkout: **1–3 días laborables para impresoras y AMS** y **4–8 días laborables para los demás artículos**, con la aclaración de que el pedido puede dividirse en varios paquetes si el inventario está en almacenes distintos. Es una ventana estimada, no una fecha de entrega garantizada.
+- La opción **Klarna** estaba seleccionada en pantalla y se mostraba el botón «Pagar con Klarna». El texto indicaba que al pulsarlo se redirige a Klarna para completar la compra. No se pulsó ese botón, no se aceptó una oferta de financiación y no se realizó el pedido.
+- **Decisión pendiente:** antes de aceptar financiación, revisar en la pantalla de Klarna el producto concreto ofrecido, número e importe de cuotas, calendario, TIN/TAE, comisiones y total a devolver, además de las condiciones por retraso o impago. Klarna indica que la financiación mensual puede tener intereses, que realiza una comprobación de crédito y que los pagos tardíos/fallidos pueden generar cargos; el checkout de Bambu todavía no mostraba esos términos. Referencia: [ayuda oficial de Klarna sobre financiación](https://www.klarna.com/es/ayuda/productos-y-servicios/que-es-la-financiacion-y-como-funciona/).
+- **Estado del pedido:** sin confirmar. No consta número de pedido ni fecha de entrega asignada.
+
+La cesta del 06/12/2026 se conserva arriba como instantánea inicial; esta entrada registra el estado posterior del checkout. Al retomarlo, volver a verificar stock, impuestos, cupón, transporte y condiciones de pago antes de cualquier confirmación.
