@@ -125,3 +125,12 @@ La cesta del 06/12/2026 se conserva arriba como instantánea inicial; esta entra
 - **Informado por David:** está rellenando el formulario de Klarna e introduciendo sus datos para solicitar el fraccionamiento en tres pagos.
 - Este registro no incluye los datos personales introducidos. La solicitud sigue en curso: no consta todavía aprobación, importe y fecha de cada cuota, TIN/TAE, comisiones, total a devolver ni confirmación del pedido.
 - **Siguiente punto de revisión:** anotar solo el resumen financiero que muestre Klarna (sin datos identificativos), comprobar el coste total y las fechas, y distinguir aprobación de financiación de confirmación de compra.
+
+### 07/12/2026 · Compra confirmada
+
+- **Confirmación observada en Edge:** pedido realizado el **07/12/2026 a las 00:12**; el historial marca **Pedido confirmado** a las **00:23** y estado actual **Procesando**.
+- **Compra:** 1 Bambu Lab A1 base y 6 bobinas completas de 1 kg: PETG Basic Azul marino (30604) y Azul Reflex (30603); PLA Basic Gris (10103), Negro (10101), Rojo (10200) y Blanco jade (10100).
+- **Importes confirmados:** impresora 243,02 €; subtotal de líneas 306,56 €; descuento de suscripción −10,00 €; envío 10,00 €; impuestos 53,22 €; total general y pago neto **306,56 €**. La página muestra además 297 créditos y ahorro total de 66,37 €.
+- **Financiación:** David informa que la compra se realizó con Klarna en tres pagos. La página del pedido confirma la compra y el pago neto total, pero no muestra importe, calendario ni coste/TAE de cada cuota. No inferir que sean tres cuotas iguales o sin intereses.
+- **Privacidad:** no copiar al repositorio el número de pedido, dirección, teléfono, correo, datos de tarjeta ni identificadores de Klarna.
+- **Seguimiento pendiente:** comprobar separadamente en Klarna el calendario y valor de cada pago, el coste total financiado y las condiciones contractuales; revisar después el seguimiento de envío cuando Bambu lo publique. Estado observado en la tienda: **Procesando**, aún no enviado.
