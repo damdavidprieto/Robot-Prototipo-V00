@@ -1,0 +1,107 @@
+# Material de impresión y punto de guardado de la cesta Bambu A1
+
+**Actualizado:** 07/12/2026
+
+**Instantánea de carrito:** precios vistos en la tienda Bambu Lab EU el 06/12/2026.
+**Estado:** propuesta de compra reconstruible; no es una lista de materiales aprobada ni una compra realizada.
+
+## Para qué sirve este documento
+
+Conservar en el proyecto Robot el criterio de selección, la forma prevista de usar PLA y PETG, la clave de colores y los datos necesarios para reconstruir la cesta si desaparece. Los precios, existencias, condiciones de la promoción, impuestos y transporte pueden cambiar. Al reconstruirla, comparar la cesta con esta instantánea y actualizar este documento solo cuando se haya observado una nueva cotización.
+
+## Contexto actual del proyecto
+
+- El trabajo inmediato es el **Taller 3D con P00-P como primera pieza**. La geometría, los agujeros, los encajes, las uniones, las holguras y la resistencia aún necesitan diseño y pruebas. El [plan del Taller 3D](plan-taller-p00-p.md) propone validar el modelo y contrastar el STL en un laminador antes de fabricar.
+- En el [Prototipo 00](README.md), el bastidor portante se plantea con perfiles de aluminio. Las piezas impresas son módulos, adaptadores, soportes y otras interfaces que todavía deben dimensionarse y validarse.
+- Para el robot pequeño siguen abiertas dos alternativas de ruedas: ruedas comerciales de Ø80 mm o cuerpos de rueda impresos de Ø80 mm. La rueda PETG de Ø250 mm descrita en [Rueda V00](../../Robot_Modular/prototipo_rueda_v00/prototipo_rueda_v00.md) es un antecedente distinto; no se debe contar como requisito del Prototipo 00 actual.
+- El plan de requisitos previo cita el volumen de la A1 mini como referencia de empaquetado. La cesta de este documento corresponde a una **A1**, no a una A1 mini. Cada pieza se debe orientar y comprobar en el laminador de la impresora elegida; que quepa en el volumen de impresión no demuestra que resista la carga prevista.
+
+Referencias de proyecto: [inventario y estado de P00-P](inventario-p00-p.md), [dirección del robot económico](direccion-robot-economico.md), [diseño del esqueleto de perfiles](../../Robot_Modular/esqueleto_robot_perfiles_aluminio.md).
+
+## Criterio de material
+
+### PLA Basic
+
+Usarlo primero para aprender y corregir: pruebas de geometría, taladros, encajes, holguras, carcasas, guías, plantillas y piezas que no formen parte de una ruta de carga crítica. Es el material previsto para la mayor parte de las iteraciones iniciales de P00-P. Si una pieza va a soportar cargas, el resultado impreso no se considera aprobado por haber encajado: se revisan geometría, orientación, perímetros, relleno, unión y ensayo.
+
+### PETG Basic
+
+Reservarlo para variantes que, después de ajustar la geometría, interese probar por su uso funcional, impacto, flexión o exposición a más calor que una pieza corriente de PLA. No se asigna automáticamente a toda pieza del robot ni se le atribuye una capacidad de carga sin ensayos. La alternativa de rueda impresa puede aumentar su consumo, pero solo si se elige esa configuración y se diseña la rueda actual.
+
+El PETG requiere mayor cuidado frente a la humedad; secarlo conforme a la ficha e indicaciones del fabricante y guardarlo bien cerrado. No asumir que dos polímeros se comportan igual en tornillos formadores de rosca, uniones o paredes finas: el piloto, el espesor y la orientación se validan con probetas.
+
+### Consumo relativo esperado
+
+Es razonable prever **más consumo inicial de PLA que de PETG**: primero se iteran las formas y encajes; el bastidor principal previsto es de aluminio; el PETG se reservaría para un subconjunto de componentes funcionales. La cesta 4 kg PLA / 2 kg PETG se conserva como reserva de trabajo, no como pronóstico de consumo ni BOM calculada. Si el alcance se limita a P00-P, los 2 kg de PETG podrían quedar en reserva. Si se opta por ruedas impresas o se amplía el número de componentes funcionales, el PETG podría consumirse más deprisa.
+
+No hay todavía archivos y laminados definitivos que permitan afirmar cuántas piezas, ni tres copias de cada pieza, saldrán de seis kilos. Estimar con el peso y el tiempo del laminador por pieza y revisión, y añadir margen para probetas, soportes, fallos y reimpresiones.
+
+## Clave de colores propuesta
+
+La clave es una propuesta para distinguir material y familias de piezas. No sustituye a la etiqueta escrita en cada pieza. La elección de color no cambia las propiedades mecánicas.
+
+| Material y color | Uso de organización propuesto |
+|---|---|
+| PLA gris | Geometría neutra, primeras probetas y piezas de referencia. |
+| PLA negro | Piezas interiores o soportes no portantes donde el acabado oscuro convenga. |
+| PLA blanco jade | Carcasas o piezas visibles en las que interese inspeccionar marcas y defectos. |
+| PLA rojo | Marcas de orientación, zonas de atención o piezas que deban localizarse rápidamente; se aproxima al granate preferido, que no apareció entre las opciones de carrete seleccionadas. |
+| PETG azul marino | Primera familia de piezas funcionales candidatas, aún en evaluación. |
+| PETG azul Reflex | Variantes, repeticiones o una segunda familia de PETG, identificada con otro tono. |
+
+No se deben asignar funciones definitivas a un color hasta que David apruebe la clave para una revisión concreta. Con la A1 base los colores se imprimen en trabajos separados y requieren cambiar la bobina manualmente; esta configuración no incluye AMS Lite ni cambio automático de color.
+
+## Procedimiento de uso y registro
+
+1. **Probar la geometría en PLA gris.** Registrar la pieza y revisión, dimensiones críticas, holguras, orientación y resultado de encaje. Para P00-P, comenzar por las probetas de agujeros y unión antes de consumir material en piezas grandes.
+2. **Iterar en PLA.** Usar negro, blanco jade o rojo según la clave aprobada para piezas de otras familias, variantes visuales o referencias. No usar el color como sustituto del identificador de pieza.
+3. **Pasar a PETG solo con una razón funcional.** Anotar qué se está intentando mejorar y qué prueba lo demostrará. Mantener una muestra PLA comparable si la comparación es útil.
+4. **Laminado antes de calcular existencias.** Registrar gramos y tiempo por pieza, cantidad de copias, soportes y margen de descarte. Sumar cada revisión; no extrapolar desde el volumen exterior de la pieza.
+5. **Ensayar las uniones.** En particular, las roscas formadas en plástico y los encajes desmontables: probar piloto, espesor, orientación, par de montaje, repetición y fallo antes de incorporarlos a un conjunto que soporte carga.
+6. **Trazar cada pieza.** Marcar o documentar `ID de pieza – revisión – material – color – orientación – parámetros – masa laminada – resultado del ensayo`. Separar claramente “diseño visual”, “prototipo de ajuste” y “validado para el ensayo descrito”.
+7. **Revisar el material y la máquina.** Confirmar en el laminador el perfil correcto de PLA/PETG, la bobina cargada y la orientación de la pieza. No imprimir una configuración de carga real sin revisar primero el diseño y los riesgos del conjunto.
+
+## Punto de guardado de la cesta
+
+### Configuración observada
+
+| Cantidad | Producto | Variante exacta | Precio unitario observado |
+|---:|---|---|---:|
+| 1 | Impresora Bambu Lab A1 | A1 base; sin AMS Lite ni accesorios añadidos | 239,00 € |
+| 1 | PETG Basic | Azul marino, código 30604; 1 kg; filamento con bobina | 10,06 € |
+| 1 | PETG Basic | Azul Reflex, código 30603; 1 kg; filamento con bobina | 10,06 € |
+| 1 | PLA Basic | Gris, código 10103; 1 kg; filamento con carrete | 10,59 € |
+| 1 | PLA Basic | Negro, código 10101; 1 kg; filamento con carrete | 10,59 € |
+| 1 | PLA Basic | Rojo, código 10200; 1 kg; filamento con carrete | 10,59 € |
+| 1 | PLA Basic | Blanco jade, código 10100; 1 kg; filamento con carrete | 10,59 € |
+
+**Resumen:** 7 líneas/unidades de carrito (A1 + 6 bobinas); 4 kg PLA + 2 kg PETG; los colores de PLA y PETG no se repiten entre materiales.
+
+### Totales de la instantánea del 06/12/2026
+
+| Concepto | Precio promocional | Precio de referencia mostrado | Ahorro mostrado/calculado |
+|---|---:|---:|---:|
+| 4 bobinas PLA | 42,36 € | 79,96 € | 37,60 € |
+| 2 bobinas PETG | 20,12 € | 37,98 € | 17,86 € |
+| 6 bobinas en conjunto | 62,48 € | 117,94 € | **55,46 € (≈47,0 %)** |
+| A1 + bobinas | **301,48 €** | 356,94 €* | **55,46 €*** |
+
+\* La comparación de conjunto mantiene la A1 a los 239,00 € observados y solo retira los descuentos de filamento. El carrito no mostraba un precio de referencia para la A1, por lo que este documento no atribuye ahorro promocional a la impresora. La cesta indicaba que los impuestos podían recalcularse al finalizar el pedido. No se avanzó al pago, no se aplicó un cupón y no se verificó entrega ni fecha de llegada.
+
+### Cómo reconstruirla si se pierde
+
+1. Abrir la [página oficial de la Bambu Lab A1](https://eu.store.bambulab.com/es/products/a1) y seleccionar la **A1 base**, no el paquete Combo; no añadir AMS Lite ni accesorios si se quiere recuperar esta misma configuración.
+2. Añadir las seis bobinas completas de la tabla. Comprobar cada nombre, código de color, material, peso de 1 kg y opción **con bobina/carrete**; no elegir repuesto/refill.
+3. Comparar los precios actuales con la instantánea anterior. La oferta puede haber terminado, cambiar de nivel o excluir variantes; no dar por hecho que se conserva el 47 %.
+4. La [página oficial de PLA Basic](https://eu.store.bambulab.com/es/products/pla-basic-filament), la [página oficial de PETG Basic](https://eu.store.bambulab.com/es/products/petg-basic-filament) y la [página de promociones de Bambu Lab EU](https://eu.store.bambulab.com/es/pages/christmas-new-year-sale) sirven para volver a localizar las gamas y revisar condiciones. Verificar stock, coste de envío, impuestos y cupones en la cesta actual.
+5. Detenerse antes de confirmar el pedido. Este documento es un punto de recuperación y no autorización para comprar.
+
+## Decisiones y pendientes al recuperar
+
+- **Base de trabajo conservada:** A1 base + 4 bobinas PLA distintas + 2 bobinas PETG azules distintas, todas completas de 1 kg.
+- **Prioridad de impresión:** primeras probetas y correcciones en PLA; PETG para ensayos funcionales justificados.
+- **Pendiente:** decidir qué piezas, en qué revisión y con qué código de color se asignarán a cada bobina.
+- **Pendiente:** laminar P00-P, módulos, soportes y ruedas candidatas para obtener masas reales y contrastarlas con los seis kilos disponibles.
+- **Pendiente:** verificar selección de rueda del Prototipo 00; no incorporar automáticamente la rueda histórica V00 de 250 mm.
+- **Pendiente:** revisar precios, campaña, códigos y envío en la web al reconstruir el carrito. Los valores del 06/12/2026 son históricos.
+- **Pendiente:** confirmar la compatibilidad de las piezas con la A1 y sus orientaciones en el laminador antes de imprimir.

@@ -3,6 +3,7 @@
 Inicio: 03/12/2026. Estado: investigación y diseño preliminar; no hay autorización de fabricación ni demostración de seguridad. Las decisiones históricas siguen en [diseño 01](../Robot_Modular/diseno_robot_modular_01.md), [catálogo previo](../Robot_Modular/esqueleto_robot_perfiles_aluminio.md) y [rueda V00](../Robot_Modular/prototipo_rueda_v00/prototipo_rueda_v00.md). Sus selecciones conservan su contexto y no se anulan automáticamente.
 
 - [Prototipo 00: misión y comparación](prototipo-00/README.md)
+- [Materiales de impresión y punto de guardado de la cesta A1](prototipo-00/materiales-impresion-a1-y-punto-guardado-cesta.md)
 - [Abrir el laboratorio interactivo](index.html)
 - [Visores y evolución 3D](visores.md)
 - [Alcance, continuidad y próximos pasos](continuidad.md)
