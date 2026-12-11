@@ -1,5 +1,7 @@
 # Auditoría 001 — Estado inicial del robot y del laboratorio
 
+**Corte histórico:** esta auditoría recoge el estado observado el 03/12/2026, cuando la A1 mini de 180 × 180 × 180 mm era la referencia de diseño. El 07/12/2026 el taller adoptó la Bambu Lab A1 (256 × 256 × 256 mm nominales); no se reescriben los hallazgos que correspondían al corte histórico.
+
 **Fecha:** 3 de diciembre de 2026  
 **Base examinada:** `main` en `97524ccd6770e8bc4956469639c27e10c8316fe0`, coincidente con la referencia local `origin/main`. El estado inicial no mostraba diferencias en archivos seguidos. Los 13 archivos de `laboratorio/` estaban sin seguimiento. Esta auditoría es un archivo nuevo en esa misma carpeta. No encontré `AGENTS.md` en la raíz, los directorios revisados ni sus ancestros comprobados.
 

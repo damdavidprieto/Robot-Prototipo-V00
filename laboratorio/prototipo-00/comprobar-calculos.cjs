@@ -10,4 +10,6 @@ near(get({rpmIzquierda:0,rpmDerecha:0}, 'Velocidad del centro'),0);
 near(get({parContinuo:0.06,eficienciaTransmision:50}, 'Relación par disponible/requerido'), 0.06/0.04943);
 near(get({eficienciaTransmision:50}, 'Par requerido antes de transmisión adicional'), 0.09886);
 assert.equal(get({masaBase:-1}, 'Masa sin carga'), 'Entrada inválida');
-console.log('Casos de avance, giro, reposo, pérdidas, par en rueda y entrada inválida: correctos.');
+assert.match(get({piezaX:250,piezaY:20}, 'Orientación geométrica candidata A1'), /diagonal a 45° · huella 190\.9 × 190\.9 mm/);
+assert.match(get({piezaX:250,piezaY:20,piezaZ:257}, 'Orientación geométrica candidata A1'), /Excede la altura nominal/);
+console.log('Casos de avance, giro, reposo, pérdidas, par en rueda, entrada inválida y huella A1: correctos.');

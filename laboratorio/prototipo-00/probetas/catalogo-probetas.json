@@ -1,0 +1,81 @@
+{
+  "revision": "2026-12-06",
+  "convencion": {
+    "cabecera_scad": "Primera línea: // P00-PRnn Vx.y · título · mm · estado. Una versión nueva es un archivo nuevo; las anteriores no se sobrescriben.",
+    "nombre_archivo": "P00-PRnn-nombre-vNN.scad. Los archivos de V0.1 anteriores a la revisión conservan su nombre porque el taller y las fichas los enlazan.",
+    "estado_diseno": ["antecedente", "propuesta"],
+    "ensayo_fisico": "ninguno",
+    "nota": "estado_diseno distingue lo que sigue vigente como propuesta de lo que se conserva como antecedente. Ninguna probeta ha sido impresa, medida ni ensayada: no hay resultados físicos en este repositorio."
+  },
+  "probetas": [
+    {
+      "id": "P00-PR01", "titulo": "Taladros de referencia", "taller": "probeta-taladros",
+      "relacion": "Placas, listones y soportes; informa pasos de tornillo, no pilotos.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR01-taladros.scad", "ficha": "P00-PR01-ficha.pdf", "estado_diseno": "propuesta", "vigente": true}
+      ],
+      "pendiente": "Muestras de pasos y avellanados para la tornillería concreta (ahora cubiertas parcialmente por PR06 V0.2 y PR07)."
+    },
+    {
+      "id": "P00-PR02", "titulo": "Lengüeta y canal", "taller": "probeta-encaje",
+      "relacion": "Uniones de encaje históricas; no se asigna al bastidor nuevo.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR02-encaje.scad", "ficha": "P00-PR02-ficha.pdf", "estado_diseno": "antecedente", "vigente": true}
+      ],
+      "pendiente": "Solo reconsiderar si aparece una interfaz de encaje requerida."
+    },
+    {
+      "id": "P00-PR03", "titulo": "Barra de comparación", "taller": "probeta-barra",
+      "relacion": "Material y orientación; informa el estudio de listones sin dar resistencia del bastidor.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR03-barra.scad", "ficha": "P00-PR03-ficha.pdf", "estado_diseno": "propuesta", "vigente": true}
+      ],
+      "pendiente": "Definir carga, apoyos y variable de comparación antes de imprimir."
+    },
+    {
+      "id": "P00-PR04", "titulo": "Unión de placas con lengüeta, canal y tornillo", "taller": "probeta-union",
+      "relacion": "Caja anterior con encajes; no representa la fijación de placa al listón del bastidor.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR04-union-concepto.scad", "ficha": "union-fijacion-concepto.pdf", "estado_diseno": "antecedente", "vigente": false},
+        {"version": "0.2", "archivo": "P00-PR04-union-v02.scad", "ficha": "P00-PR04-union-v02.md", "estado_diseno": "antecedente", "vigente": true}
+      ],
+      "pendiente": "Sustituido para el bastidor por PR06 y PR07."
+    },
+    {
+      "id": "P00-PR05", "titulo": "Asiento de reductora", "taller": "probeta-asiento",
+      "relacion": "P00-SM01 y motor NFP histórico; diámetro 37 mm no medido en el ejemplar.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR05-asiento-motor.scad", "ficha": "../p00-sm01-soporte-motor.md", "estado_diseno": "propuesta", "vigente": false},
+        {"version": "0.2", "archivo": "P00-PR05-asiento-motor-v02.scad", "ficha": "../p00-sm01-soporte-motor.md", "estado_diseno": "propuesta", "vigente": true}
+      ],
+      "pendiente": "Medir el motor y ensayar el ajuste; la ficha pide una serie de diámetros, que V0.2 materializa."
+    },
+    {
+      "id": "P00-PR06", "titulo": "Placa desmontable sobre listón", "taller": "probeta-placa-liston",
+      "relacion": "Bastidor de listones 20 × 20 mm con placas de 5 mm de cabezas visibles y enrasadas.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR06-placa-liston-v01.scad", "ficha": "revision-probetas-2026-12-05.md", "estado_diseno": "antecedente", "vigente": false},
+        {"version": "0.2", "archivo": "P00-PR06-placa-liston-v02.scad", "ficha": "revision-probetas-2026-12-05.md", "estado_diseno": "propuesta", "vigente": true}
+      ],
+      "pendiente": "Seleccionar tornillo y material; contrastar pilotos y avellanado con la ficha del fabricante; medir enrase, acceso, retención y desmontajes."
+    },
+    {
+      "id": "P00-PR07", "titulo": "Extremo de listón a montante", "taller": "probeta-union-listones",
+      "relacion": "Bastidor del esqueleto: V0.2 estudia entrada desde el montante hacia el piloto del listón; V0.1 conserva la dirección anterior.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR07-union-listones-v01.scad", "ficha": "revision-probetas-2026-12-05.md", "estado_diseno": "propuesta", "vigente": false},
+        {"version": "0.2", "archivo": "P00-PR07-union-listones-v02.scad", "ficha": "revision-probetas-2026-12-06.md", "estado_diseno": "propuesta", "vigente": true}
+      ],
+      "pendiente": "Seleccionar tornillo y material; comprobar alojamiento de cabeza, piloto, acceso, rosca útil, secuencia de montaje y resistencia."
+    },
+    {
+      "id": "P00-PR08", "titulo": "Empalme longitudinal de listón", "taller": "probeta-empalme-liston",
+      "relacion": "Ocho empalmes L-E1 del esqueleto compartido de la caja; cupón corto de sección 20 × 20 mm.",
+      "versiones": [
+        {"version": "0.1", "archivo": "P00-PR08-empalme-liston-v01.scad", "ficha": "revision-probetas-2026-12-06.md", "estado_diseno": "propuesta", "vigente": true}
+      ],
+      "pendiente": "Seleccionar variante de tornillo y material, definir piloto y asiento desde ficha; comprobar paredes, acceso bajo placa, ajuste y resistencia con probetas reales."
+    }
+  ],
+  "sin_modelo": []
+}

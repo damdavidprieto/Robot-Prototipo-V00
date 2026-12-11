@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caja con bastidor</title>
+  <script>document.documentElement.classList.add('composicion-pantalla'); if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado'); if (new URLSearchParams(location.search).has('fijo')) document.documentElement.classList.add('taller-fijo');</script>
+  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+  <style>
+    .composicion-inspector h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+    .composicion-presets { margin: 0 0 .8rem; padding: .75rem; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: var(--radio); }
+    .composicion-presets h3 { margin: 0 0 .5rem; font-size: 1rem; }
+    .composicion-presets button { width: 100%; min-height: 2.75rem; }
+    .composicion-presets button[aria-pressed="true"] { color: var(--acento); border-color: var(--acento); background: var(--superficie-3); }
+    .composicion-presets p { margin: .55rem 0 0; color: var(--texto-2); font-size: .9rem; }
+    .composicion-inspector .nota { max-width: 75ch; margin: .65rem 0; color: var(--texto-2); }
+    .composicion-inspector .nota + .nota { padding-top: .65rem; border-top: 1px solid var(--borde); }
+    .composicion-inspector .mandos { margin: .75rem 0; }
+    .composicion-inspector .mandos label { min-width: 0; flex-wrap: wrap; }
+    .composicion-inspector select { max-width: 100%; }
+    @media (max-width: 760px) { .composicion-inspector .opciones-visor { gap: .25rem .75rem; } }
+    @media (max-width: 380px) {
+      .composicion-escena .barra-visor { align-items: flex-start; }
+      .composicion-escena .barra-visor > span:last-child { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body class="altura-fija-movil">
+  <main class="composicion-pantalla">
+    <section class="composicion-escena" aria-label="Vista y controles de cámara de la caja">
+      <div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div>
+      <div class="barra-visor"><span class="etiqueta-visor">Caja con bastidor · concepto</span><span>Arrastra para girar</span></div>
+      <div class="mandos" id="camaras" role="group" aria-label="Controles de cámara">
+        <button type="button" data-vista="general">3D</button><button type="button" data-vista="superior">Superior</button><button type="button" data-vista="frontal">Frontal</button><button type="button" data-vista="lateral">Lateral</button><button type="button" id="acercar">Acercar</button><button type="button" id="alejar">Alejar</button>
+      </div>
+    </section>
+    <aside class="composicion-inspector" aria-label="Opciones y descripción de la caja">
+      <h2>Visibilidad y separación</h2>
+      <section class="composicion-presets" aria-labelledby="composicion-presets-titulo">
+        <h3 id="composicion-presets-titulo">Composición</h3>
+        <button id="solo-esqueleto" type="button" aria-pressed="false">Solo esqueleto del bastidor</button>
+        <p id="estado-esqueleto" role="status" aria-live="polite">Vista completa. Puedes combinar las capas con los controles de abajo.</p>
+      </section>
+      <div class="opciones-visor">
+        <label><input id="tapa" type="checkbox" checked> Tapa</label><label><input id="paredes" type="checkbox" checked> Paredes</label><label><input id="suelo" type="checkbox" checked> Suelo</label><label><input id="bastidor" type="checkbox" checked> Bastidor</label><label><input id="cabezas" type="checkbox" checked> Marcas de cabeza de panel</label><label><input id="fijaciones-bastidor" type="checkbox" checked> Marcas de fijación propuestas</label>
+      </div>
+      <div class="mandos">
+        <label>Separar <select id="placa-separar"><option value="todas">Todas las placas</option></select></label>
+        <label>Distancia <input id="separacion" type="range" min="0" max="100" step="5" value="0"> <output id="distancia" for="separacion">0 mm</output></label>
+      </div>
+      <section aria-labelledby="notas-caja">
+        <h2 id="notas-caja">Notas del modelo</h2>
+        <p class="nota">La separación ilustra el desmontaje tras retirar los tornillos; no comprueba todavía la secuencia ni las fijaciones reales.</p>
+        <p class="nota">El bastidor reutiliza los ocho listones enteros y cuatro montantes del esqueleto compartido. Las marcas ocre representan posiciones de fijación propuestas; no son tornillos seleccionados. Las marcas de cabeza de panel también son orientativas.</p>
+        <p class="nota">La A1 tiene cama nominal 256 × 256 × 256 mm. Con 5 mm de margen por lado, la zona XY de referencia es 246 × 246 mm. Los listones de 250 × 20 mm requieren una orientación diagonal candidata con huella aproximada de 191 × 191 mm. Confirma orientación, adhesión y laminado en Bambu Studio.</p>
+      </section>
+    </aside>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="escena-taller.js"></script>
+  <script src="../impresion-a1.js"></script>
+  <script src="modelo-caja-p00.js"></script>
+  <script src="geometria-caja-bastidor.js?v=a1-listones-enteros"></script>
+  <script src="malla-bastidor-p00.js?v=a1-listones-enteros"></script>
+  <script src="composicion-bastidor.js?v=20261210-openscad"></script>
+  <script src="altura-marco.js?v=20261210-revision"></script>
+  <script>
+    (() => {
+      const boton = document.getElementById('solo-esqueleto');
+      const estado = document.getElementById('estado-esqueleto');
+      const capas = ['tapa', 'paredes', 'suelo', 'bastidor', 'cabezas', 'fijaciones-bastidor'];
+      let anterior = null;
+      let aplicando = false;
+      const cambiar = (id, visible) => {
+        const control = document.getElementById(id);
+        if (control && control.checked !== visible) {
+          control.checked = visible;
+          control.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
+      capas.forEach(id => document.getElementById(id)?.addEventListener('change', () => {
+        if (aplicando) return;
+        anterior = null;
+        boton.setAttribute('aria-pressed', 'false');
+        estado.textContent = 'Vista manual. Las capas visibles se mantienen como las has elegido.';
+      }));
+      boton.addEventListener('click', () => {
+        aplicando = true;
+        if (boton.getAttribute('aria-pressed') !== 'true') {
+          anterior = Object.fromEntries(capas.map(id => [id, document.getElementById(id).checked]));
+          for (const id of ['tapa', 'paredes', 'suelo', 'cabezas']) cambiar(id, false);
+          cambiar('bastidor', true);
+          cambiar('fijaciones-bastidor', false);
+          boton.setAttribute('aria-pressed', 'true');
+          estado.textContent = 'Vista conceptual: muestra los ocho listones continuos y los cuatro montantes. Las marcas de fijación propuestas quedan ocultas.';
+        } else {
+          if (anterior) for (const [id, visible] of Object.entries(anterior)) cambiar(id, visible);
+          boton.setAttribute('aria-pressed', 'false');
+          estado.textContent = 'Se han restaurado las capas visibles antes de activar la composición.';
+          anterior = null;
+        }
+        aplicando = false;
+      });
+    })();
+  </script>
+  <script src="puente-openscad-taller.js?v=20261210-canonico"></script>
+</body>
+</html>

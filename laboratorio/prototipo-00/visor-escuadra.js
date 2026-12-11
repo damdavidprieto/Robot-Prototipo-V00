@@ -1,9 +1,15 @@
 (() => {
   'use strict';
+  window.modeloTallerOpenSCAD=()=>({id:'escuadra',parametros:{}});
   const vista = document.getElementById('vista');
   const estado = document.getElementById('estado');
   if (!window.THREE || !THREE.OrbitControls) {
     estado.textContent = 'No se pudieron cargar las bibliotecas 3D. Comprueba la conexión a internet; la ficha técnica sigue disponible.';
+    document.querySelectorAll('[data-vista], #acercar, #alejar, #giro').forEach(control => { control.disabled = true; });
+    return;
+  }
+  if (!window.tallerImpresionA1 || typeof window.rejillaTallerP00 !== 'function') {
+    estado.textContent = 'No se pudieron cargar las referencias del visor. La ficha técnica sigue disponible.';
     document.querySelectorAll('[data-vista], #acercar, #alejar, #giro').forEach(control => { control.disabled = true; });
     return;
   }
@@ -15,8 +21,7 @@
   vista.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1b2320);
-  const grid = new THREE.GridHelper(180, 18, 0x82968a, 0x4c6256);
-  grid.rotation.x = Math.PI / 2; grid.position.set(20, 20, -5); scene.add(grid);
+  window.rejillaTallerP00(THREE, scene, { tamano: window.tallerImpresionA1.zonaReferenciaXYmm, x: 20, y: 20, z: -5 });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1000);
   camera.up.set(0, 0, 1);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -26,7 +31,7 @@
   scene.add(new THREE.HemisphereLight(0xffffff, 0x4b6175, 1.1));
   const luz = new THREE.DirectionalLight(0xffffff, 0.9);
   luz.position.set(80, 110, 150); scene.add(luz);
-  const material = new THREE.MeshStandardMaterial({ color: 0xe7eeeb, roughness: 0.72 });
+  const material = new THREE.MeshStandardMaterial({ color: window.tallerImpresionA1.colorVistaPorCodigo(10103), roughness: 0.72 });
   // Las dos alas no se solapan: comparten solo el borde de la esquina.
   function ala(alto, centros) {
     const forma = new THREE.Shape();

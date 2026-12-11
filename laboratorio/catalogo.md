@@ -6,7 +6,7 @@
 
 | ID y versión | Modelo | Material y masa | Montaje y estado |
 |---|---|---|---|
-| IMP-RUEDA-V00 | [STL probeta Ø250](../Robot_Modular/prototipo_rueda_v00/rueda_impresa_250_probeta.stl) | PETG propuesto; masa pendiente | Banda EPDM y fijaciones M5 propuestas; agujeros pendientes; excede cama nominal 180 mm. |
+| IMP-RUEDA-V00 | [STL probeta Ø250](../Robot_Modular/prototipo_rueda_v00/rueda_impresa_250_probeta.stl) | PETG propuesto; masa pendiente | Banda EPDM y fijaciones M5 propuestas; agujeros pendientes; excede la zona XY de referencia de 246 mm con margen para la A1. |
 | IMP-BUJE-PROBETA-V00 | [STL buje corto](../Robot_Modular/prototipo_rueda_v00/buje_motriz_brida_17_probeta.stl) | Material y masa pendientes | Comprobación geométrica; buje-eje funcional previsto en metal, no confundir. |
 
 Duplicados bajo `Robot_Modular/modelos_3d/`: confirmar identidad y gestionar versiones antes de modificarlos. Ningún STL se declara fabricable o validado.

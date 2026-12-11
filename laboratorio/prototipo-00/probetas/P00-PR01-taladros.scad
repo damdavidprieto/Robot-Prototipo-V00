@@ -1,4 +1,4 @@
-// P00-PR01 v0.1 - agujeros de referencia, mm. Estudio dimensional, no piloto seleccionado.
+// P00-PR01 V0.1 · agujeros de referencia · mm · PROPUESTA sin ensayo físico. Estudio dimensional, no piloto seleccionado.
 $fn=80;
 ancho=70; fondo=25; espesor=5;
 diametros=[2.5,3,3.5,4,4.5];

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visor de probeta · Prototipo 00</title>
+  <script>if (new URLSearchParams(location.search).has('integrado')) document.documentElement.classList.add('integrado'); if (new URLSearchParams(location.search).has('fijo')) document.documentElement.classList.add('taller-fijo');</script>
+  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+  <style>
+    body { margin: 0; color: #f0f4ee; font: 1rem/1.5 system-ui, sans-serif; }
+    main { padding: 0; } .taller { display: block; }
+    .viewport { position: relative; } .viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #camaras { display: flex; flex-wrap: wrap; } #estado { margin: 0; }
+    .nota-visor { margin: 0; padding: .7rem .8rem 1rem; color: #d4dfd1; }
+  </style>
+</head>
+<body><main><div class="taller"><section aria-label="Visor tridimensional de la probeta">
+  <div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div>
+  <div class="barra-visor"><span class="etiqueta-visor">Vista de la probeta</span><span>Arrastra para girar</span></div>
+  <div id="camaras" role="group" aria-label="Controles de cámara">
+    <button type="button" data-vista="general">3D</button><button type="button" data-vista="superior">Superior</button><button type="button" data-vista="frontal">Frontal</button><button type="button" data-vista="lateral">Lateral</button><button type="button" id="acercar">Acercar</button><button type="button" id="alejar">Alejar</button><button type="button" data-vista="general">Centrar</button>
+  </div>
+  <div class="opciones-visor"><label><input id="giro" type="checkbox"> Rotar continuamente</label><button id="separar-bisagra" type="button" aria-pressed="false" hidden>Separar hojas</button></div>
+  <p class="nota-visor" id="nota"></p>
+</section></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="escena-taller.js"></script>
+<script src="bisagra-p00.js?v=2"></script><script src="bisagra-interior-p00.js?v=20261210-revision"></script><script src="../impresion-a1.js"></script><script src="visor-probeta.js?v=20261210-revision"></script><script src="altura-marco.js?v=20261210-revision"></script>
+</body></html>

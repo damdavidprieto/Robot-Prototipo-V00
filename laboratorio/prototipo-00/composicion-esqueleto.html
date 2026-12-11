@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Esqueleto de la caja · P00</title>
+  <script>document.documentElement.classList.add('composicion-pantalla'); if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado');</script>
+  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+  <style>
+    .composicion-inspector h1 { font-size:1.2rem;margin:0 0 .8rem; }
+    .composicion-inspector h2 { font-size:1rem;margin:1.1rem 0 .5rem; }
+    .composicion-inspector label { display:grid;gap:.3rem;margin:.75rem 0; }
+    .composicion-inspector input[type=checkbox] { width:1.15rem;height:1.15rem; }
+    .composicion-inspector label:has(input[type=checkbox]) { display:flex;align-items:center;gap:.5rem; }
+    .composicion-inspector select,.composicion-inspector input[type=range] { width:100%; }
+    .composicion-inspector p,.composicion-inspector li { color:var(--texto-2); }
+    .composicion-inspector ul { padding-left:1.2rem; }
+  </style>
+</head>
+<body>
+<main class="composicion-pantalla">
+  <section class="composicion-escena" aria-label="Visor tridimensional y controles de cámara del esqueleto">
+    <div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div>
+    <div class="barra-visor"><span class="etiqueta-visor">Solo esqueleto · estudio</span><span>Arrastra para girar</span></div>
+    <div class="mandos" id="camaras" role="group" aria-label="Cámara">
+      <button type="button" data-camara="general">3D</button><button type="button" data-camara="superior">Superior</button><button type="button" data-camara="frontal">Frontal</button><button type="button" data-camara="lateral">Lateral</button><button type="button" id="acercar">Acercar</button><button type="button" id="alejar">Alejar</button>
+    </div>
+  </section>
+  <aside class="composicion-inspector" aria-label="Separación y tornillería del esqueleto">
+    <h1>Esqueleto de la caja</h1>
+    <p>Cuatro montantes y ocho listones perimetrales enteros, sin placas. La caja reutiliza estas mismas ocho piezas mediante la geometría compartida.</p>
+    <h2>Piezas para la cama de la A1</h2>
+    <p>La cama nominal mide 256 × 256 mm; con 5 mm de margen por lado se usa una zona XY de referencia de 246 × 246 mm. Los listones de 200 × 20 mm caben alineados; los de 250 × 20 mm tienen una huella diagonal candidata aproximada de 191 × 191 mm. Las placas laterales de 240 × 90 mm también caben alineadas. Orientación, soportes, brim y laminado siguen pendientes de comprobar en Bambu Studio.</p>
+    <p>Los 16 tornillos representados son candidatos para unir los extremos de los ocho listones a los cuatro montantes. El empalme L-E1 y su probeta PR08 permanecen como estudio opcional; no forman parte del esqueleto actual. <strong>La selección del tornillo, el material del listón, el ajuste y la resistencia siguen pendientes y sin ensayo.</strong></p>
+    <h2>Separar el montaje</h2>
+    <label>Pieza <select id="pieza"><option value="todas">Todas las piezas</option></select></label>
+    <p>Al elegir un listón se separa esa pieza completa; el modo «todas» desplaza listones y montantes en direcciones distintas para dejar visibles sus extremos sin solaparlos.</p>
+    <label>Distancia <input id="separacion" type="range" min="0" max="80" step="2" value="0"><output id="distancia" for="separacion">0 mm</output></label>
+    <button id="reunir" type="button">Reunir piezas y alojar tornillos</button>
+    <label><input id="tornillos" type="checkbox" checked> Mostrar tornillos</label>
+    <label>Extraer tornillos para inspección <input id="extraer-tornillos" type="range" min="0" max="50" step="2" value="32"><output id="distancia-tornillos" for="extraer-tornillos">32 mm</output></label>
+    <p id="estado-tornillos" role="status">Vista de inspección: los tornillos están fuera de sus alojamientos.</p>
+    <button id="detalle-tornillo" type="button">Ampliar unión frontal</button>
+    <h2>Tornillería y rosca</h2>
+    <ul>
+      <li><strong>Selección:</strong> 16 × Bossard ecosyn® plast BN 2041 Ø3 × 20 mm son candidatos documentales para los extremos. Las ocho siluetas L-E1 de empalme son otra familia sin referencia seleccionada.</li>
+      <li><strong>Rosca 3D:</strong> no está modelada ni en el tornillo ni en el piloto. El cuerpo es liso en el visor; el tornillo real formaría la rosca en el plástico al entrar en un piloto previo.</li>
+      <li><strong>Cabezas:</strong> quedan rebajadas unos 10 mm en el montante y apenas se distinguen a 0 mm de extracción. Usa «Ampliar unión frontal» para inspeccionarlas fuera del alojamiento. Las placas de la caja las taparían después, pero esas placas no aparecen en esta vista del esqueleto.</li>
+    </ul>
+    <p>Los pilotos ciegos de los listones y los pasos con alojamiento de los montantes están representados como huecos 3D. Sus cotas son <strong>hipótesis de estudio</strong>: piloto Ø2,5 × 14 mm tomado de PR07, paso Ø3,4 mm y alojamiento Ø6 × 10 mm. Faltan comprobar el acceso, las interferencias, el material y la resistencia. <strong>Validación física: no ensayada.</strong></p>
+    <p>Los aros rojos que destacan los pilotos usan como referencia visual PLA Basic rojo (código 10200); son marcas de atención, no material del bastidor. El código de color es comercial y el tono 3D es aproximado.</p>
+    <p>Las medidas describen geometría nominal. El encaje de una envolvente no acredita impresión, resistencia ni montaje; confirma cada orientación y el laminado en Bambu Studio antes de fabricar.</p>
+    <p><a href="informes/tornilleria-encaje-bastidor-2026-12-05.md">Informe de encaje</a> · <a href="composicion-bastidor.md">Ficha del bastidor</a></p>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../impresion-a1.js"></script>
+<script src="escena-taller.js"></script>
+<script src="modelo-caja-p00.js"></script>
+<script src="geometria-caja-bastidor.js?v=a1-listones-enteros"></script>
+<script src="malla-bastidor-p00.js?v=a1-listones-enteros"></script>
+<script src="separacion-esqueleto-p00.js?v=a1-listones-enteros"></script>
+<script src="composicion-esqueleto.js?v=20261210-openscad"></script>
+<script src="altura-marco.js?v=20261210-revision"></script>
+<script src="puente-openscad-taller.js?v=20261210-canonico"></script>
+</body>
+</html>

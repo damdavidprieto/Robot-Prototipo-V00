@@ -16,7 +16,7 @@ La geometría dibujada es de **paso**, no de rosca: una opción de estudio es to
 
 ## Impresión y comprobación
 
-Su envolvente geométrica nominal es **40 × 40 × 40 mm**, dentro de los 180 mm nominales de la A1 mini. Una orientación candidata apoya una cara lateral de 40 × 40 mm sobre la cama; revisar adhesión, soportes, calidad de agujeros y orientación de capas en Bambu Studio. La comprobación de volumen no demuestra imprimibilidad ni resistencia. El modelo no incluye refuerzos triangulares: se añaden solo tras estudiar espacio, carga, acceso y orientación.
+Su envolvente geométrica nominal es **40 × 40 × 40 mm**, dentro del volumen nominal de 256 × 256 × 256 mm de la Bambu Lab A1. Una orientación candidata apoya una cara lateral de 40 × 40 mm sobre la cama; reservar 5 mm por lado XY y revisar adhesión, soportes, calidad de agujeros y orientación de capas en Bambu Studio. La comprobación de volumen no demuestra imprimibilidad ni resistencia. El modelo no incluye refuerzos triangulares: se añaden solo tras estudiar espacio, carga, acceso y orientación.
 
 Antes de usarla en el robot: comprobar las dimensiones exportadas y el laminado; imprimir una probeta con dos fragmentos de placa; medir los agujeros y el ángulo; comprobar apriete, acceso, interferencias y desmontaje; ensayar cargas representativas, incluyendo vibración y esfuerzo perpendicular a las capas. La unión de la columna y cadera necesita su propio dimensionamiento y refuerzo.
 

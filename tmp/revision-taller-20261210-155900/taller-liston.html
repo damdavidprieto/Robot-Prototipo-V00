@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listones y montantes · Taller 3D</title>
+  <link rel="stylesheet" href="../interfaz.css">
+  <link rel="stylesheet" href="taller-visual.css?v=20261205-viewport">
+  <link rel="stylesheet" href="taller-liston.css">
+  <script>if (new URLSearchParams(location.search).has('integrado')) document.documentElement.classList.add('integrado'); if (new URLSearchParams(location.search).has('fijo')) document.documentElement.classList.add('taller-fijo');</script>
+</head>
+<body>
+  <header class="cabecera-liston">
+    <h1>Listones y montantes</h1>
+    <p>Estudio paramétrico · no validado</p>
+  </header>
+  <main class="taller-contenido">
+    <p class="introduccion-liston">Listón interior para estudiar la unión de dos placas a 90°. Valores iniciales: 120 × 20 × 20 mm. La longitud es una medida editable, no un mecanismo telescópico.</p>
+    <div class="taller taller-editor">
+      <section aria-label="Vista del listón">
+        <div id="vista" class="vista" aria-label="Vista tridimensional orientativa del listón"></div>
+        <div class="barra-visor"><span class="etiqueta-visor">Vista del listón</span><span>Arrastra para girar</span></div>
+        <div class="linea" id="camaras" role="group" aria-label="Controles de cámara">
+          <button type="button" data-vista="3d">3D</button>
+          <button type="button" data-vista="superior">Superior</button>
+          <button type="button" data-vista="frontal">Frontal</button>
+          <button type="button" data-vista="lateral">Lateral</button>
+          <button type="button" data-vista="acercar">Acercar</button>
+          <button type="button" data-vista="alejar">Alejar</button>
+          <button type="button" data-vista="centrar">Centrar</button>
+        </div>
+        <div class="opciones-visor">
+          <label><input id="rotar" type="checkbox"> Rotar continuamente</label>
+          <label><input id="colocar-taladro" type="checkbox"> Colocar taladro al pulsar el listón</label>
+        </div>
+      </section>
+
+      <section aria-label="Edición del listón">
+        <nav class="atajos-taller" aria-label="Secciones del listón">
+          <a href="#dimensiones">Dimensiones</a>
+          <a href="#perforaciones">Taladros</a>
+          <a href="#empalme">Empalme</a>
+          <a href="#salida">SCAD</a>
+        </nav>
+        <p id="cotas" aria-live="polite"></p>
+        <p id="ayuda-personal" class="ayuda-liston">Activa «Colocar taladro» y pulsa una cara larga del listón. La cara pulsada define la orientación; la tabla permite ajustar posición, diámetro y alojamiento. Los círculos son marcas esquemáticas.</p>
+        <label>Preset del esqueleto
+          <select id="preset-esqueleto"><option value="">Listón personalizado</option></select>
+        </label>
+        <p id="nota-preset" class="ayuda-liston" role="status">Elige una pieza del esqueleto para cargar sus dimensiones desde la composición compartida.</p>
+        <h2 id="dimensiones">Dimensiones</h2>
+        <div class="rejilla">
+          <label>Longitud X (mm)<input id="largo" type="number" min="30" max="500" step="1" value="120"></label>
+          <label>Lado Y (mm)<input id="ancho" type="number" min="8" max="80" step="1" value="20"></label>
+          <label>Lado Z (mm)<input id="alto" type="number" min="8" max="80" step="1" value="20"></label>
+        </div>
+        <div class="linea">
+          <button id="dimensionar-a1" type="button">Dimensionar al máximo de la A1</button>
+        </div>
+        <p id="estado-dimensionar-a1" class="ayuda-liston" role="status" aria-live="polite">Ajustará la longitud al máximo geométrico candidato y conservará la sección, altura y taladros.</p>
+
+        <div id="edicion-taladros">
+        <h2 id="perforaciones">Taladros pasantes</h2>
+        <div class="rejilla">
+          <label>Cara para añadir manualmente
+            <select id="cara"><option value="superior">Superior (atraviesa Z)</option><option value="lateral">Lateral (atraviesa Y)</option></select>
+          </label>
+          <label>Posición X desde el extremo (mm)<input id="posicion" type="number" min="0" step="0.5" value="15"></label>
+          <label>Diámetro de paso
+            <select id="diametro"><option value="3.4">Ø3,4 · M3 orientativo</option><option value="4.5">Ø4,5 · M4 orientativo</option><option value="5.5">Ø5,5 · M5 orientativo</option></select>
+          </label>
+          <label>Alojamiento de cabeza
+            <select id="alojamiento"><option value="avellanado">Avellanado 90° · cabeza enrasada</option><option value="pasante">Solo paso · sin alojamiento</option></select>
+          </label>
+        </div>
+        <div class="linea botones-liston">
+          <button id="agregar" type="button">Añadir taladro</button>
+          <button id="sugerir" type="button">Proponer distribución</button>
+          <button id="vaciar" type="button">Quitar todos</button>
+        </div>
+        <p class="ayuda-liston">Los taladros se centran en el ancho de su cara. Las sugerencias dejan margen en los extremos y alternan caras para reducir cruces; revisa que coincidan con las placas.</p>
+        <div class="tabla-desplazable">
+          <table class="tabla-taladros">
+            <thead><tr><th scope="col">Cara</th><th scope="col">X (mm)</th><th scope="col">Ø (mm)</th><th scope="col">Alojamiento</th><th scope="col">Acción</th></tr></thead>
+            <tbody id="taladros"></tbody>
+          </table>
+        </div>
+        <p id="estado" role="status" aria-live="polite"></p>
+        </div>
+        <section id="empalme" class="panel-empalme" hidden aria-label="Retención del empalme">
+          <h2>Empalme · retención L-E1</h2>
+          <p id="detalle-empalme"></p>
+          <label><input id="cubrir-cabeza" type="checkbox" checked> Mostrar placa exterior esquemática sobre la cabeza</label>
+          <svg class="seccion-empalme" viewBox="0 0 360 160" role="img" aria-label="Sección conceptual: cabeza oculta bajo placa, paso por pared hembra y piloto en lengüeta">
+            <rect x="12" y="18" width="40" height="124" fill="#6580a0"/><text x="18" y="35" fill="#fff" font-size="11">placa</text>
+            <rect x="52" y="18" width="72" height="124" fill="#83a6a0"/><text x="58" y="35" fill="#10251f" font-size="11">hembra</text>
+            <rect x="124" y="43" width="150" height="74" fill="#d5ab73"/><text x="165" y="60" fill="#17221e" font-size="11">lengüeta</text>
+            <path d="M52 68 L78 72 L78 88 L52 92 Z" fill="#303b35"/><path d="M78 77 H124" stroke="#303b35" stroke-width="10"/><path d="M124 80 H220" stroke="#303b35" stroke-width="6" stroke-dasharray="7 3"/>
+            <text x="64" y="155" fill="#f0c992" font-size="11">cabeza</text><text x="114" y="155" fill="#e2e8de" font-size="11">paso</text><text x="211" y="155" fill="#e2e8de" font-size="11">piloto ciego</text>
+          </svg>
+          <p class="aviso-liston">La placa exterior del visor es solo una muestra de cobertura, no la placa de caja comprobada. La cabeza queda oculta solo si esa placa cubre el empalme y puede retirarse para acceder al tornillo. La sección es esquemática; paso Ø3,4, asiento 90° Ø6,5 y piloto Ø2,5 × 6 mm son hipótesis geométricas. Falta seleccionar tornillo, material, orientación de impresión y comprobar paredes, ajuste y resistencia.</p>
+        </section>
+        <h2 id="salida">Salida</h2>
+        <button id="descargar" class="accion-principal" type="button">Descargar SCAD</button>
+        <p id="aviso-personal" class="aviso-liston">La A1 tiene cama nominal de 256 × 256 mm. Con 5 mm de margen por lado, usa 246 × 246 mm como referencia XY: el taller comprueba orientación alineada o diagonal para la sección introducida. Confirma la pieza en Bambu Studio. Avellanados orientativos: M3 Ø6,5, M4 Ø8,5 y M5 Ø10,5 mm; cono de 90°. Contrasta diámetro y altura de la cabeza con el tornillo comercial elegido y realiza una probeta. Los agujeros son pasantes, no roscas ni pilotos. Carga, material y ajuste sin validar.</p>
+        <p id="aviso-preset" class="aviso-liston" hidden>El preset usa listones enteros de 250 o 200 mm, sin empalme L-E1. Los de 250 × 20 × 20 mm requieren orientación diagonal candidata (huella XY aproximada de 191 × 191 mm); los de 200 × 20 × 20 mm caben alineados con el margen de referencia. El SCAD conserva los dos pilotos extremos de estudio; tornillo, material, ajuste y resistencia siguen sin validar. Comprueba orientación y laminado en Bambu Studio.</p>
+      </section>
+    </div>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="../impresion-a1.js"></script>
+  <script src="escena-taller.js"></script>
+  <script src="modelo-caja-p00.js"></script>
+  <script src="geometria-caja-bastidor.js?v=a1-listones-enteros"></script>
+  <script src="malla-bastidor-p00.js?v=a1-listones-enteros"></script>
+  <script src="exportar-3mf-a1.js?v=1"></script>
+  <script src="taller-liston.js?v=maximo-a1-listones"></script>
+  <script src="altura-marco.js"></script>
+</body>
+</html>

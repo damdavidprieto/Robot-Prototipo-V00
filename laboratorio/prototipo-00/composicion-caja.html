@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Caja modular · composición</title>
+<script>if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado');</script>
+<link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+<style>
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; }
+.taller.taller-composicion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 30%); gap: 1rem; align-items: start; }
+.taller-composicion .controles { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.taller-composicion .mando { margin: 0 0 .75rem; }
+.taller-composicion label.mando, .campos-acceso label { display: grid; align-content: end; gap: .25rem; min-width: 0; }
+.taller-composicion label.mando > select, .campos-acceso select, .campos-acceso input {
+  width: 100%; min-width: 0; min-height: 2.6rem; padding: .4rem .55rem;
+  font: inherit; border: 1px solid #48554b;
+}
+.taller-composicion .opciones-visor { padding-bottom: .75rem; }
+.taller-composicion .opciones-visor .separacion-caja { display: flex; flex-wrap: wrap; }
+.taller-composicion .opciones-visor input[type=range] { width: 8rem; }
+.taller-composicion button[aria-pressed=true] { border-color: var(--enlace); color: var(--enlace); }
+.taller-composicion summary { cursor: pointer; color: var(--enlace); padding: .35rem 0; }
+.taller-composicion details[open] > summary { margin-bottom: .75rem; }
+.taller-composicion a { color: var(--enlace); }
+.taller-composicion .nota, #estado-acceso { margin: .55rem 0 .8rem; }
+.taller-composicion .nota:empty { display: none; }
+.descargas-bisagra { margin: .65rem 0; padding: .65rem; border: 1px solid var(--borde); border-radius: .45rem; }
+.descargas-bisagra h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.descargas-bisagra .controles { gap: .6rem 1rem; }
+.opciones-pieza, .inspector-caja details, .guardar-composicion { margin-top: .9rem; padding-top: .75rem; border-top: 1px solid var(--borde); }
+.taller-composicion .opciones-pieza h2 { font-size: 1.05rem; margin: 0 0 .45rem; }
+#opciones-pieza-caja { display: grid; gap: .55rem; }
+#opciones-pieza-caja .mando { margin: 0; }
+#opciones-pieza-caja p { margin: 0; }
+.taller-composicion .zona-accesos { grid-column: 1 / -1; }
+.acceso-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.acceso-layout > div, .acceso-layout figure { min-width: 0; }
+.acceso-layout figure { margin: 0; }
+.acceso-layout p { margin: 0 0 .8rem; }
+.campos-acceso[hidden] { display: none; }
+.campos-acceso { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.plano-acceso-superficie { padding: .5rem; border: 1px solid var(--borde); border-radius: .6rem; background: #121716; }
+#plano-acceso { display: block; width: 100%; height: auto; max-height: 330px; cursor: crosshair; }
+.leyenda-acceso { display: flex; flex-wrap: wrap; gap: .35rem .8rem; margin-top: .55rem; color: #d4dfd1; font-size: .9rem; }
+.leyenda-acceso span { display: inline-flex; align-items: center; gap: .3rem; }
+.leyenda-acceso i { width: .7rem; height: .7rem; background: #b7ad79; }
+.leyenda-acceso .resalte i { border-radius: 50%; }
+.leyenda-acceso .conflicto i { background: #ffc474; }
+#mandos-abatibles { margin-top: .75rem; }
+#mandos-abatibles .campos-acceso { margin-top: .65rem; }
+#estado-acceso[data-conflicto=true] { color: #ffcf99; }
+@media (max-width: 800px) {
+  .taller.taller-composicion { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .acceso-layout { grid-template-columns: minmax(0, 1fr); }
+}
+</style></head>
+<body><main class="taller taller-composicion"><section aria-label="Composición de la caja"><div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div><div class="barra-visor"><span class="etiqueta-visor">Vista 3D de la caja</span><span>Arrastra para girar · Pulsa para seleccionar</span></div><div class="controles" id="camaras" role="group" aria-label="Cámara"><button type="button" data-camara="general">3D</button><button type="button" data-camara="superior">Superior</button><button type="button" data-camara="frontal">Frontal</button><button type="button" data-camara="lateral">Lateral</button><button type="button" data-zoom="acercar">Acercar</button><button type="button" data-zoom="alejar">Alejar</button></div><div class="opciones-visor"><label><input id="tapa" type="checkbox" checked> Mostrar tapa</label><label><input id="paredes" type="checkbox" checked> Mostrar paredes</label><label><input id="suelo" type="checkbox" checked> Mostrar suelo</label><label class="separacion-caja">Separación <input id="separar" type="range" min="0" max="100" value="0" step="5"> <output id="separacion">0 mm</output></label></div></section>
+<section class="inspector-caja" aria-label="Edición de la composición">
+<label class="mando">Vista <select id="alcance-caja">
+<option value="caja">Caja completa</option><option value="junta">Pareja de la junta elegida</option><option value="pieza">Pieza seleccionada</option>
+</select></label>
+<label class="mando">Pieza <select id="modulo-caja"></select></label>
+<label><input id="mostrar-cubiertas" type="checkbox" checked> Mostrar tapas de acceso</label>
+<div class="controles acciones-pieza"><button type="button" id="aislar-caja" aria-pressed="false">Aislar pieza</button>
+<button type="button" id="scad-caja" aria-label="Descargar SCAD de la pieza">SCAD</button><button type="button" id="stl-caja" aria-label="Descargar STL de la pieza">STL</button></div>
+<section class="opciones-pieza" aria-label="Opciones de la pieza seleccionada">
+<h2 id="titulo-pieza-caja">Pieza seleccionada</h2>
+<p class="nota" id="detalle-caja" role="status"></p>
+<div id="opciones-pieza-caja"></div>
+</section>
+<details id="panel-abatibles" open>
+<summary>Laterales abatibles</summary>
+<label><input id="activar-abatibles" type="checkbox"> Cuatro laterales abatibles</label>
+<div id="mandos-abatibles" hidden>
+<label class="mando">Versión de bisagra <select id="version-bisagra-caja"><option value="interior" selected>P00-B02 · interior experimental</option><option value="exterior">P00-B01 · exterior anterior</option></select></label>
+<label class="mando">Tornillos exteriores por lateral <select id="cierres-abatibles"><option value="1">Uno</option><option value="2" selected>Dos</option></select></label>
+<div class="controles"><button type="button" id="abrir-abatibles">Abatir todos</button><button type="button" id="cerrar-abatibles">Cerrar todos</button></div>
+<div class="campos-acceso"><label>Frontal <select id="giro-frontal"><option value="0">Cerrado</option><option value="45">Abatido 45°</option><option value="90">Abatido 90°</option></select></label><label>Trasero <select id="giro-trasera"><option value="0">Cerrado</option><option value="45">Abatido 45°</option><option value="90">Abatido 90°</option></select></label><label>Izquierdo <select id="giro-izquierda"><option value="0">Cerrado</option><option value="45">Abatido 45°</option><option value="90">Abatido 90°</option></select></label><label>Derecho <select id="giro-derecha"><option value="0">Cerrado</option><option value="45">Abatido 45°</option><option value="90">Abatido 90°</option></select></label></div>
+<p class="nota">Retira los tornillos antes de abatir. P00-B02 es experimental y no está validada; la comprobación de colisiones y el pasador están pendientes. Al cerrar, sus hojas quedan en el interior. El adaptador aún no aplica el desplazamiento de 8 mm hacia dentro por pared. El recorte de ventana se genera y se incluye en el SCAD, pero falta verificar que corresponda completamente al ensayo y a la visualización. Ambas versiones son modelos de estudio.</p>
+<section class="descargas-bisagra" aria-labelledby="descargas-b02"><h3 id="descargas-b02">Descargas P00-B02 · experimental</h3><div class="controles"><a href="p00-b02-hoja-fija.scad" download>SCAD P00-B02, hoja fija</a><a href="p00-b02-hoja-movil.scad" download>SCAD P00-B02, hoja móvil</a></div></section>
+<section class="descargas-bisagra" aria-labelledby="descargas-b01"><h3 id="descargas-b01">Descargas P00-B01 · versión anterior</h3><div class="controles"><a href="p00-b01-hoja-fija.scad" download>SCAD P00-B01, hoja fija</a><a href="p00-b01-hoja-movil.scad" download>SCAD P00-B01, hoja móvil</a></div><p class="nota">Los STL disponibles corresponden a P00-B01 y se consultan en su ficha histórica.</p></section>
+</div>
+</details>
+<details id="panel-juntas">
+<summary>Juntas y escuadras</summary>
+<label class="mando">Junta <select id="junta-caja"></select></label>
+<label class="mando">Encaje <select id="modo-junta"><option value="normal">Lengüeta en la primera placa</option><option value="invertida">Lengüeta en la segunda placa</option><option value="lisa">Bordes lisos</option></select></label>
+<label><input id="apoyos-caja" type="checkbox" checked> Escuadras interiores y resaltes</label>
+<p class="nota"><a id="descargar-escuadra" href="p00-e-escuadra.scad" download>Descargar escuadra P00-E</a></p>
+</details>
+<div class="controles guardar-composicion"><button type="button" class="accion-principal" id="guardar-caja">Guardar configuración</button></div>
+<p class="nota" id="guardado-caja" role="status"></p>
+</section>
+<section class="zona-accesos" aria-label="Accesos de la caja">
+<details id="panel-accesos">
+<summary>Accesos rectangulares</summary>
+<div class="acceso-layout">
+<figure>
+<p>Pulsa el plano para centrar el hueco.</p>
+<div class="plano-acceso-superficie">
+<svg id="plano-acceso" role="img" aria-label="Plano de la cara con los accesos, encajes y resaltes"></svg>
+</div>
+<figcaption class="leyenda-acceso"><span><i aria-hidden="true"></i> Encaje</span><span class="resalte"><i aria-hidden="true"></i> Resalte</span><span class="conflicto"><i aria-hidden="true"></i> Obstáculo en conflicto</span></figcaption>
+</figure>
+<div>
+<div class="campos-acceso">
+<label>Acceso <select id="lista-accesos"><option value="">Nuevo acceso</option></select></label>
+<label>Cara <select id="cara-acceso"></select></label>
+<label>Centro horizontal (mm) <input id="acceso-x" type="number" step="0.5"></label>
+<label>Centro vertical (mm) <input id="acceso-y" type="number" step="0.5"></label>
+<label>Ancho (mm) <input id="acceso-ancho" type="number" min="2" step="0.5" value="60"></label>
+<label>Alto (mm) <input id="acceso-alto" type="number" min="2" step="0.5" value="20"></label>
+<label>Radio de esquina (mm) <input id="acceso-radio" type="number" min="0" step="0.5" value="4"></label>
+</div>
+<details id="ajustes-cubierta">
+<summary>Tapa del acceso</summary>
+<label><input id="crear-cubierta" type="checkbox"> Añadir tapa exterior</label>
+<div id="datos-cubierta" class="campos-acceso" hidden>
+<label>Solape por lado (mm) <input id="margen-cubierta" type="number" min="2" max="20" value="5" step="0.5"></label>
+<label><span>División</span><select id="division-cubierta"><option value="juntas">Siguiendo las juntas</option><option value="cama">Solo si lo exige la cama</option></select></label>
+</div>
+<p class="nota">Placas superpuestas de 3 mm. El cierre y la unión de las piezas se definen en el montaje.</p>
+</details>
+<div class="controles"><button type="button" id="proponer-accesos">Proponer ubicaciones</button></div>
+<div class="controles" id="propuestas-acceso" aria-label="Ubicaciones propuestas"></div>
+<p id="estado-acceso" role="status"></p>
+<div class="controles"><button type="button" class="accion-principal" id="aplicar-acceso">Añadir acceso</button><button type="button" id="acercar-acceso" hidden>Buscar posición cercana</button><button type="button" id="quitar-acceso" hidden>Eliminar acceso</button></div>
+</div>
+</div>
+</details>
+</section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="escena-taller.js"></script><script src="vendor/polygon-clipping-0.15.7.js"></script><script src="../impresion-a1.js"></script><script src="uniones-p00-p.js?v=20261210-revision"></script><script src="accesos-p00.js?v=20261210-revision"></script><script src="tapas-p00.js?v=1"></script><script src="bisagra-p00.js?v=2"></script><script src="bisagra-interior-p00.js?v=20261210-revision"></script><script src="abatibles-p00.js?v=20261210-revision"></script><script src="panel-accesos-p00.js?v=20261210-revision"></script><script src="modelo-p00-p.js?v=20261210-revision"></script><script src="modelo-caja-p00.js?v=3"></script><script src="composicion-caja.js?v=20261210-revision"></script><script src="altura-marco.js?v=20261210-revision"></script></body></html>

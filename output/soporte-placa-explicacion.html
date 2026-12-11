@@ -1,0 +1,36 @@
+<div id="soporte-demo">
+  <style>
+    #soporte-demo { color:var(--foreground); font-family:var(--font-sans); }
+    #soporte-demo button { font:inherit; padding:.55rem .8rem; color:var(--primary-foreground); background:var(--primary); border:0; border-radius:var(--radius); }
+    #soporte-demo svg { width:100%; height:auto; display:block; }
+    #soporte-demo text { font: 15px var(--font-sans); fill:var(--foreground); }
+    #soporte-demo .estructura { fill:var(--secondary); stroke:var(--foreground); stroke-width:2; }
+    #soporte-demo .soporte { fill:var(--chart-2); stroke:var(--foreground); stroke-width:2; }
+    #soporte-demo .motor { fill:var(--chart-1); stroke:var(--foreground); stroke-width:2; }
+    #soporte-demo .rueda { fill:var(--muted); stroke:var(--foreground); stroke-width:3; }
+    #soporte-demo .linea { stroke:var(--foreground); stroke-width:2; fill:none; }
+    #soporte-demo #conjunto { transition:transform .35s ease; }
+    #soporte-demo.separado #conjunto { transform:translateY(-42px); }
+    @media (prefers-reduced-motion: reduce) { #soporte-demo #conjunto { transition:none; } }
+  </style>
+  <button type="button" aria-pressed="false" id="separar">Separar soporte de la placa</button>
+  <svg viewBox="0 0 690 360" role="img" aria-label="Vista lateral conceptual: soporte y motor fijados a una placa horizontal, con rueda en el eje. Un botón separa el conjunto para mostrar la fijación.">
+    <text x="22" y="32">Vista lateral · esquema conceptual, sin escala</text>
+    <rect class="estructura" x="65" y="250" width="445" height="24" rx="3"/>
+    <path class="linea" d="M150 274 L150 303 L230 303"/><text x="235" y="308">Placa P00-P</text>
+    <g id="conjunto">
+      <path class="soporte" d="M170 250 L170 114 L194 114 L194 228 L293 228 L293 250 Z"/>
+      <rect class="motor" x="194" y="138" width="153" height="66" rx="10"/>
+      <line class="linea" x1="347" y1="171" x2="388" y2="171"/>
+      <circle class="rueda" cx="430" cy="171" r="58"/><circle class="linea" cx="430" cy="171" r="10"/>
+      <circle cx="221" cy="239" r="5" fill="var(--foreground)"/><circle cx="267" cy="239" r="5" fill="var(--foreground)"/>
+    </g>
+    <path class="linea" d="M179 117 L117 77 L50 77"/><text x="24" y="65">Soporte</text>
+    <path class="linea" d="M267 138 L267 81 L314 81"/><text x="320" y="86">Motor</text>
+    <path class="linea" d="M471 130 L520 83"/><text x="525" y="87">Rueda</text>
+    <path class="linea" d="M268 239 L347 288 L390 288"/><text x="395" y="294">Fijaciones propuestas</text>
+  </svg>
+  <script>
+    (()=>{const root=document.getElementById('soporte-demo');const b=root.querySelector('#separar');b.addEventListener('click',()=>{const separado=root.classList.toggle('separado');b.setAttribute('aria-pressed',String(separado));b.textContent=separado?'Volver a montar':'Separar soporte de la placa';});})();
+  </script>
+</div>

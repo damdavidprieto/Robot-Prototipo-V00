@@ -16,6 +16,21 @@ Conservar en el proyecto Robot el criterio de selección, la forma prevista de u
 - Para el robot pequeño siguen abiertas dos alternativas de ruedas: ruedas comerciales de Ø80 mm o cuerpos de rueda impresos de Ø80 mm. La rueda PETG de Ø250 mm descrita en [Rueda V00](../../Robot_Modular/prototipo_rueda_v00/prototipo_rueda_v00.md) es un antecedente distinto; no se debe contar como requisito del Prototipo 00 actual.
 - El plan de requisitos previo cita el volumen de la A1 mini como referencia de empaquetado. La cesta de este documento corresponde a una **A1**, no a una A1 mini. Cada pieza se debe orientar y comprobar en el laminador de la impresora elegida; que quepa en el volumen de impresión no demuestra que resista la carga prevista.
 
+## Especificaciones de la A1 aplicadas al Taller 3D
+
+La ficha oficial de [Bambu Lab A1](https://eu.store.bambulab.com/es/products/a1) indica un volumen nominal de **256 × 256 × 256 mm³**, boquilla de acero inoxidable de **0,4 mm** incluida, hotend hasta **300 °C** y cama hasta **100 °C**. Bambu Lab presenta PLA, PETG, TPU y PVA como materiales adecuados para la A1; la temperatura máxima de la máquina no es una recomendación de perfil ni sustituye la ficha del filamento.
+
+El Taller conserva una reserva de **5 mm por lado XY**, por lo que usa **246 × 246 mm** como zona geométrica de referencia. Para rectángulos se comprueban la orientación alineada y una rotación candidata de 45°; una huella diagonal calculada no garantiza que la pieza, la adhesión, el brim o los soportes funcionen en el perfil real. Confirma la orientación y el laminado en **Bambu Studio**. El historial de pedido sigue indicando «Procesando» y no acredita que la máquina o las bobinas hayan llegado.
+
+Aplicación geométrica actual, pendiente de laminado:
+
+- La placa lateral de **240 × 90 × 5 mm** se representa como una sola pieza y cabe alineada dentro de la referencia XY.
+- Los listones de **200 × 20 × 20 mm** caben alineados con el margen de referencia. Los listones de **250 × 20 × 20 mm** requieren una orientación diagonal candidata de 45°; su rectángulo de apoyo tendría una huella aproximada de **191 × 191 mm** antes de añadir márgenes. Confirmar esa orientación y los extremos perforados en Bambu Studio.
+- Las placas o paños de **300 mm** continúan divididos porque exceden 246 mm en planta; al calcular cada módulo se cuentan los salientes de unión y el margen.
+- El empalme L-E1 y PR08 se conservan para estudio comparativo, pero el esqueleto predeterminado usa listones enteros. La cabida nominal no valida unión, material ni resistencia.
+
+Para las primeras correcciones se mantiene el criterio de PLA Basic gris propuesto en esta guía; PETG Basic queda reservado para pruebas funcionales con una pregunta concreta. Las seis bobinas están en el pedido confirmado, no en existencias disponibles. No hay propiedades mecánicas de esos filamentos validadas para las piezas del robot.
+
 Referencias de proyecto: [inventario y estado de P00-P](inventario-p00-p.md), [dirección del robot económico](direccion-robot-economico.md), [diseño del esqueleto de perfiles](../../Robot_Modular/esqueleto_robot_perfiles_aluminio.md).
 
 ## Criterio de material

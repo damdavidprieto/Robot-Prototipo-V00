@@ -5,22 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Escuadra P00-E · Laboratorio</title>
   <link rel="stylesheet" href="../interfaz.css">
-  <script>if (new URLSearchParams(location.search).has('integrado')) document.documentElement.classList.add('integrado');</script>
+  <script>if (new URLSearchParams(location.search).has('integrado')) document.documentElement.classList.add('integrado'); if (new URLSearchParams(location.search).has('fijo')) document.documentElement.classList.add('taller-fijo');</script>
   <style>
     .visor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); gap: 1rem; }
-    .viewport { height: min(65vh, 38rem); min-height: 20rem; background: #101923; border: 1px solid #40546a; border-radius: .6rem; overflow: hidden; }
-    .viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     .controles { display: flex; flex-wrap: wrap; gap: .4rem; }
     .medidas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
     .medidas div { background: #101923; border-radius: .4rem; padding: .6rem; }
     .medidas strong { display: block; font-size: 1.15rem; }
-    @media(max-width: 760px) { .visor-layout { grid-template-columns: 1fr; } .viewport { height: 45vh; } }
+    @media(max-width: 760px) { .visor-layout { grid-template-columns: 1fr; } }
   </style>
-  <link rel="stylesheet" href="taller-visual.css?v=20261204g">
+  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
 </head>
 <body>
 <header class="cabecera">
-  <p><a href="../index.html#diseno">Laboratorio</a> / Prototipo 00</p>
+  <p><a href="taller-3d.html">Taller 3D</a> / Prototipo 00</p>
   <h1>Escuadra P00-E</h1>
   <p>Modelo de estudio V0 · unión interior entre dos placas</p>
 </header>
@@ -49,12 +47,13 @@
       </div>
       <p>Separación entre centros: 20 mm. La forma es una propuesta para comprobar el ajuste; todavía no está ensayada.</p>
       <p><a href="p00-e-escuadra.md">Ver ficha técnica</a> · <a href="p00-e-escuadra.scad" download>Descargar modelo OpenSCAD</a></p>
-      <p><small>La pieza requiere comprobar impresión, fijaciones y resistencia antes de usarla en el robot.</small></p>
+      <p><small>La rejilla cuadrada marca la zona XY de referencia de la A1 (246 × 246 mm); no representa una validación de laminado. Comprueba orientación, fijaciones y resistencia antes de fabricar.</small></p>
     </aside>
   </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="visor-escuadra.js"></script>
-<script src="altura-marco.js"></script></body>
+<script src="../impresion-a1.js"></script><script src="escena-taller.js"></script>
+<script src="visor-escuadra.js?v=20261210-revision"></script>
+<script src="altura-marco.js?v=20261210-revision"></script></body>
 </html>

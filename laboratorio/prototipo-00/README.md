@@ -1,5 +1,6 @@
 # Prototipo 00 — base de diseño, borrador 0.1
 
+> **⚠ Bastidor de estudio:** la caja del Taller usa el esqueleto compartido de cuatro montantes y ocho listones enteros. Los tornillos de unión listón→montante siguen como candidatos y no hay ensayo físico. El empalme L-E1 y PR08 son estudios opcionales anteriores, fuera del esqueleto predeterminado. Ver [actualización de probetas](probetas/revision-probetas-2026-12-06.md) e [informe de tornillería](informes/tornilleria-encaje-bastidor-2026-12-05.md). Las estimaciones históricas de rigidez en [composicion-bastidor.md](composicion-bastidor.md#rigidez-y-capacidad-de-carga-estimadas-en-pla-05122026) siguen sin validar para PLA Basic, PETG Basic o la geometría actual.
 03/12/2026 · Nombre del nuevo robot indicado por David. **Misión, requisitos, identificadores y configuraciones pendientes de acuerdo** con David y el asesor; cifras de trabajo, no promesas. Los IDs de este documento son provisionales. «Rueda V00» identifica el conjunto histórico y no es el nombre del robot nuevo. Antecedentes conservados: [humanoide](../../Robot_Modular/diseno_robot_modular_01.md), [Rueda V00](../../Robot_Modular/prototipo_rueda_v00/prototipo_rueda_v00.md), [compacto 01](../visores.md). No se adopta su geometría ni los objetivos históricos automáticamente.
 
 La [guía de materiales de impresión y punto de guardado de la cesta Bambu A1](materiales-impresion-a1-y-punto-guardado-cesta.md) conserva el enfoque PLA/PETG, la clave de colores, el procedimiento de uso y la instantánea reconstruible de la cesta.
@@ -18,7 +19,7 @@ Techo candidato **300 € de desembolso**, incluido IVA, envío, cargador, eleme
 | R-M2 | Velocidad ≤0,3 m/s, parada ≤0,3 m en condiciones descritas. | Medir velocidad y detención con instrumentación y repeticiones acordadas; no ensayado. |
 | R-E1 | 30 min útiles; registrar consumo durante ciclo de servicio. | Medir Wh en bornes de batería y capacidad útil; batería sin seleccionar. |
 | R-E2 | Batería, BMS y cargador compatibles y protegidos para corrientes simultáneas y transitorias; tensión, Ah y Wh por dimensionar. | Revisar fichas reales, modos de carga y descarga y ensayos controlados; sin selección. |
-| R-F1 | Cada pieza impresa orientada cabe en 180 × 180 × 180 mm nominales; reservar margen y contrastar laminador A1 mini. | Archivos, orientación, soportes y prueba de ajuste pendientes; el volumen no garantiza resistencia. |
+| R-F1 | Cada pieza impresa orientada cabe en el volumen nominal de la Bambu Lab A1 (256 × 256 × 256 mm); reservar 5 mm por lado XY y contrastar el laminado. | Placas laterales enteras y listones continuos son candidatos geométricos; orientación en diagonal de los listones de 250 mm y laminados pendientes en Bambu Studio. El volumen no garantiza resistencia. |
 | R-S1 | Dos vías de parada física con corte de potencia de tracción; estudiar independencia, fallo común y distancia de detención. | Esquema y pruebas de fallos pendientes; ninguna categoría de seguridad declarada. |
 | R-S2 | Umbilical de mando y parada, longitud candidata 3 m, con alivio de tracción y estado definido ante desconexión; si alimenta o carga, dimensionar rutas y evitar realimentaciones. | Inspección, diagrama y pruebas independientes pendientes; no afirmar que permita carga y marcha. |
 | R-C1 | Control local determinista con límite de velocidad y pérdida de mando; alto nivel y Ollama opcionales, sin autoridad sobre parada física. | Prueba de pérdida de enlace y reloj en banco; arquitectura aún sin implementar. |
@@ -74,3 +75,7 @@ Acordar misión real, carga, recorrido, desniveles, distancia de parada, tiempo 
 ## Investigación de baterías compactas
 
 La [comparativa y las fichas del catálogo de baterías comerciales para robot pequeño](baterias/catalogo-robot-pequeno/README.md) son una investigación de candidatos, no una selección de compra ni un cambio automático del escenario de 40 Wh / 30 minutos de este documento. La compatibilidad final depende de cerrar los motores, los drivers, los convertidores y medir el ciclo real.
+
+## Actualización 10/12/2026 · refuerzo interior de P00-P
+
+El editor de placa incorpora una variante con espesor general independiente y enganches de al menos 12 mm hacia el interior. Conserva los diseños históricos. Es una reserva geométrica; el cierre lateral con los prisioneros M3 está pendiente. Véase [ficha y verificación](refuerzo-interior-encajes.md).

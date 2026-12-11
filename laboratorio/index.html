@@ -3,67 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Laboratorio de robótica</title>
-  <link rel="stylesheet" href="interfaz.css">
-  <script defer src="datos-inventario.js"></script>
-  <script defer src="calculos.js"></script>
-  <script defer src="versiones-piezas.js"></script>
-  <script defer src="interfaz.js"></script>
+  <title>Taller 3D</title>
+  <script>
+    // El laboratorio se ha integrado en el Taller 3D; se conservan los enlaces antiguos.
+    const destinos = { '#inventario': '#inventario', '#analisis': '#prestaciones' };
+    location.replace('prototipo-00/taller-3d.html' + (destinos[location.hash] || ''));
+  </script>
+  <meta http-equiv="refresh" content="0; url=prototipo-00/taller-3d.html">
 </head>
-<body>
-<header class="cabecera">
-  <h1>Laboratorio de robótica</h1>
-  <p>Laboratorio · estudios históricos y nuevo diseño en definición</p>
-  <nav aria-label="Secciones">
-    <a href="#robot" aria-current="page">Ver robot</a>
-    <a href="#analisis">Estimar prestaciones</a>
-    <a href="#inventario">Consultar piezas</a>
-    <a href="#diseno">Diseñar pieza</a>
-  </nav>
-</header>
-<main>
-  <section id="robot" aria-labelledby="titulo-robot">
-    <h2 id="titulo-robot">Explora el robot</h2>
-    <p><a href="prototipo-00/README.md">Prototipo 00 · misión y comparación para revisión</a></p>
-    <p>Concepto compacto 01 histórico, esquema ilustrativo sin validar. Arrastra para girar el modelo. No representa todavía el Prototipo 00.</p>
-    <iframe src="visor-concepto-compacto-01.html" title="Visor 3D del robot compacto"></iframe>
-    <p><a href="visor-concepto-compacto-01.html">Abrir visor completo</a> · <a href="../Robot_Modular/modelos_3d/robot_modular_brazos_pinzas_base.html">Ver humanoide V00</a></p>
-  </section>
-  <section id="analisis" aria-labelledby="titulo-analisis" hidden>
-    <h2 id="titulo-analisis">Estima cómo se movería</h2>
-    <p>Escenario ilustrativo del compacto 01 montado: ruedas Ø80 mm y vía 220 mm. Cambiar valores no modifica el visor; el despiece tampoco cambia el cálculo. Las cifras requieren ensayos.</p>
-    <form id="entradas"></form>
-    <div id="resultados"></div>
-    <details class="panel">
-      <summary>Qué falta antes de fabricar y probar</summary>
-      <ul>
-        <li><strong>Estructura:</strong> pesar las piezas, ubicar el centro de gravedad y verificar la resistencia de uniones y soportes.</li>
-        <li><strong>Tracción:</strong> medir corriente, temperatura, frenada y adherencia con carga en el suelo de uso.</li>
-        <li><strong>Energía:</strong> comprobar tensión, descarga, límites del controlador, tiempos de recarga y compatibilidad del cargador.</li>
-        <li><strong>Control y parada:</strong> comprobar las vías de corte de tracción, el comportamiento al desconectar el umbilical y la pérdida de comunicación con el ordenador o con Ollama.</li>
-      </ul>
-      <a href="analisis-v01.md">Ver supuestos y referencias técnicas</a>
-    </details>
-  </section>
-  <section id="inventario" aria-labelledby="titulo-inventario" hidden>
-    <h2 id="titulo-inventario">Piezas del concepto compacto</h2>
-    <p>Abre cada ficha para consultar su función, encaje, versiones y fuentes. Las candidatas requieren comprobación antes de comprarlas.</p>
-    <div class="filtros">
-      <label>Buscar pieza <input id="buscar" type="search" placeholder="Motor, tornillo, batería…"></label>
-      <label>Tipo de pieza <select id="categoria"><option value="">Todos</option></select></label>
-      <label class="casilla"><input id="solo-seleccionadas" type="checkbox"> Mostrar solo mi lista</label>
-    </div>
-    <p id="recuento" role="status"></p>
-    <p id="estado-lista" role="status"></p>
-    <div id="fichas"></div>
-    <p><a href="inventario-taller.md">Inventario de taller</a> · <a href="costes-fuentes.md">Presupuesto y vías de compra</a></p>
-  </section>
-  <section id="diseno" aria-labelledby="titulo-diseno" hidden>
-    <h2 id="titulo-diseno">Diseña y guarda versiones</h2>
-    <p><a href="prototipo-00/taller-3d.html">Abrir Taller 3D de piezas del Prototipo 00</a> · Elige la placa editable o consulta la escuadra. El taller está en desarrollo.</p>
-    <p>Empieza por una placa de montaje. Puedes recuperar una revisión anterior para preparar otra.</p>
-    <div id="editor-piezas"></div>
-  </section>
-</main>
-</body>
+<body><p>El laboratorio se ha integrado en el <a href="prototipo-00/taller-3d.html">Taller 3D</a>.</p></body>
 </html>

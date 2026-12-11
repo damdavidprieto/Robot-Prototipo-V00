@@ -29,18 +29,30 @@ body { background: #121716; }
 .espacio-taller { display: grid; grid-template-columns: minmax(0, clamp(10rem, 20%, 15.25rem)) minmax(0, 1fr); align-items: start; width: 100%; max-width: 100rem; margin: auto; }
 .barra-piezas { position: sticky; top: 0; padding: 1.5rem 1rem; border-right: 1px solid var(--taller-borde); min-height: calc(100vh - 4.5rem); }
 .barra-piezas h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
-#piezas, #probetas { display: flex; flex-direction: column; gap: .4rem; }
-#piezas a, #probetas a { display: block; flex: none; border: 1px solid transparent; border-radius: 8px; padding: .65rem .75rem; color: #f0f4ee; font-size: 1rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
-#piezas a span, #probetas a span { display: block; color: #cad7c7; font-weight: 400; margin-top: .2rem; }
-#piezas a:hover, #probetas a:hover { background: #202825; border-color: #687961; }
-#piezas a[aria-current], #probetas a[aria-current] { color: #d6f88a; background: #293627; border-color: #516648; }
+#piezas, #componentes, #probetas, #recursos { display: flex; flex-direction: column; gap: .4rem; }
+#piezas a, #componentes a, #probetas a, #recursos a { display: block; flex: none; border: 1px solid transparent; border-radius: 8px; padding: .65rem .75rem; color: #f0f4ee; font-size: 1rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+#piezas a span, #componentes a span, #probetas a span, #recursos a span { display: block; color: #cad7c7; font-weight: 400; margin-top: .2rem; }
+#piezas a:hover, #componentes a:hover, #probetas a:hover, #recursos a:hover { background: #202825; border-color: #687961; }
+#piezas a[aria-current], #componentes a[aria-current], #probetas a[aria-current], #recursos a[aria-current] { color: #d6f88a; background: #293627; border-color: #516648; }
 .barra-piezas h2:not(:first-child) { margin-top: 1.5rem; }
 .ficha-probeta { max-width: 70rem; }
 .ficha-probeta .panel { padding: 1.2rem; background: #191f1d; border: 1px solid #405344; border-radius: .6rem; overflow-wrap: anywhere; }
+.inventario-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.inventario-campos label, .inventario-acciones label { display: grid; gap: .3rem; }
+.inventario-nota { grid-column: 1 / -1; }
+.inventario-panel input, .inventario-panel select, .inventario-panel textarea, .inventario-lista select { width: 100%; padding: .55rem; font: inherit; color: #f0f4ee; background: #101714; border: 1px solid #8a9e8d; border-radius: .35rem; }
+.inventario-panel button, .inventario-lista button { padding: .55rem .8rem; font: inherit; cursor: pointer; }
+.inventario-acciones { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+.inventario-lista { margin-top: 1.2rem; }
+.inventario-lista > label { display: block; max-width: 16rem; }
+.inventario-elemento { margin-top: .7rem; padding: 1rem; border: 1px solid #405344; border-radius: .6rem; overflow-wrap: anywhere; }
+.inventario-elemento h4, .inventario-elemento p { margin: 0 0 .45rem; }
+.inventario-elemento button { margin: .25rem .4rem 0 0; }
 .modelo-probeta { display: inline-block; margin: .6rem .5rem; color: #d6f88a; }
 .descarga-probeta { display: inline-block; padding: .7rem 1rem; border: 1px solid #d6f88a; border-radius: 8px; background: #d6f88a; color: #202816; font-weight: 700; text-decoration: none; }
 .descarga-probeta:focus-visible { outline: 3px solid #ffc96e; outline-offset: 3px; }
 main { width: 100%; max-width: none; min-width: 0; padding: 1.25rem clamp(1rem, 2.5vw, 2rem); }
+.espacio-taller > main { margin: 0; align-self: start; }
 .pieza-titulo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: .65rem; }
 .pieza-titulo h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.2; margin: 0; }
 .eyebrow { color: #d6f88a; font: 600 .85rem/1.5 ui-monospace, monospace; letter-spacing: .1em; margin: 0 0 .2rem; }
@@ -49,26 +61,492 @@ main { width: 100%; max-width: none; min-width: 0; padding: 1.25rem clamp(1rem, 
 iframe[data-taller] { display: block; width: 100%; height: 75vh; min-height: 36rem; background: transparent; border: 0; border-radius: 0; }
 .cabecera, .marca, .espacio-taller, .barra-piezas, main, main > section, .pieza-titulo, .pieza-titulo > div { min-width: 0; }
 .cabecera a, .pieza-titulo, .ayuda-pieza, #piezas a { overflow-wrap: anywhere; }
+
+/* Componentes del marco del taller: comparten los mismos tokens que los visores. */
+.saltar { position: fixed; z-index: 21; top: .35rem; left: .5rem; transform: translateY(-160%); padding: .5rem .75rem; color: var(--acento-texto); background: var(--acento); border-radius: var(--radio); }
+.saltar:focus { transform: translateY(0); }
+.cabecera-taller { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; min-width: 0; padding: .75rem clamp(1rem, 2.5vw, 2rem); background: var(--superficie); border-bottom: 1px solid var(--borde); }
+.marca { display: flex; align-items: center; gap: .75rem; }
+.marca-simbolo { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; color: var(--acento-texto); background: var(--acento); border-radius: .55rem; font-size: 1.4rem; font-weight: 700; }
+.marca h1 { margin: 0; font-size: 1.25rem; font-weight: 750; letter-spacing: -.04em; }
+.proyecto { color: var(--texto-2); }
+.volver { color: var(--texto-2); text-decoration: none; }
+.volver:hover { color: var(--acento); }
+.espacio-taller { display: grid; grid-template-columns: minmax(0, clamp(12rem, 20%, 15.25rem)) minmax(0, 1fr); align-items: start; width: 100%; max-width: 112rem; margin-inline: auto; }
+.barra-piezas { position: sticky; top: 0; height: calc(100vh - 5.25rem); max-height: calc(100vh - 5.25rem); min-height: 20rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 1rem .75rem; border-right: 1px solid var(--borde); }
+.abrir-piezas { width: 100%; justify-content: flex-start; gap: .55rem; margin-bottom: .65rem; background: var(--superficie-2); }
+.abrir-piezas strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abrir-flecha { margin-left: auto; transition: transform .15s ease; }
+.barra-piezas.abierta .abrir-flecha { transform: rotate(180deg); }
+.barra-contenido { min-width: 0; }
+.buscador { margin-bottom: .8rem; }
+.buscador input { width: 100%; min-height: 2.65rem; }
+.filtro-resultado { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .35rem; color: var(--texto-3); font-size: .875rem; }
+.filtro-resultado button { min-height: 2rem; padding: .25rem .5rem; font-size: .875rem; }
+.nav-grupo { margin-top: 1rem; }
+.nav-grupo:first-child { margin-top: 0; }
+.nav-grupo h2 { margin: 0 0 .35rem; color: var(--texto-3); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.nav-lista { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.nav-lista li { min-width: 0; }
+.nav-lista a { display: grid; grid-template-columns: .7rem minmax(0, 1fr); align-items: start; gap: .5rem; min-width: 0; padding: .52rem .55rem; color: var(--texto); background: transparent; border: 1px solid transparent; border-radius: var(--radio); text-decoration: none; }
+.nav-lista a:hover { background: var(--superficie-2); border-color: var(--borde-fuerte); color: var(--texto); }
+.nav-lista a[aria-current="page"] { color: var(--acento); background: var(--superficie-3); border-color: var(--borde-acento); }
+.nav-estado { display: grid; place-items: center; width: .7rem; height: 1.25rem; color: var(--texto-3); font-size: .65rem; }
+.nav-estado::before { content: "●"; }
+.nav-estado[data-nivel="editable"] { color: var(--acento); }
+.nav-estado[data-nivel="consulta"]::before { content: "○"; font-size: .8rem; }
+.nav-estado[data-nivel="estudio"] { color: var(--aviso); }
+.nav-estado[data-nivel="estudio"]::before { content: "▲"; }
+.nav-estado[data-nivel="anterior"]::before { content: "◇"; font-size: .8rem; }
+.nav-texto, .nav-nombre, .nav-sub { display: block; min-width: 0; overflow-wrap: anywhere; }
+.nav-nombre { font-size: .98rem; line-height: 1.3; font-weight: 600; }
+.nav-sub { margin-top: .12rem; color: var(--texto-3); font-size: .85rem; line-height: 1.35; }
+.nav-lista a[aria-current="page"] .nav-sub { color: var(--texto-2); }
+.nav-borrador:not([hidden]) { display: block; margin-top: .3rem; padding: .15rem .4rem; color: var(--aviso-texto); background: var(--aviso-fondo); border-radius: .3rem; font-size: .78rem; }
+main#contenido { width: 100%; max-width: none; min-width: 0; margin: 0; padding: 1.25rem clamp(1rem, 2.5vw, 2rem); }
+.pieza { min-width: 0; scroll-margin-top: 5.25rem; }
+.pieza-cabecera { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; margin-bottom: .6rem; }
+.pieza-titulos { min-width: 0; }
+.pieza-titulos .eyebrow { margin: 0 0 .15rem; color: var(--acento); font: 600 .85rem/1.5 ui-monospace, monospace; letter-spacing: .08em; }
+.pieza-titulos h2 { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.2; letter-spacing: -.025em; }
+.pieza-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .8rem; }
+.pieza-acciones .estado-pieza { white-space: normal; }
+.enlace-externo { display: inline-flex; align-items: center; min-height: 2.5rem; }
+.ayuda-pieza { max-width: 75ch; margin: 0 0 .85rem; color: var(--texto-2); }
+.pieza-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; min-width: 0; }
+.pieza-cuerpo[data-inspector] { grid-template-columns: minmax(0, 1fr) minmax(15rem, .32fr); align-items: start; }
+.pieza-visor, .pieza-inspector { min-width: 0; }
+.pieza-inspector { padding: 1rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-lg); overflow-wrap: anywhere; }
+.pieza-inspector h3 { margin-top: 0; }
+.pieza-documentos { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--borde); }
+.pieza-documentos h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.pieza-documentos ul { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.pieza-documentos a { display: inline-flex; align-items: center; min-height: 2.5rem; overflow-wrap: anywhere; }
+.pieza-cargando { margin: 0; padding: 1rem; color: var(--texto-2); background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-lg); }
+.pieza-visor iframe[data-taller] { border-radius: var(--radio-lg); }
+@media (min-width: 761px) { .abrir-piezas { display: none; } }
 @media (min-width: 761px) and (max-width: 1100px) {
   .barra-piezas { padding-left: .75rem; padding-right: .75rem; }
   main { padding-left: 1rem; padding-right: 1rem; }
 }
+@media (max-width: 920px) {
+  .pieza-cuerpo[data-inspector] { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
   .espacio-taller { grid-template-columns: minmax(0, 1fr); }
-  .barra-piezas { position: static; min-height: 0; padding: .8rem 1rem; border-right: 0; border-bottom: 1px solid var(--taller-borde); }
-  .barra-piezas h2 { margin-bottom: .5rem; }
-  #piezas, #probetas { flex-direction: row; flex-wrap: wrap; }
-  #piezas a, #probetas a { flex: 1 1 8rem; min-width: 0; padding: .6rem; }
-  main { padding-top: 1rem; }
+  .barra-piezas { position: relative; top: auto; height: auto; max-height: none; min-height: 0; padding: .65rem 1rem; overflow: visible; border-right: 0; border-bottom: 1px solid var(--borde); }
+  .barra-piezas:not(.abierta) .barra-contenido { display: none; }
+  .barra-piezas.abierta .barra-contenido { max-height: min(65vh, 34rem); overflow-y: auto; overscroll-behavior: contain; }
+  .nav-grupo { margin-top: .8rem; }
+  .nav-lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  main#contenido { padding-top: 1rem; }
+  .pieza-cuerpo[data-inspector] { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
-  .cabecera { padding: .75rem 1rem; gap: .45rem .8rem; }
+  .cabecera-taller { padding: .65rem 1rem; gap: .45rem .8rem; }
   .marca { gap: .5rem; }
   .marca h1 { font-size: 1.15rem; }
   .proyecto, .volver { font-size: .9rem; }
-  .barra-piezas { padding: .7rem 1rem; }
-  #piezas a { min-height: 44px; overflow-wrap: anywhere; }
-  main { padding: 1rem; }
-  .pieza-titulo { align-items: flex-start; }
+  .barra-piezas { padding: .6rem 1rem; }
+  main#contenido { padding: .9rem 1rem; }
+  .pieza-cabecera { align-items: flex-start; }
+  .pieza-titulos h2 { font-size: 1.5rem; }
   .ayuda-pieza { overflow-wrap: anywhere; }
+}
+
+
+
+/* Barra superior de vistas: Taller / Inventario / Prestaciones */
+.barra-vistas { display: flex; gap: .3rem; flex-wrap: wrap; }
+.barra-vistas a { padding: .4rem .9rem; border: 1px solid var(--borde); border-radius: 999px; color: inherit; text-decoration: none; }
+.barra-vistas a:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.barra-vistas a[aria-current="page"] { background: var(--acento); color: var(--acento-texto); border-color: transparent; font-weight: 600; }
+.abrir-dimensiones { display: block; margin: .75rem clamp(1rem,2.5vw,2rem); padding: .6rem 1rem; font: inherit; color: var(--texto); background: var(--superficie-2); border: 1px solid var(--borde-fuerte); border-radius: var(--radio); cursor: pointer; }
+.abrir-dimensiones:hover { color: var(--acento); border-color: var(--borde-acento); }
+.listado-dimensiones { max-width: 112rem; margin: auto; padding: 1rem clamp(1rem,2.5vw,2rem); }
+.material-pieza { flex: none; display: flex; align-items: end; flex-wrap: wrap; gap: .6rem 1rem; padding: .8rem clamp(1rem,2.5vw,2rem); border-bottom: 1px solid var(--borde); background: var(--superficie); }
+.material-pieza label { display: grid; gap: .25rem; min-width: 0; }
+.material-pieza select { max-width: 100%; }
+.material-pieza p { flex-basis: 100%; margin: 0; font-size: .875rem; color: var(--texto-2); }
+.taller-fijo .listado-dimensiones { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.listado-dimensiones-cabecera { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.tabla-dimensiones, .tabla-filamentos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap: .75rem; }
+.nota-cobertura { margin: .6rem 0 1rem; color: var(--texto-2); font-size: .9rem; }
+.lista-cobertura { display: grid; gap: .75rem; margin: .6rem 0 1rem; min-width: 0; }
+.cobertura-ficha { min-width: 0; padding: 1rem; background: var(--taller-superficie); border: 1px solid var(--taller-borde); border-radius: .55rem; overflow-wrap: anywhere; }
+.cobertura-ficha h4 { margin: 0 0 .25rem; font-size: 1.05rem; }
+.cobertura-ficha h4 a { color: var(--taller-acento); }
+.cobertura-ficha > p { margin: 0 0 .7rem; color: #d3ddd2; font-size: .875rem; }
+.cobertura-detalles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: 0; }
+.cobertura-detalle { min-width: 0; padding: .65rem; background: #101714; border-radius: .4rem; }
+.cobertura-detalle dt { font-weight: 700; }
+.cobertura-detalle dd { margin: .25rem 0 0; color: #d3ddd2; font-size: .9rem; line-height: 1.45; }
+.cobertura-detalle:last-child { grid-column: 1 / -1; }
+@media (max-width: 760px) { .cobertura-detalles { grid-template-columns: minmax(0, 1fr); } .cobertura-detalle:last-child { grid-column: auto; } }
+.dimension-ficha, .filamento-ficha { min-width: 0; padding: 1rem; color: var(--texto); background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-lg); overflow-wrap: anywhere; }
+.dimension-ficha h3, .filamento-ficha h4 { margin: .1rem 0 .6rem; }
+.dimension-ficha p, .filamento-ficha p { margin: .4rem 0; color: var(--texto-2); font-size: .9rem; line-height: 1.5; }
+.dimension-ficha a { display: inline-block; margin: .45rem .7rem 0 0; color: var(--acento); }
+.paleta-filamentos { margin: 1rem 0 1.5rem; }
+.filamento-ficha { display: grid; grid-template-columns: 2rem minmax(0,1fr); align-items: start; gap: .75rem; }
+.filamento-muestra { width: 1.75rem; height: 1.75rem; border: 2px solid var(--borde-fuerte); border-radius: 50%; }
+.filamento-ficha h4 { margin: .1rem 0 .25rem; }
+.filamento-ficha p:last-child { margin-bottom: 0; }
+.listado-dimensiones[hidden], .espacio-taller[hidden] { display: none !important; }
+.barra-vistas a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* Vistas generales (antes en el laboratorio) */
+.vistas-generales { max-width: 72rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem) 3rem; }
+.vistas-generales h2 { margin-top: .2rem; }
+.vistas-generales .filtros { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: .8rem 0; }
+.vistas-generales :is(input, select, textarea, button) { padding: .55rem .75rem; font: inherit; color: inherit; background: var(--fondo, #101714); border: 1px solid var(--borde); border-radius: .4rem; max-width: 100%; }
+.vistas-generales label > :is(input, select) { display: block; margin-top: .25rem; }
+.vistas-generales .casilla { display: inline-flex; gap: .4rem; align-items: center; }
+.vistas-generales .casilla input { width: 1.1rem; height: 1.1rem; }
+.vistas-generales :is(.panel, .ficha, fieldset) { background: var(--superficie); border: 1px solid var(--borde); border-radius: .6rem; padding: 1rem; margin: .8rem 0; min-width: 0; }
+.vistas-generales .cuadricula { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.vistas-generales .tarjeta-probeta { display: flex; flex-direction: column; gap: .35rem; margin: 0; }
+.tarjeta-probeta h3, .tarjeta-probeta p { margin: 0; }
+.tarjeta-probeta p { color: var(--texto-2); }
+.tarjeta-probeta a { align-self: flex-start; margin-top: .35rem; }
+.vistas-generales .dato { font-size: 1.35rem; font-weight: 700; }
+.vistas-generales dt { font-weight: 650; }
+.vistas-generales dd { margin: 0 0 .65rem; overflow-wrap: anywhere; }
+.vistas-generales summary { font-weight: 650; cursor: pointer; }
+.vistas-generales button { cursor: pointer; }
+.vistas-generales textarea { width: 100%; }
+.espacio-taller[hidden], .vistas-generales[hidden], .vista-general[hidden] { display: none !important; }
+.vistas-generales { overflow-y: auto; }
+/* La barra superior queda siempre visible, también al saltar a #inventario o #prestaciones. */
+.cabecera-taller { position: sticky; top: 0; z-index: 20; }
+.vista-general { scroll-margin-top: 6rem; }
+.pieza-titulos h2, .vista-general > h2, #titulo-dimensiones { scroll-margin-top: calc(var(--alto-cabecera, 0px) + 1rem); }
+.barra-piezas { top: var(--alto-cabecera, 0px); }
+
+/* En escritorio, cada pieza ocupa la altura del Taller. Solo navegan las columnas de texto. */
+@media (min-width: 70rem) and (min-height: 34rem) {
+  .taller-fijo, .taller-fijo body { height: 100%; overflow: hidden; }
+  .taller-fijo body { display: flex; flex-direction: column; }
+  .taller-fijo .cabecera-taller { flex: none; position: relative; top: auto; }
+  .taller-fijo .espacio-taller { flex: 1 1 auto; min-height: 0; align-items: stretch; overflow: hidden; }
+  .taller-fijo .barra-piezas { position: relative; top: auto; height: 100%; max-height: none; min-height: 0; }
+  .taller-fijo main#contenido { display: flex; flex-direction: column; align-self: stretch; height: 100%; min-height: 0; overflow: hidden; }
+  .taller-fijo main#contenido > .pieza:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .taller-fijo main#contenido > .pieza[data-tipo-vista="pagina"] { overflow-y: auto; }
+  .taller-fijo .pieza-cuerpo { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  .taller-fijo .pieza-visor { display: flex; flex-direction: column; min-height: 0; }
+  .taller-fijo .pieza-visor iframe[data-taller] { flex: 1 1 auto; height: 100%; min-height: 0; }
+  .taller-fijo .pieza-inspector { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .taller-fijo .vistas-generales { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* ── Jerarquía del Taller: el visor es el área principal ─────────────────
+ * Cabecera compacta, nivel del modelo separado de la validación física,
+ * fabricación bajo demanda (empuja el visor, no lo tapa) y visor ampliable. */
+.cabecera-taller { padding-block: .55rem; }
+.cabecera-taller .barra-vistas { margin-left: auto; }
+.cabecera-taller .abrir-dimensiones { display: inline-flex; margin: 0; min-height: 2.5rem; padding: .4rem .9rem; border-radius: 999px; font-size: .95rem; }
+.cabecera-taller .abrir-dimensiones[aria-expanded="true"] { color: var(--acento-texto); background: var(--acento); border-color: var(--acento); font-weight: 600; }
+
+.pieza-cabecera { align-items: flex-start; gap: .5rem 1rem; margin-bottom: .5rem; }
+.pieza-titulos { flex: 1 1 22rem; }
+.pieza-titulos h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); }
+.pieza-titulos .eyebrow { font-size: .8rem; }
+.pieza-etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-top: .4rem; }
+.pieza-etiquetas .estado-pieza { padding: .2rem .6rem; font-size: .875rem; }
+.estado-validacion { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .1rem .45rem; padding: .2rem .6rem; color: var(--texto-2); border: 1px dashed var(--borde-fuerte); border-radius: var(--radio); font-size: .875rem; line-height: 1.3; }
+.estado-validacion-titulo { color: var(--texto-3); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.pieza-titulos .ayuda-pieza { margin: .4rem 0 0; font-size: .9rem; line-height: 1.45; }
+.pieza-acciones { flex: 0 1 auto; justify-content: flex-end; gap: .4rem; }
+.pieza-acciones button { min-height: 2.5rem; font-size: .9rem; }
+.accion-fabricacion::after { content: "▾"; font-size: .8em; transition: transform .15s ease; }
+.accion-fabricacion[aria-expanded="true"] { color: var(--acento); border-color: var(--borde-acento); background: var(--superficie-3); }
+.accion-fabricacion[aria-expanded="true"]::after { transform: rotate(180deg); }
+.enlace-externo { padding: 0 .3rem; font-size: .9rem; }
+
+.panel-fabricacion { flex: none; margin: 0 0 .6rem; padding: .7rem .9rem .8rem; background: var(--superficie); border: 1px solid var(--borde-acento); border-radius: var(--radio-lg); }
+.panel-fabricacion-cabecera { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
+.panel-fabricacion-cabecera h3 { margin: 0; font-size: 1rem; }
+.panel-fabricacion-cuerpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+.panel-fabricacion .material-pieza { align-items: end; gap: .5rem .75rem; padding: .7rem; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: var(--radio); }
+.panel-fabricacion .material-pieza > strong { flex-basis: 100%; }
+.panel-fabricacion .material-pieza p { font-size: .85rem; }
+
+.nav-leyenda { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: 1rem 0 0; padding: .7rem .2rem 0; border-top: 1px solid var(--borde); list-style: none; color: var(--texto-3); font-size: .8rem; }
+.nav-leyenda li { display: inline-flex; align-items: center; gap: .3rem; }
+.nav-leyenda .nav-estado { height: 1rem; }
+
+/* Visor ampliado: la lista de piezas se retira y el visor ocupa la anchura. */
+@media (min-width: 761px) {
+  .visor-amplio .espacio-taller { grid-template-columns: minmax(0, 1fr); max-width: none; }
+  .visor-amplio .barra-piezas { display: none; }
+}
+@media (max-width: 760px) {
+  .accion-ampliar { display: none; }
+  .cabecera-taller .barra-vistas { margin-left: 0; }
+  .pieza-acciones { justify-content: flex-start; }
+}
+@media (max-width: 480px) {
+  .cabecera-taller .barra-vistas a, .cabecera-taller .abrir-dimensiones { padding: .35rem .7rem; font-size: .9rem; }
+  .pieza-etiquetas .estado-validacion { width: 100%; }
+}
+/* En modo fijo, la cabecera de pieza no crece: el resto del alto es para el visor. */
+@media (min-width: 70rem) and (min-height: 34rem) {
+  .taller-fijo main#contenido { padding-top: .8rem; padding-bottom: .8rem; }
+  .taller-fijo .pieza-cabecera, .taller-fijo .panel-fabricacion { flex: none; }
+  .taller-fijo .panel-fabricacion { max-height: 45%; overflow-y: auto; overscroll-behavior: contain; }
+  .taller-fijo .pieza-titulos .ayuda-pieza { max-width: 90ch; }
+}
+
+/* Estrecho: la cabecera deja de ser fija (ocuparía un cuarto de la pantalla) y la barra de piezas
+ * no hereda el desplazamiento «top» del modo de escritorio, que la superponía a la cabecera de la pieza. */
+@media (max-width: 760px) {
+  .cabecera-taller { position: relative; }
+  .barra-piezas, .taller-fijo .barra-piezas { position: relative; top: auto; }
+  .cabecera-taller .barra-vistas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .cabecera-taller .barra-vistas a { flex: none; }
+}
+/* Símbolos decorativos: visibles, pero sin texto alternativo para lectores de pantalla. */
+.accion-fabricacion::after { content: "▾" / ""; }
+.estado-pieza[data-nivel]::before { content: "●" / ""; }
+.estado-pieza[data-nivel="consulta"]::before { content: "○" / ""; }
+.estado-pieza[data-nivel="estudio"]::before { content: "▲" / ""; }
+.estado-pieza[data-nivel="anterior"]::before { content: "◇" / ""; }
+.nav-estado::before { content: "●" / ""; }
+.nav-estado[data-nivel="consulta"]::before { content: "○" / ""; }
+.nav-estado[data-nivel="estudio"]::before { content: "▲" / ""; }
+.nav-estado[data-nivel="anterior"]::before { content: "◇" / ""; }
+@media (max-width: 760px) {
+  /* Las composiciones ocupan un alto fijo en móvil: casi toda la pantalla, para que el lienzo no quede en una franja. */
+  .pieza-visor iframe[data-taller] { height: min(72svh, 42rem); min-height: 28rem; }
+}
+
+/* Navegación vertical: selección y vistas generales comparten una ruta clara. */
+.cabecera-taller { justify-content: flex-start; }
+.cabecera-taller .barra-vistas { display: none; }
+.barra-vistas.nav-lista-vistas { display: grid; width: 100%; gap: .2rem; margin: 0; }
+.barra-vistas.nav-lista-vistas a {
+  display: flex; align-items: center; min-height: 2.65rem; width: 100%; padding: .55rem .65rem;
+  color: var(--texto); background: transparent; border: 1px solid transparent; border-radius: var(--radio);
+}
+.barra-vistas.nav-lista-vistas a:hover { background: var(--superficie-2); border-color: var(--borde-fuerte); }
+.barra-vistas.nav-lista-vistas a[aria-current="page"] { color: var(--acento-texto); background: var(--acento); border-color: var(--acento); }
+.nav-grupo-vistas { padding-top: .55rem; border-top: 1px solid var(--borde); }
+.nav-grupo-dimensiones { padding-top: .55rem; border-top: 1px solid var(--borde); }
+.nav-grupo-dimensiones .abrir-dimensiones {
+  display: flex; width: 100%; justify-content: flex-start; margin: 0; padding: .55rem .65rem;
+  color: var(--texto); background: var(--superficie-2); border-color: var(--borde-fuerte); border-radius: var(--radio);
+}
+.nav-grupo-dimensiones .abrir-dimensiones[aria-expanded="true"] { color: var(--acento-texto); background: var(--acento); border-color: var(--acento); }
+.nota-niveles { margin: 0 0 .75rem; color: var(--texto-3); font-size: .82rem; line-height: 1.4; }
+.buscador > label, .filtro-nivel { display: grid; gap: .25rem; margin: .45rem 0; color: var(--texto-2); font-size: .875rem; }
+.buscador > input, .buscador > label > select { width: 100%; }
+.nav-nivel, .nivel-modelo {
+  display: inline-flex; align-items: center; width: fit-content; max-width: 100%; margin-top: .3rem; padding: .08rem .4rem;
+  color: var(--texto); background: var(--superficie-2); border: 1px solid var(--borde-fuerte); border-radius: 999px;
+  font-size: .76rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere;
+}
+.nav-nivel[data-nivel="editable"], .nivel-modelo[data-nivel="editable"] { color: #e9fbc6; background: #26361f; border-color: #7d9a5c; }
+.nav-nivel[data-nivel="consulta"], .nivel-modelo[data-nivel="consulta"] { color: #dbe8ee; background: #1d2a30; border-color: #6a8793; }
+.nav-nivel[data-nivel="estudio"], .nivel-modelo[data-nivel="estudio"] { color: var(--aviso-texto); background: var(--aviso-fondo); border-color: #9a7340; }
+.nav-nivel[data-nivel="anterior"], .nivel-modelo[data-nivel="anterior"] { color: var(--texto-2); background: transparent; border-style: dashed; }
+.nav-validacion, .estado-validacion-ficha { display: block; margin-top: .2rem; color: var(--texto-3); font-size: .78rem; line-height: 1.35; }
+.filtros-probetas { display: flex; align-items: end; flex-wrap: wrap; margin: .5rem 0 .8rem; }
+.filtro-nivel-probetas { display: grid; gap: .25rem; min-width: min(100%, 16rem); color: var(--texto-2); }
+.filtro-nivel-probetas select { width: 100%; }
+.tarjeta-probeta .estado-validacion-ficha { flex: 1; }
+.pieza-cuerpo[data-inspector] { grid-template-columns: minmax(0, 1fr) minmax(17rem, .34fr); }
+.panel-fabricacion { position: static; max-width: 100%; }
+@media (max-width: 920px) {
+  .pieza-cuerpo[data-inspector] { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .cabecera-taller { position: relative; }
+  .barra-piezas, .taller-fijo .barra-piezas { position: relative; top: auto; }
+  .nav-lista { grid-template-columns: minmax(0, 1fr); }
+  .panel-fabricacion { max-height: none; overflow: visible; }
+  .pieza-acciones { justify-content: flex-start; }
+  .pieza-etiquetas .estado-validacion { width: auto; }
+}
+
+/* ── Ronda UX 3 · contexto, lista compacta, herramientas de la pieza ─────
+ * La lista de modelos se desplaza sola; vistas generales e información técnica quedan en un pie fijo.
+ * Cada entrada muestra nombre, referencia y nivel; la validación física se lee en la cabecera de la pieza. */
+.nav-texto { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; }
+.nav-nombre, .nav-borrador { flex-basis: 100%; }
+.nav-sub { display: inline; margin-top: 0; }
+.nav-texto .nav-nivel { margin-top: 0; padding: 0 .35rem; font-size: .72rem; }
+.nav-lista a { padding: .45rem .55rem; }
+.buscador { margin-bottom: .5rem; }
+.buscador > label, .filtro-nivel { margin: .3rem 0; }
+.nota-niveles { margin: .6rem 0 0; padding-top: .55rem; border-top: 1px solid var(--borde); }
+.barra-pie { display: grid; gap: .5rem; padding-top: .5rem; }
+.barra-pie .nav-grupo { margin-top: 0; }
+.barra-pie .nav-grupo h2 { margin-bottom: .25rem; }
+.barra-pie .barra-vistas.nav-lista-vistas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.barra-pie .barra-vistas.nav-lista-vistas a { min-height: 2.4rem; padding: .35rem .55rem; font-size: .9rem; }
+@media (min-width: 761px) {
+  .barra-piezas { display: flex; flex-direction: column; overflow: hidden; }
+  .barra-contenido { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .barra-lista { flex: 1 1 auto; min-height: 6rem; overflow-y: auto; overscroll-behavior: contain; margin-inline: -.25rem; padding-inline: .25rem; }
+  .barra-pie, .nota-niveles, .buscador { flex: none; }
+}
+
+/* Contexto de la pieza: volver a la composición y qué permite su nivel. */
+.volver-composicion { display: inline-flex; align-items: center; min-height: 2rem; margin-bottom: .15rem; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.volver-composicion:hover { text-decoration: underline; }
+.pieza-uso { margin: .35rem 0 0; color: var(--texto-2); font-size: .875rem; line-height: 1.4; }
+
+/* Herramientas de la pieza: botones de alternancia y paneles bajo el visor. */
+.accion-herramienta::after { content: "▾" / ""; font-size: .8em; transition: transform .15s ease; }
+.accion-herramienta[aria-expanded="true"] { color: var(--acento); border-color: var(--borde-acento); background: var(--superficie-3); }
+.accion-herramienta[aria-expanded="true"]::after { transform: rotate(180deg); }
+.panel-fabricacion { margin: .6rem 0 0; }
+.consecuencia-panel { margin: 0 0 .6rem; padding: .5rem .7rem; color: var(--texto-2); background: var(--superficie-2); border-left: 3px solid var(--borde-acento); border-radius: 0 var(--radio) var(--radio) 0; font-size: .875rem; }
+.titulo-grupo-panel { flex-basis: 100%; margin: 0; font-size: .95rem; }
+
+/* Referencias comerciales: tabla de comparación nominal y fichas con origen y estado del dato. */
+.tabla-comparacion-envoltorio { overflow-x: auto; margin-bottom: .75rem; }
+.tabla-comparacion { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla-comparacion caption { margin-bottom: .35rem; color: var(--texto-2); font-weight: 600; text-align: left; }
+.tabla-comparacion th, .tabla-comparacion td { padding: .45rem .55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
+.tabla-comparacion thead th { color: var(--texto-3); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.tabla-comparacion tbody th { font-weight: 600; }
+.referencias-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem; }
+.referencia-comercial { min-width: 0; padding: .75rem; background: var(--superficie-2); border: 1px solid #6a8793; border-radius: var(--radio); overflow-wrap: anywhere; }
+.referencia-comercial h4 { margin: .1rem 0 .5rem; font-size: 1rem; }
+.referencia-tipo { margin: 0; color: #9fc3d0; font: 600 .78rem/1.4 ui-monospace, monospace; letter-spacing: .05em; }
+.referencia-medidas { display: grid; gap: .25rem; margin: 0 0 .5rem; }
+.referencia-medidas div { display: grid; grid-template-columns: minmax(7rem, 40%) minmax(0, 1fr); gap: .5rem; }
+.referencia-medidas dt { color: var(--texto-3); font-size: .85rem; }
+.referencia-medidas dd { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.referencia-origen, .referencia-estado, .referencia-fuentes { margin: .25rem 0 0; font-size: .85rem; color: var(--texto-2); }
+.referencia-estado { color: var(--aviso-texto); }
+.referencias-vacio { margin: 0; color: var(--texto-2); }
+@media (min-width: 70rem) and (min-height: 34rem) {
+  .taller-fijo .panel-fabricacion { flex: none; max-height: 42%; overflow-y: auto; overscroll-behavior: contain; }
+}
+/* La cabecera de la pieza ocupa dos líneas como máximo en escritorio: título a la izquierda, herramientas a la derecha. */
+.pieza-titulos { flex: 1 1 32rem; }
+.pieza-acciones { flex: 0 1 auto; max-width: 100%; }
+@media (min-width: 70rem) and (min-height: 34rem) {
+  /* Con un panel de herramientas abierto, el visor conserva la mayor parte del alto. */
+  .taller-fijo .panel-fabricacion { max-height: 36%; }
+}
+/* Escritorio: con una herramienta abierta, el panel va en una columna junto al visor (no le quita alto)
+ * y la cabecera mantiene título y herramientas en la misma franja. */
+@media (min-width: 70rem) and (min-height: 34rem) {
+  .taller-fijo .pieza-cabecera { flex-wrap: nowrap; }
+  .taller-fijo .pieza-titulos { flex: 1 1 0; min-width: 0; }
+  .taller-fijo .pieza-acciones { flex: 0 0 auto; max-width: 55%; }
+  .taller-fijo main#contenido > .pieza:not([hidden]):has(> .panel-fabricacion:not([hidden])) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem); grid-template-rows: auto minmax(0, 1fr); column-gap: .8rem;
+  }
+  .taller-fijo .pieza:has(> .panel-fabricacion:not([hidden])) > .pieza-cabecera { grid-column: 1 / -1; }
+  .taller-fijo .pieza:has(> .panel-fabricacion:not([hidden])) > .pieza-cuerpo { grid-column: 1; grid-row: 2; min-height: 0; }
+  .taller-fijo .pieza:has(> .panel-fabricacion:not([hidden])) > .panel-fabricacion:not([hidden]) { grid-column: 2; grid-row: 2; max-height: none; min-height: 0; margin: 0; overflow-y: auto; }
+  .taller-fijo .pieza:has(> .panel-fabricacion:not([hidden])) .pieza-cuerpo[data-inspector] { grid-template-columns: minmax(0, 1fr); }
+  .taller-fijo .pieza:has(> .panel-fabricacion:not([hidden])) .pieza-inspector { display: none; }
+}
+/* Comparación como lista de filas: legible en la columna lateral y en móvil. */
+.comparacion-lista { display: grid; gap: .5rem; margin: 0 0 .75rem; }
+.comparacion-fila { padding: .6rem .7rem; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: var(--radio); }
+.comparacion-fila h5 { margin: 0 0 .35rem; font-size: .95rem; }
+.comparacion-fila dl { display: grid; gap: .2rem; margin: 0; }
+.comparacion-fila dl div { display: grid; grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr); gap: .5rem; }
+.comparacion-fila dt { color: var(--texto-3); font-size: .82rem; }
+.comparacion-fila dd { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.comparacion-fila .diferencia dd { color: var(--acento); font-weight: 600; }
+.titulo-comparacion { margin: 0 0 .4rem; font-size: .95rem; }
+@media (max-width: 760px) {
+  /* Herramientas de la pieza en una sola franja compacta. */
+  .pieza-acciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; width: 100%; }
+  .pieza-acciones button { min-height: 2.75rem; padding: .3rem .5rem; font-size: .85rem; }
+  .pieza-acciones .enlace-externo { grid-column: 1 / -1; justify-self: start; }
+  .pieza-uso { font-size: .82rem; }
+}
+@media (max-width: 760px) {
+  /* Móvil: el marco ocupa casi toda la pantalla bajo el selector de modelo; visor arriba y edición debajo,
+   * como una hoja inferior. Al desplazarse, cabecera y selector salen y el trabajo queda a pantalla completa. */
+  .pieza-visor iframe[data-taller] { height: calc(100svh - 4.75rem); min-height: 30rem; }
+}
+
+/* Navegación global: las cuatro vistas principales en la barra superior, coherente en todo el taller.
+ * «Dimensiones y materiales» no forma parte de ella: vive en el grupo técnico de la barra lateral. */
+.cabecera-taller { justify-content: space-between; }
+.cabecera-taller .barra-vistas { display: flex; flex-wrap: nowrap; gap: .3rem; margin-left: auto; overflow: visible; }
+.cabecera-taller .barra-vistas a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: .35rem .9rem; border: 1px solid var(--borde); border-radius: 999px; color: var(--texto); text-decoration: none; white-space: nowrap; }
+.cabecera-taller .barra-vistas a:hover { background: var(--superficie-2); border-color: var(--borde-fuerte); }
+.cabecera-taller .barra-vistas a[aria-current="page"] { color: var(--acento-texto); background: var(--acento); border-color: var(--acento); font-weight: 600; }
+@media (max-width: 760px) {
+  /* Móvil: marca en una línea y las cuatro vistas en cuatro columnas iguales; nada se oculta ni se desplaza en horizontal. */
+  .cabecera-taller { flex-wrap: wrap; gap: .45rem; padding: .5rem 1rem .6rem; }
+  .cabecera-taller .barra-vistas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 0; overflow: visible; }
+  .cabecera-taller .barra-vistas a { min-width: 0; min-height: 2.5rem; padding: .3rem .25rem; font-size: .82rem; overflow-wrap: anywhere; white-space: normal; text-align: center; }
+}
+@media (max-width: 760px) {
+  /* Cuatro vistas en una fila que se reparte según el texto: ninguna palabra se corta ni se desplaza. */
+  .cabecera-taller .barra-vistas { display: flex; gap: .25rem; }
+  .cabecera-taller .barra-vistas a { flex: 1 1 auto; padding: .3rem .4rem; font-size: .8rem; white-space: nowrap; overflow-wrap: normal; }
+}
+@media (max-width: 340px) {
+  .cabecera-taller .barra-vistas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Navegación global definitiva ─────────────────────────────────────────
+ * Taller, Probetas, Inventario y Prestaciones viven en la cabecera, que permanece visible siempre
+ * (fija en escritorio por el modo de altura completa y pegada arriba al desplazarse en pantallas estrechas).
+ * Las opciones técnicas («Dimensiones y materiales») quedan en el pie de la barra lateral, fuera de esta navegación. */
+.cabecera-taller { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+.cabecera-taller .navegacion-global { display: flex; flex-wrap: nowrap; gap: .3rem; margin: 0 0 0 auto; padding: 0; overflow: visible; }
+.cabecera-taller .navegacion-global a { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 2.5rem; padding: .35rem .9rem; color: var(--texto); background: transparent; border: 1px solid var(--borde-fuerte); border-radius: 999px; font-size: .95rem; text-decoration: none; white-space: nowrap; overflow-wrap: normal; }
+.cabecera-taller .navegacion-global a:hover { background: var(--superficie-2); border-color: var(--borde-acento); }
+.cabecera-taller .navegacion-global a[aria-current="page"] { color: var(--acento-texto); background: var(--acento); border-color: var(--acento); font-weight: 700; }
+.cabecera-taller .navegacion-global a:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+/* El destino de un enlace o del foco nunca queda tapado por la cabecera fija. */
+html { scroll-padding-top: calc(var(--alto-cabecera, 3.5rem) + .5rem); }
+.barra-piezas > .barra-pie { flex: none; padding: .55rem 0 0; border-top: 1px solid var(--borde); }
+.barra-pie .abrir-dimensiones { width: 100%; justify-content: flex-start; }
+@media (max-width: 760px) {
+  /* Estrecho: marca compacta en una línea y las cuatro vistas debajo, repartidas en una sola fila sin desplazamiento. */
+  .cabecera-taller { padding: .4rem .75rem .5rem; gap: .35rem; }
+  .cabecera-taller .marca { gap: .45rem; }
+  .cabecera-taller .marca-simbolo { width: 1.75rem; height: 1.75rem; font-size: 1.1rem; border-radius: .45rem; }
+  .cabecera-taller .marca h1 { font-size: 1.05rem; }
+  .cabecera-taller .proyecto { font-size: .85rem; }
+  .cabecera-taller .navegacion-global { display: flex; width: 100%; margin: 0; gap: .25rem; }
+  .cabecera-taller .navegacion-global a { flex: 1 1 auto; min-width: 0; min-height: 2.5rem; padding: .3rem .4rem; font-size: .82rem; }
+  .barra-piezas > .barra-pie { padding: .5rem 0 0; margin-top: .5rem; }
+  .barra-pie .nav-grupo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .barra-pie .abrir-dimensiones { min-height: 2.5rem; }
+}
+@media (max-width: 340px) {
+  .cabecera-taller .navegacion-global { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Evita que una regla móvil anterior convierta las vistas en una fila desplazable.
+ * En pantallas estrechas los cuatro destinos quedan visibles y envueltos en la cabecera. */
+@media (max-width: 760px) {
+  .cabecera-taller .navegacion-global {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  .cabecera-taller .navegacion-global a {
+    min-width: 0;
+    padding-inline: .2rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
+@media (max-width: 340px) {
+  .cabecera-taller .navegacion-global { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  /* Con la cabecera global fija, el marco 3D ocupa exactamente el alto restante bajo ella. */
+  .pieza-visor iframe[data-taller] { height: calc(100svh - var(--alto-cabecera, 5.5rem) - .75rem); min-height: 26rem; }
 }

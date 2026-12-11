@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placa lateral · caja P00</title>
+  <script>document.documentElement.classList.add('composicion-pantalla'); if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado'); if(new URLSearchParams(location.search).has('fijo'))document.documentElement.classList.add('taller-fijo');</script>
+  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+  <style>
+    .composicion-inspector h1 { margin:0 0 .75rem; font-size:1.2rem; }
+    .composicion-inspector h2 { margin:1.1rem 0 .5rem; font-size:1rem; }
+    .composicion-inspector label { display:grid; gap:.3rem; margin:.75rem 0; }
+    .composicion-inspector select,.composicion-inspector input[type=range] { width:100%; }
+    .composicion-inspector p,.composicion-inspector li { color:var(--texto-2); }
+    .composicion-inspector ul { padding-left:1.2rem; }
+    .composicion-inspector .nota { padding:.7rem; border-left:3px solid #e4a957; background:var(--superficie-2); }
+  </style>
+</head>
+<body class="altura-fija-movil">
+  <main class="composicion-pantalla">
+    <section class="composicion-escena" aria-label="Vista tridimensional de la placa lateral">
+      <div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div>
+      <div class="barra-visor"><span class="etiqueta-visor">Placa lateral · composición</span><span>Arrastra para girar</span></div>
+      <div class="mandos" role="group" aria-label="Cámara">
+        <button type="button" data-camara="3d">3D</button><button type="button" data-camara="exterior">Exterior</button><button type="button" data-camara="interior">Interior</button><button type="button" data-camara="superior">Superior</button>
+      </div>
+    </section>
+    <aside class="composicion-inspector" aria-label="Opciones de la placa lateral">
+      <h1>Placa lateral de la caja</h1>
+      <p>La vista contiene una placa lateral continua de 240 × 90 × 5 mm y los ocho tornillos elegidos para representarla. Puedes cambiar de lado y separar la placa completa del conjunto para inspeccionarla.</p>
+      <h2>Placa</h2>
+      <label>Lado de la caja
+        <select id="lado"><option value="izquierda">Izquierda</option><option value="derecha">Derecha</option></select>
+      </label>
+      <p>La placa se representa como una sola pieza; no tiene junta central.</p>
+      <p id="cotas" aria-live="polite"></p>
+      <label>Desplazamiento para inspección <input id="separacion" type="range" min="0" max="100" step="5" value="0"><output id="distancia" for="separacion">0 mm</output></label>
+      <label><span><input id="tornillos-visibles" type="checkbox" checked> Mostrar tornillos</span></label>
+      <p id="estado-separacion" role="status" aria-live="polite"></p>
+      <h2>Tornillería elegida para esta vista</h2>
+      <ul>
+        <li>Bossard ecosyn® plast BN 2041 · Ø3 × 12 mm · art. 3757661 · cabeza avellanada 90°, con diámetro máximo de 5,5 mm y altura máxima de 1,65 mm, según el informe de tornillería.</li>
+        <li>Es la primera candidata documental para placa de 5 mm sobre listón de 20 × 20 mm y la referencia escogida para dibujar esta composición. La variante Ø3 × 14 mm (art. 3757662) figura como alternativa.</li>
+        <li>Se muestran ocho tornillos por placa, en cuatro estaciones longitudinales y dos alturas. El patrón es esquemático; el asiento y la unión real aún requieren selección y verificación.</li>
+      </ul>
+      <p class="nota">No se dibuja ni se duplica ningún esqueleto: solo aparecen la placa lateral única y sus ocho tornillos ilustrativos. La placa cabe alineada en la referencia XY de 246 × 246 mm, manteniendo 5 mm de margen por lado; confirmar laminado en Bambu Studio. El avellanado de 90° usa una profundidad geométrica derivada del Ø3,4 de paso y Ø5,5 máximo de cabeza; el asiento, el ajuste y la unión al listón aún requieren validación.</p>
+    </aside>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="escena-taller.js"></script>
+  <script src="../impresion-a1.js"></script><script src="uniones-p00-p.js?v=20261210-revision"></script>
+  <script src="modelo-caja-p00.js?v=a1-laterales-enteros"></script>
+  <script src="composicion-placa-lateral.js?v=20261210-openscad"></script>
+  <script src="altura-marco.js?v=20261210-revision"></script>
+  <script src="puente-openscad-taller.js?v=20261210-canonico"></script>
+</body>
+</html>

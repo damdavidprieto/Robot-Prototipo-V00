@@ -51,3 +51,13 @@ svg { max-width: 100%; }
   iframe { height: 480px; }
   nav a { flex: 1 1 9rem; }
 }
+.marco-taller { height: min(85vh, 900px); }
+.inventario-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.inventario-campos label, .inventario-acciones label { display: grid; gap: .3rem; }
+.inventario-campos :is(input, select), .inventario-lista select { width: 100%; }
+.inventario-nota { grid-column: 1 / -1; }
+textarea { width: 100%; padding: .6rem .8rem; font: inherit; color: inherit; background: #101923; border: 1px solid var(--borde); border-radius: .45rem; }
+.inventario-acciones { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+.inventario-lista { margin-top: 1.2rem; }
+.inventario-lista > label { display: block; max-width: 16rem; }
+.inventario-elemento { margin-top: .7rem; padding: 1rem; background: var(--panel); border: 1px solid var(--borde); border-radius: .6rem; overflow-wrap: anywhere; }

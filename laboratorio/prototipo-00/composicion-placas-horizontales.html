@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placas superior e inferior · caja P00</title>
+  <script>document.documentElement.classList.add('composicion-pantalla'); if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado'); if(new URLSearchParams(location.search).has('fijo'))document.documentElement.classList.add('taller-fijo');</script>
+  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+  <style>
+    .composicion-inspector h1 { margin:0 0 .75rem; font-size:1.2rem; }
+    .composicion-inspector h2 { margin:1.1rem 0 .5rem; font-size:1rem; }
+    .composicion-inspector label { display:grid; gap:.3rem; margin:.75rem 0; }
+    .composicion-inspector input[type=range] { width:100%; }
+    .composicion-inspector p,.composicion-inspector li { color:var(--texto-2); }
+    .composicion-inspector ul { padding-left:1.2rem; }
+    .composicion-inspector .nota { padding:.7rem; border-left:3px solid #e4a957; background:var(--superficie-2); }
+    .composicion-inspector .opciones-visor { display:grid; gap:.35rem; }
+    .composicion-inspector .opciones-visor label { display:flex; align-items:center; gap:.45rem; margin:.2rem 0; }
+  </style>
+</head>
+<body class="altura-fija-movil">
+  <main class="composicion-pantalla">
+    <section class="composicion-escena" aria-label="Vista tridimensional de las placas superior e inferior">
+      <div id="vista" class="viewport"><p id="estado" role="status">Cargando visor 3D…</p></div>
+      <div class="barra-visor"><span class="etiqueta-visor">Placas superior e inferior · composición</span><span>Arrastra para girar</span></div>
+      <div class="mandos" role="group" aria-label="Cámara">
+        <button type="button" data-camara="3d">3D</button>
+        <button type="button" data-camara="superior">Superior</button>
+        <button type="button" data-camara="inferior">Inferior</button>
+        <button type="button" data-camara="lateral">Lateral</button>
+      </div>
+    </section>
+    <aside class="composicion-inspector" aria-label="Opciones y descripción de las placas">
+      <h1>Placas superior e inferior</h1>
+      <p>Las dos caras cubren una envolvente de 300 × 250 mm. Cada una se divide en cuatro módulos de 150 × 125 × 5 mm para estudiar su impresión en la Bambu Lab A1.</p>
+      <div class="opciones-visor" aria-label="Capas visibles">
+        <label><input id="tapa" type="checkbox" checked> Mostrar placa superior</label>
+        <label><input id="suelo" type="checkbox" checked> Mostrar placa inferior</label>
+      </div>
+      <label>Separación visual de los módulos
+        <input id="separacion" type="range" min="0" max="60" step="5" value="0">
+        <output id="distancia" for="separacion">0 mm</output>
+      </label>
+      <p id="estado-separacion" role="status" aria-live="polite"></p>
+      <h2>Despiece de estudio</h2>
+      <ul>
+        <li>Cuatro módulos en disposición 2 × 2 para la placa superior y otros cuatro para la inferior.</li>
+        <li>Las aristas centrales usan la propuesta de lengüeta y canal de la geometría compartida; la vista separa los módulos radialmente para inspeccionar esas juntas.</li>
+        <li>Los módulos base de 150 × 125 mm caben en la zona XY de referencia de 246 × 246 mm. Confirma la huella de los encajes y el laminado en Bambu Studio.</li>
+      </ul>
+      <p class="nota">Estudio geométrico, sin ensayo físico. Las juntas centrales no tienen un apoyo estructural definido; también faltan fijaciones, tolerancias y comprobación de resistencia. La composición muestra solo las dos placas: no incluye bastidor ni tornillería y no está lista para fabricar.</p>
+      <p>Los tonos del visor distinguen las capas; no asignan filamento ni acabado.</p>
+    </aside>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="escena-taller.js"></script>
+  <script src="../impresion-a1.js"></script>
+  <script src="uniones-p00-p.js?v=20261210-revision"></script>
+  <script src="modelo-caja-p00.js?v=a1-modulos4"></script>
+  <script src="composicion-placas-horizontales.js?v=20261210-openscad"></script>
+  <script src="altura-marco.js?v=20261210-revision"></script>
+  <script src="puente-openscad-taller.js?v=20261210-canonico"></script>
+</body>
+</html>

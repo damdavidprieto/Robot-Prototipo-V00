@@ -111,14 +111,22 @@
         'Pendientes': 'Contar existencias por referencia y definir herramientas de crimpado según conectores.',
         'Costes': 'Registrar cantidad comprada frente a consumida, repuestos, IVA y portes; precios desconocidos.'
       }, [taller, costes]),
-    pieza('TAL-A1-MINI', 'Impresora objetivo Bambu Lab A1 mini', 'Taller', 'Referencia de diseño; posesión pendiente', '0.1', null,
-      'Impresora indicada por el encargo; no hay existencia ni estado físico verificados.', {
-        'Función': 'Referencia para estudiar la fabricación de módulos impresos.', 'Medidas': 'El catálogo cita cama nominal de 180 mm; comprobar área útil y márgenes.',
-        'Materiales y compatibilidad': 'Comprobar material y boquilla disponibles; no hay validación de impresión.',
+    pieza('T-P02', 'Tornillo placa→listón Bossard BN 20167 3×12 (EJOT DELTA PT WN 5454), A2', 'Montaje', 'Candidato documentado; no comprado ni ensayado', 'MPN 3265772', null,
+      'Tornillo formador de rosca para termoplástico, cabeza avellanada enrasada, para fijar las placas de 5 mm a los listones 20 × 20 del bastidor P00.', {
+        'Geometría': 'Ø nominal 3 mm, L 12 mm, paso DELTA PT 1,12 mm (no métrico); cabeza Ø6,0 × 2,3 mm; Torx Plus 10IP.',
+        'Material': 'Acero inoxidable A2; sin clase resistente ni par publicados.',
+        'Por qué encaja': 'Cabeza dentro de la placa de 5 mm; unos 7 mm de rosca en el listón; huella apta para desmontajes repetidos.',
+        'Límites': 'No sirve para la unión oculta listón→montante (demasiado corto). Piloto por probeta en el filamento real.',
+        'Procedencia': 'Ficha técnica del repositorio; consulta 05/12/2026.'
+      }, [{ titulo: 'Ficha técnica T-P02', url: 'prototipo-00/tornilleria/bossard-bn20167-3265772-3x12.md' }, { titulo: 'Informe de encaje de tornillería', url: 'prototipo-00/informes/tornilleria-encaje-bastidor-2026-12-05.md' }], 0.165, 0.165),
+    pieza('TAL-A1', 'Bambu Lab A1 base', 'Taller', 'Pedido confirmado; recepción pendiente', 'A1', 1,
+      'Pedido confirmado el 07/12/2026 según el registro del proyecto; la máquina aún no consta como recibida ni disponible.', {
+        'Función': 'Impresora objetivo para preparar y comprobar las piezas del Taller 3D.', 'Medidas': 'Volumen nominal 256 × 256 × 256 mm. Con reserva de 5 mm por lado, la referencia XY es 246 × 246 mm; verificar orientaciones en Bambu Studio.',
+        'Materiales y compatibilidad': 'Boquilla de acero inoxidable de 0,4 mm incluida; hotend máx. 300 °C y cama máx. 100 °C según Bambu Lab. El pedido registrado incluye PLA Basic gris, negro, rojo y blanco jade, y PETG Basic azul marino y azul Reflex (1 kg cada uno); recepción pendiente y propiedades mecánicas sin validar.',
         'Modelo CAD': 'No se incorpora modelo de la máquina.', 'Alternativas': 'Sin alternativa de equipo seleccionada.',
-        'Procedencia': 'Inventario inicial del taller.', 'Pendientes': 'Disponibilidad, estado, consumibles, lote, humedad y cantidad de filamento.',
-        'Costes': 'Impresora y consumibles sin precio registrado; incluir mermas y herramientas no disponibles.'
-      }, [taller, catalogo, costes]),
+        'Procedencia': 'Registro de compra del Taller; [especificaciones y estado](prototipo-00/materiales-impresion-a1-y-punto-guardado-cesta.md).', 'Pendientes': 'Confirmar recepción, revisar perfil y orientación, y registrar bobinas/lotes y condiciones de humedad al recibirlos.',
+        'Costes': 'Conservar los importes y condiciones de compra en el registro cronológico; no inferir el estado de las cuotas individuales.'
+      }, [taller, catalogo, costes, { titulo: 'Registro de compra y materiales A1', url: 'prototipo-00/materiales-impresion-a1-y-punto-guardado-cesta.md' }]),
     pieza('TAL-HERRAMIENTAS-01', 'Herramientas de montaje y comprobación', 'Taller', 'Lista de necesidades; disponibilidad pendiente', '0.1', null,
       'Equipo de taller por comprobar antes de comprar.', {
         'Función': 'Medir, montar, diagnosticar y preparar conexiones.',
@@ -129,7 +137,7 @@
         'Pendientes y costes': 'Registrar ubicación, cantidad, fecha, evidencia y estado por referencia; precio desconocido.'
       }, [taller, costes]),
     pieza('IMP-RUEDA-V00', 'Rueda impresa grande de referencia histórica', 'Referencia histórica', 'Diseño V00; no seleccionada para compacto', 'V00', 2,
-      'Probeta de rueda histórica; excede la cama nominal de 180 mm.', {
+      'Probeta de rueda histórica; excede la referencia XY de 246 mm con margen para la A1.', {
         'Función y medidas': 'Rueda Ø250 × 50 mm, seis radios y plato de 14 mm hacia el chasis; Ø254 nominal con goma.',
         'Materiales': 'PETG propuesto; masa pendiente.', 'Modelo CAD': 'STL local de probeta con paso Ø26; cuatro agujeros de brida pendientes.',
         'Interfaces': 'Brida con cuatro M5 pasantes, arandelas y tuercas propuesta; banda EPDM.',

@@ -47,3 +47,12 @@ Las familias son **candidatas**, no equivalentes comprobados. No atribuir a un t
 ### Siguiente dato para decidir
 
 Primero hace falta conocer el **material y la geometría de la zona de unión de P00-P**, en particular el espesor disponible. Después se podrá investigar una medida concreta y diseñar su probeta, sin resolver anticipadamente las demás decisiones de David.
+
+## Selección candidata por montaje (05/12/2026)
+
+Detalle y cálculo en el [informe de encaje de tornillería](informes/tornilleria-encaje-bastidor-2026-12-05.md).
+
+| Montaje | Candidata | Estado |
+|---|---|---|
+| Placa 5 mm → listón 20 × 20 | Bossard ecosyn® plast BN 2041 Ø3 × 12 (art. 3757661); alternativa Ø3 × 14 (3757662) | Candidata documental; no ensayada ni comprada |
+| Listón → montante, cabeza oculta | **Sin encaje** en BN 82427, 2041 ni 2042 (L máx. 25 mm) | Pendiente de decisión de Diseño |

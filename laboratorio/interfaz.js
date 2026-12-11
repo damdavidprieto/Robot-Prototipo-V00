@@ -7,8 +7,10 @@ function elemento(etiqueta, contenido, clase) {
   return nodo;
 }
 
-const enlaces = [...document.querySelectorAll("nav a")];
+const enlaces = [...document.querySelectorAll("nav[aria-label='Secciones'] a")];
 function mostrarSeccion() {
+  if (!enlaces.length) return;
+  if (location.hash === "#diseno") history.replaceState(null, "", "#taller");
   const destino = enlaces.find(enlace => enlace.hash === location.hash) ?? enlaces[0];
   for (const enlace of enlaces) {
     const activo = enlace === destino;
@@ -112,7 +114,7 @@ function montarInventario() {
         for (const fuente of pieza.fuentes) {
           const item = elemento("li");
           const enlace = elemento("a", fuente.titulo);
-          enlace.href = fuente.url;
+          enlace.href = new URL(fuente.url, document.querySelector("script[src*='datos-inventario.js']")?.src ?? location.href).href;
           item.append(enlace);
           lista.append(item);
         }
@@ -201,5 +203,6 @@ function montarCalculos() {
 montarInventario();
 montarCalculos();
 const editor = document.getElementById("editor-piezas");
-if (typeof window.montarVersionesPiezas === "function") window.montarVersionesPiezas(editor);
+if (!editor) { /* el taller no incluye el editor antiguo */ }
+else if (typeof window.montarVersionesPiezas === "function") window.montarVersionesPiezas(editor);
 else editor.textContent = "No se pudo cargar el editor de piezas.";

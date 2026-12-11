@@ -1,6 +1,8 @@
 /* Modelo educativo ideal. Fuentes y condiciones: analisis-v01.md y costes-fuentes.md. */
 (function () {
   "use strict";
+  const impresora = window.tallerImpresionA1 || (typeof module !== "undefined" && module.exports ? require("./impresion-a1.js") : null);
+  if (!impresora) throw new Error("Debe cargarse impresion-a1.js antes de calculos.js.");
   const campo = (id, etiqueta, unidad, valor, min, max, paso, ayuda) =>
     ({ id, etiqueta, unidad, valor, min, max, paso, ayuda });
   const campos = [
@@ -30,7 +32,7 @@
     campo("piezaX", "Envolvente pieza X", "mm", 80, 0.1, 3000, 0.1, "Escenario Ø80; dimensión de impresión orientada, incluidos salientes."),
     campo("piezaY", "Envolvente pieza Y", "mm", 80, 0.1, 3000, 0.1, "Escenario de rueda; no constituye un modelo estructural."),
     campo("piezaZ", "Envolvente pieza Z", "mm", 20, 0.1, 3000, 0.1, "Espesor ilustrativo, no diseño validado."),
-    campo("margenImpresion", "Margen por lado XY", "mm", 5, 0, 90, 0.5, "Reserva para brim/soportes. A1 mini: volumen nominal 180 × 180 × 180 mm; comprobar perfil y zonas excluidas."),
+    campo("margenImpresion", "Margen por lado XY", "mm", impresora.margenXYmm, 0, 90, 0.5, `Reserva para brim/soportes. Bambu Lab ${impresora.modelo}: volumen nominal ${impresora.volumenNominalMm.x} × ${impresora.volumenNominalMm.y} × ${impresora.volumenNominalMm.z} mm; referencia XY ${impresora.zonaReferenciaXYmm} × ${impresora.zonaReferenciaXYmm} mm con este margen.`),
     campo("despeje", "Despeje previsto bajo el eje", "mm", 20, 0, 2000, 1, "Escenario: comparar con radio; no demuestra que se puedan superar escalones.")
   ];
   function calcular(valores) {
@@ -72,8 +74,11 @@
     agregar("Estabilidad", "Fuerza de adherencia disponible", adherencia === null ? "Faltan adherencia y/o reparto normal" : adherencia, "N", "μ·m·g·cos θ·fracción motriz. Requiere medición bajo estas condiciones.");
     agregar("Estabilidad", "Comparación de tracción", adherencia === null ? "Sin datos suficientes" : adherencia >= fuerza ? "Demanda dentro del límite ideal" : "Demanda supera adherencia estimada", "", "No garantiza agarre: no modela descarga dinámica de ruedas ni giro.");
     const x = v.piezaX + 2 * v.margenImpresion, y = v.piezaY + 2 * v.margenImpresion;
-    agregar("Impresión y medidas", "Envolvente con margen XY", `${x} × ${y} × ${v.piezaZ}`, "mm", "Comparación nominal A1 mini 180×180×180; orientación dada, sin búsqueda de rotaciones ni anidado.");
-    agregar("Impresión y medidas", "Encaje nominal A1 mini", x <= 180 && y <= 180 && v.piezaZ <= 180 ? "Dentro de envolvente nominal" : "Excede envolvente nominal", "", "Verificar en laminador soportes, brim, zonas excluidas y tolerancias; encajar no demuestra resistencia. Ø250 histórico excede 180 mm en plano.");
+    const planta = impresora.comprobarRectanguloXY(v.piezaX, v.piezaY, v.margenImpresion);
+    agregar("Impresión y medidas", "Envolvente con margen XY", `${x} × ${y} × ${v.piezaZ}`, "mm", `Comparación con Bambu Lab ${impresora.modelo}: orientación introducida, sin búsqueda de rotaciones ni anidado.`);
+    const alturaOk = v.piezaZ <= impresora.volumenNominalMm.z;
+    const huella = planta.huella ? planta.huella.map(n => Number(n.toFixed(1))).join(" × ") : "sin huella válida";
+    agregar("Impresión y medidas", "Orientación geométrica candidata A1", planta.cabe && alturaOk ? `${planta.orientacion || "alineada"} · huella ${huella} mm` : alturaOk ? "Excede la zona XY de referencia" : "Excede la altura nominal de la A1", "", `La referencia XY es ${impresora.zonaReferenciaXYmm} × ${impresora.zonaReferenciaXYmm} mm y la altura nominal es ${impresora.volumenNominalMm.z} mm. Es una caja envolvente rectangular; no demuestra adhesión, orientación de polígonos ni laminado. Confirma la pieza en Bambu Studio. La rueda histórica Ø250 excede la referencia XY de ${impresora.zonaReferenciaXYmm} mm.`);
     agregar("Impresión y medidas", "Radio de rueda", r * 1000, "mm", "Límite geométrico superior del despeje si el chasis está bajo el eje; restar estructura y deformación.");
     agregar("Impresión y medidas", "Coherencia del despeje", v.despeje >= r * 1000 ? "Revisar: despeje igual o mayor que radio" : "Geométricamente posible; verificar modelo", "", "No calcula capacidad para superar obstáculos, estabilidad ni resistencia de la rueda.");
     agregar("Límites y seguridad", "Validación pendiente", "Concepto sin validar", "", "Faltan ensayos de masa/CG, suelo, tracción, frenado, temperaturas, picos eléctricos y carga estructural. Parada física, pérdida de comunicación, batería y protecciones requieren diseño y evaluación de riesgos; no se declara conformidad ni uso seguro.");

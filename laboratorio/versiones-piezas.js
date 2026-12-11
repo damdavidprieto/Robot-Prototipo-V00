@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   var CLAVE = 'robot-laboratorio-placas-v1';
+  var equipoA1 = window.tallerImpresionA1;
+  if (!equipoA1) throw new Error('Debe cargarse impresion-a1.js antes de versiones-piezas.js.');
   window.montarVersionesPiezas = function (contenedor) {
     if (!contenedor || !contenedor.appendChild) throw new TypeError('Se requiere un contenedor.');
     var raiz = document.createElement('section');
@@ -12,6 +14,7 @@
       return el;
     }
     nodo('p', 'Placa rectangular con cuatro taladros pasantes, simétricos respecto al centro. Medidas en mm. Cada guardado crea una versión; las anteriores se conservan.', raiz);
+    nodo('p', 'Color de vista propuesto: PLA Basic gris · código 10103. La muestra en pantalla es aproximada.', raiz);
     var aviso = nodo('p', '', raiz); aviso.setAttribute('role', 'status');
     try {
       var guardado = localStorage.getItem(CLAVE);
@@ -38,8 +41,8 @@
     });
     var guardar = nodo('button', 'Guardar nueva versión', form); guardar.type = 'submit';
     var estado = nodo('p', '', raiz); estado.setAttribute('role', 'status');
-    var impresora = nodo('p', '', raiz);
-    nodo('p', 'A1 mini: referencia nominal 180 × 180 × 180 mm, sin márgenes de impresión. El encaje geométrico no acredita disponibilidad, resistencia ni fabricabilidad.', raiz);
+    var compatibilidadA1 = nodo('p', '', raiz);
+    nodo('p', 'Bambu Lab ' + equipoA1.modelo + ': volumen nominal ' + equipoA1.volumenNominalMm.x + ' × ' + equipoA1.volumenNominalMm.y + ' × ' + equipoA1.volumenNominalMm.z + ' mm. Para el plano XY, reservar ' + equipoA1.margenXYmm + ' mm por lado (' + equipoA1.zonaReferenciaXYmm + ' × ' + equipoA1.zonaReferenciaXYmm + ' mm de referencia); el encaje geométrico no acredita adhesión, laminado, resistencia ni fabricabilidad.', raiz);
     var dibujo = nodo('div', undefined, raiz);
     var exportar = nodo('button', 'Exportar todos los diseños (JSON)', raiz); exportar.type = 'button';
     nodo('h3', 'Versiones conservadas', raiz);
@@ -66,7 +69,8 @@
       s.setAttribute('viewBox', '0 0 360 290'); s.setAttribute('width', '100%'); s.style.maxWidth = '640px'; s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Croquis acotado de placa con cuatro taladros. Unidades: milímetros.');
       function trazo(tag, attrs, texto) { var e = document.createElementNS(ns, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (texto) e.textContent = texto; s.appendChild(e); }
       var escala = Math.min(250 / p.ancho, 180 / p.alto), w = p.ancho * escala, h = p.alto * escala, x = (360 - w) / 2, y = 40;
-      trazo('rect', { x: x, y: y, width: w, height: h, fill: '#e3edf5', stroke: '#243b53' });
+      var gris = equipoA1.filamentosPropuestos.find(function (f) { return f.codigo === 10103; });
+      trazo('rect', { x: x, y: y, width: w, height: h, fill: gris.hexVista, stroke: '#303b35' });
       [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { trazo('circle', { cx: x + w / 2 + sx * p.pasoX * escala / 2, cy: y + h / 2 + sy * p.pasoY * escala / 2, r: p.diametro * escala / 2, fill: 'white', stroke: '#243b53' }); }); });
       trazo('line', { x1: x, y1: y + h + 15, x2: x + w, y2: y + h + 15, stroke: '#243b53' });
       trazo('text', { x: 180, y: y + h + 32, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 12 }, 'Ancho ' + p.ancho + ' mm');
@@ -78,7 +82,8 @@
       var p = parametros(), fallos = errores(p);
       estado.textContent = fallos.length ? fallos.join(' ') : 'Geometría válida. Borrador: guarda para conservar una versión.';
       guardar.disabled = !!fallos.length || !nombre.value.trim();
-      impresora.textContent = fallos.length ? 'A1 mini: pendiente de geometría válida.' : (p.ancho <= 180 && p.alto <= 180 && p.espesor <= 180 ? 'A1 mini: cabe nominalmente con la placa plana.' : 'A1 mini: excede el volumen nominal con la placa plana.');
+      var planta = equipoA1.comprobarRectanguloXY(p.ancho, p.alto);
+      compatibilidadA1.textContent = fallos.length ? 'A1: pendiente de geometría válida.' : (planta.cabe && p.espesor <= equipoA1.volumenNominalMm.z ? 'A1: orientación ' + (planta.orientacion || 'alineada') + ', huella candidata ' + planta.huella.map(function (n) { return n.toFixed(1); }).join(' × ') + ' mm. Confirma adhesión y laminado en Bambu Studio.' : 'A1: excede la zona XY de referencia o la altura nominal; revisa dimensiones o división.');
       if (!fallos.length) svg(p); else dibujo.replaceChildren();
     }
     function opciones() {

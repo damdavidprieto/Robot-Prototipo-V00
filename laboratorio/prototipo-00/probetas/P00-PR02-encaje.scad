@@ -1,4 +1,4 @@
-// P00-PR02 v0.1 - macho y canal de ajuste deslizante. mm, holgura diametral de exploración.
+// P00-PR02 V0.1 · lengüeta y canal de ajuste deslizante · mm · ANTECEDENTE sin ensayo físico. Holgura diametral de exploración.
 $fn=48;
 holgura=0.3; ancho_macho=8; largo=25; alto=3; base=4; separacion=12;
 assert(holgura>=0 && holgura<2 && alto>0 && base>0);
