@@ -15,3 +15,11 @@ Inicio: 03/12/2026. Estado: investigación y diseño preliminar; no hay autoriza
 Convenciones: **confirmado** significa que consta como decisión o dato con evidencia indicada, no que se haya ensayado; **propuesta** requiere evaluación; **pendiente** significa desconocido. Una selección anterior no acredita posesión. Cada modificación futura debe indicar versión, fecha, fuente y estado; registrar precios con moneda, impuestos, portes, cantidad, fecha y disponibilidad, sin tratar presupuestos incompletos como totales. No copiar documentos protegidos: enlazar y sintetizar.
 
 Abre el laboratorio interactivo en el navegador para explorar el robot, cambiar los valores de cálculo, consultar las fichas y crear versiones de placas. El visor 3D necesita acceso a sus bibliotecas externas. El editor guarda el historial en el almacenamiento de ese navegador cuando está disponible y permite descargarlo en JSON. Las versiones también se exportan como archivos OpenSCAD para continuar el diseño. Conserva una copia de los diseños fuera del navegador si necesitas trasladarlos o mantenerlos a largo plazo.
+
+## UX del Taller 3D
+
+- [Navegación por seis secciones y guía UX](ux/004-navegacion-secciones-taller-3d.md) — arquitectura acordada, subsecciones propuestas y criterios de revisión.
+
+## UX del Taller 3D
+
+- [Navegación por seis secciones y guía UX](ux/004-navegacion-secciones-taller-3d.md) — arquitectura acordada, subsecciones propuestas y criterios de revisión.
