@@ -178,17 +178,111 @@
   $('form').addEventListener('input',evento=>{if(evento.target.id==='nota'){dirty=true;window.dispatchEvent(new Event('taller-editor-actualizado'));return;}cambiar();});
   $('agregar').onclick=()=>{editorTaladros.agregar(undefined,{enfocar:true});cambiar();};
   document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{if(dirty&&!confirm('El preset cambiará solo ancho, fondo y espesor. Se conservarán taladros, encajes, resaltes y montaje. ¿Continuar?'))return;const d={maximo:[246,246,5],recomendado:[120,80,5],amplio:[160,120,5]}[b.dataset.preset],actual=leer();cargar({...actual,ancho:d[0],fondo:d[1],espesor:d[2]});dirty=true;actualizar();});
+  /* ── Revisiones en archivos del repositorio ───────────────────────────────
+   * El servicio local del Taller (openscad-local-server.cjs) escribe un JSON por revisión; el editor nunca elige rutas.
+   * Las revisiones antiguas del navegador (localStorage) se conservan y se pueden importar de forma explícita. */
+  const SERVICIO='http://127.0.0.1:43127',PIEZA_ID='placa-p00-p';
+  let revisionesRepo=[],estadoRepo={cargado:false,error:'',carpeta:'',ignorados:[]},guardando=false,intento=null,cargasHistorial=0;
+  const idNuevo=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('');
+  async function llamar(ruta,opciones={}){
+    const control=new AbortController(),espera=setTimeout(()=>control.abort(),10000);
+    let respuesta;
+    try{respuesta=await fetch(SERVICIO+ruta,{...opciones,signal:control.signal,...(opciones.body?{headers:{'Content-Type':'application/json'}}:{})});}
+    catch(e){throw Error(e.name==='AbortError'?'El servicio local del Taller no respondió en 10 s.':`No se pudo contactar con el servicio local del Taller (${SERVICIO}). Arráncalo con «node openscad-local-server.cjs» en laboratorio/prototipo-00.`);}
+    finally{clearTimeout(espera);}
+    let datos=null;try{datos=await respuesta.json();}catch(_){/* sin cuerpo JSON */}
+    if(!respuesta.ok||!datos?.ok)throw Error(datos?.error?`${datos.error}${datos.detalles?.length?` ${datos.detalles.join(' ')}`:''}`:`El servicio respondió ${respuesta.status}.`);
+    return datos;
+  }
+  function tarjetaRevision({etiqueta,fecha,nota,ruta,parametros,etiquetaBoton}){
+    const box=document.createElement('div');box.className='panel';
+    const t=document.createElement('p');t.textContent=`${etiqueta} · ${fecha} · ${nota||'sin nota'}`;box.append(t);
+    if(ruta){const r=document.createElement('p');r.className='ayuda-campo';const c=document.createElement('code');c.textContent=ruta;r.append('Archivo: ',c);box.append(r);}
+    const b=document.createElement('button');b.type='button';b.textContent='Usar como borrador';b.setAttribute('aria-label',`Usar ${etiquetaBoton} como borrador`);
+    b.onclick=()=>{if(dirty&&!confirm('Hay cambios sin guardar. ¿Sustituir el borrador?'))return;cargar(parametros);$('nota').value=nota||'';dirty=true;actualizar();persist.textContent=`${etiqueta} cargada como borrador. Guarda una versión nueva para conservar los cambios.`;};box.append(b);
+    const scad=document.createElement('button');scad.type='button';scad.textContent='Exportar SCAD';scad.setAttribute('aria-label',`Exportar SCAD de ${etiquetaBoton}`);
+    scad.onclick=()=>{try{descargar(model.scad(parametros),`${etiquetaBoton.replace(/\s+/g,'-')}.scad`,'text/plain');}catch(error){persist.textContent=error.message;}};box.append(scad);
+    return box;
+  }
   function lista(){
     const div=$('versiones');div.replaceChildren();
-    versiones.slice().reverse().forEach(v=>{
-      const box=document.createElement('div');box.className='panel';
-      const t=document.createElement('p');t.textContent=`P00-P V${v.numero} · ${v.fecha} · ${v.nota||'sin nota'}`;box.append(t);
-      const b=document.createElement('button');b.type='button';b.textContent='Usar como borrador';b.setAttribute('aria-label',`Usar P00-P V${v.numero} como borrador`);
-      b.onclick=()=>{if(dirty&&!confirm('Hay cambios sin guardar. ¿Sustituir el borrador?'))return;cargar(v.parametros);$('nota').value=v.nota||'';dirty=true;actualizar();};box.append(b);
-      const scad=document.createElement('button');scad.type='button';scad.textContent='Exportar SCAD';scad.setAttribute('aria-label',`Exportar SCAD de P00-P V${v.numero}`);
-      scad.onclick=()=>{try{descargar(model.scad(v.parametros),`P00-P-V${v.numero}.scad`,'text/plain');}catch(error){persist.textContent=error.message;}};box.append(scad);div.append(box);
-    });
+    const estado=$('estado-historial');
+    if(!estadoRepo.cargado)estado.textContent=estadoRepo.error?`No se puede leer el historial del repositorio: ${estadoRepo.error}`:'Leyendo el historial del repositorio…';
+    else estado.textContent=`${revisionesRepo.length} ${revisionesRepo.length===1?'revisión guardada':'revisiones guardadas'} en ${estadoRepo.carpeta}.${estadoRepo.ignorados.length?` ${estadoRepo.ignorados.length} archivo(s) no válidos se omiten: ${estadoRepo.ignorados.map(i=>`${i.archivo} (${i.motivo})`).join('; ')}.`:''}`;
+    revisionesRepo.slice().reverse().forEach(r=>div.append(tarjetaRevision({
+      etiqueta:`P00-P V${r.revision.numero}${r.origen?.tipo==='importacion'?' (importada)':''}`,fecha:r.revision.fecha,nota:r.revision.nota,ruta:r.ruta,parametros:r.parametros,etiquetaBoton:`P00-P V${r.revision.numero}`})));
+    const nav=$('versiones-navegador');nav.replaceChildren();
+    $('importar-navegador').disabled=!versiones.length;
+    if(versiones.length){
+      const h=document.createElement('h3');h.textContent='Revisiones guardadas en este navegador (anteriores)';nav.append(h);
+      const n=document.createElement('p');n.className='ayuda-campo';n.textContent='Se conservan tal cual. Impórtalas al repositorio para tenerlas en archivos; la importación no las borra ni las modifica.';nav.append(n);
+      versiones.slice().reverse().forEach(v=>nav.append(tarjetaRevision({etiqueta:`Navegador V${v.numero}`,fecha:v.fecha,nota:v.nota,parametros:v.parametros,etiquetaBoton:`P00-P navegador V${v.numero}`})));
+    }
   }
+  async function cargarHistorial(){
+    const mia=++cargasHistorial;
+    try{const d=await llamar(`/revisiones/${PIEZA_ID}`);if(mia!==cargasHistorial)return;revisionesRepo=d.revisiones;estadoRepo={cargado:true,error:'',carpeta:d.carpeta,ignorados:d.ignorados};}
+    catch(e){if(mia!==cargasHistorial)return;revisionesRepo=[];estadoRepo={cargado:false,error:e.message,carpeta:'',ignorados:[]};}
+    lista();
+  }
+  // «Guardar versión» termina cuando el archivo está escrito. Commit y push se hacen aparte.
+  async function guardarEnRepositorio(){
+    if(guardando)return{guardada:false,mensaje:'Ya se está guardando una versión; espera a que termine.'};
+    const p=leer(),errores=model.validar(p);
+    if(errores.length){actualizar();persist.textContent='No se ha guardado: corrige los campos marcados.';document.querySelector('#form [aria-invalid="true"]')?.focus();return{guardada:false,mensaje:persist.textContent};}
+    const nota=$('nota').value,firma=JSON.stringify([nota,p]);
+    // Un reintento del mismo borrador reutiliza el identificador: si el archivo ya se escribió, el servicio no lo duplica.
+    if(!intento||intento.firma!==firma)intento={firma,id:idNuevo()};
+    guardando=true;window.dispatchEvent(new Event('taller-editor-actualizado'));
+    persist.textContent='Guardando en el repositorio…';
+    try{
+      const d=await llamar(`/revisiones/${PIEZA_ID}`,{method:'POST',body:JSON.stringify({idSolicitud:intento.id,nota,parametros:p})});
+      intento=null;
+      // Se compara lo enviado con el borrador actual: si el usuario editó durante la espera, la revisión escrita
+      // es la enviada y el borrador sigue pendiente.
+      const coincide=JSON.stringify([$('nota').value,leer()])===firma;
+      dirty=!coincide;
+      const escrita=`P00-P V${d.revision.numero} ${d.repetida?'ya estaba guardada en':'guardada en'} ${d.ruta}.`;
+      persist.textContent=coincide?`${escrita} Falta hacer commit y push.`:`${escrita} Contiene los valores enviados al pulsar «Guardar versión». Borrador con cambios sin guardar: lo editado durante el guardado no está en esa revisión.`;
+      actualizar();await cargarHistorial();
+      return{guardada:true,pendiente:!coincide,mensaje:persist.textContent,ruta:d.ruta,numero:d.revision.numero};
+    }catch(e){
+      dirty=true;persist.textContent=`No se pudo guardar: ${e.message} El borrador se conserva; puedes exportar la copia JSON.`;
+      return{guardada:false,fallo:true,mensaje:persist.textContent};
+    }finally{guardando=false;window.dispatchEvent(new Event('taller-editor-actualizado'));}
+  }
+  $('form').onsubmit=e=>{e.preventDefault();guardarEnRepositorio();};
+  function copiaJSON(){return JSON.stringify({esquema:1,pieza:'P00-P',versiones:revisionesRepo.map(r=>({numero:r.revision.numero,fecha:r.revision.fecha,nota:r.revision.nota,parametros:r.parametros})),versionesNavegador:versiones,borrador:leer(),notaBorrador:$('nota').value},null,2);}
+  $('copiar').onclick=()=>descargar(copiaJSON(),'P00-P-copia.json','application/json');
+  async function enviarImportacion(origen,fuente){
+    const salida=$('resultado-importacion');salida.replaceChildren();
+    if(!origen.length){salida.textContent='No hay revisiones que importar.';return;}
+    salida.textContent=`Importando ${origen.length} revisión(es) al repositorio…`;
+    try{
+      const d=await llamar(`/revisiones/${PIEZA_ID}/importar`,{method:'POST',body:JSON.stringify({fuente,versiones:origen.map(v=>({numero:v?.numero,fecha:v?.fecha,nota:v?.nota||'',parametros:v?.parametros}))})});
+      const resumen=document.createElement('p');resumen.textContent=`Importadas ${d.importadas} · duplicadas (ya estaban en el repositorio) ${d.duplicadas} · no válidas ${d.invalidas}. Los originales no se han modificado ni borrado.`;
+      const ul=document.createElement('ul');
+      d.resultados.forEach(r=>{const li=document.createElement('li');li.textContent=`V${r.numero_original??'?'} (${r.fecha||'sin fecha'}): ${{importada:`importada como V${r.numero} en ${r.ruta}`,duplicada:'duplicada, no se importa',invalida:`no válida: ${r.motivo}`}[r.estado]}`;ul.append(li);});
+      salida.replaceChildren(resumen,ul);
+      await cargarHistorial();
+    }catch(e){salida.textContent=`No se ha importado nada: ${e.message}`;}
+  }
+  $('importar-navegador').onclick=()=>enviarImportacion(versiones,'navegador');
+  $('importar').onchange=async e=>{
+    const archivo=e.target.files?.[0];if(!archivo)return;
+    try{
+      const data=JSON.parse(await archivo.text());
+      let origen;
+      if(data?.formato==='taller-3d-revision'&&data.revision)origen=[{numero:data.revision.numero,fecha:data.revision.fecha,nota:data.revision.nota,parametros:data.parametros}];
+      else if(data?.esquema===1&&data.pieza==='P00-P'&&Array.isArray(data.versiones))origen=data.versiones.concat(Array.isArray(data.versionesNavegador)?data.versionesNavegador:[]);
+      else throw Error('Copia inválida; no se ha importado nada.');
+      await enviarImportacion(origen,'json');
+      if(data.borrador&&!model.validar(data.borrador).length&&(!dirty||confirm('La copia contiene un borrador. ¿Sustituir el borrador actual?'))){
+        cargar(data.borrador);$('nota').value=typeof data.notaBorrador==='string'?data.notaBorrador.slice(0,200):'';dirty=true;actualizar();
+      }
+    }catch(error){$('resultado-importacion').textContent=error.message||'Copia inválida; no se ha importado nada.';}
+    finally{e.target.value='';}
+  };
   // Los atajos abren la sección plegable de destino antes de desplazarse a ella.
   document.querySelector('.atajos-taller').addEventListener('click',evento=>{
     const enlace=evento.target.closest('a[href^="#"]');const destino=enlace&&document.querySelector(enlace.hash);
@@ -207,42 +301,15 @@
     return v&&Number.isSafeInteger(v.numero)&&v.numero>0&&typeof v.fecha==='string'&&Number.isFinite(Date.parse(v.fecha))&&
       (v.nota===undefined||typeof v.nota==='string')&&!model.validar(v.parametros).length;
   }
-  $('form').onsubmit=e=>{
-    e.preventDefault();const p=leer(),errores=model.validar(p);
-    if(errores.length){actualizar();persist.textContent='No se ha guardado: corrige los campos marcados.';document.querySelector('#form [aria-invalid="true"]')?.focus();return;}
-    const numero=versiones.reduce((n,x)=>Math.max(n,x.numero),0)+1;
-    if(!Number.isSafeInteger(numero)){persist.textContent='No se pueden generar más números de revisión. Exporta una copia JSON.';return;}
-    const v={numero,fecha:new Date().toISOString(),nota:$('nota').value,parametros:p};versiones.push(v);
-    try{
-      if(falla||localStorage.getItem(key)!==revisionStorage)throw Error();
-      const nuevo=JSON.stringify(versiones);localStorage.setItem(key,nuevo);revisionStorage=nuevo;
-      persist.textContent=`P00-P V${v.numero} guardada en este navegador.`;dirty=false;
-    }catch(error){dirty=true;persist.textContent='No se pudo guardar: revisión disponible solo en esta página. Exporta la copia JSON.';}
-    lista();actualizar();
-  };
-  $('copiar').onclick=()=>descargar(JSON.stringify({esquema:1,pieza:'P00-P',versiones,borrador:leer(),notaBorrador:$('nota').value},null,2),'P00-P-copia.json','application/json');
-  $('importar').onchange=async e=>{
-    const archivo=e.target.files?.[0];if(!archivo)return;
-    try{
-      const data=JSON.parse(await archivo.text());
-      if(!data||data.esquema!==1||data.pieza!=='P00-P'||!Array.isArray(data.versiones)||data.versiones.some(v=>!versionValida(v)))
-        throw Error('Copia inválida; no se ha importado nada.');
-      const ids=new Set(versiones.map(v=>v.numero));
-      if(data.versiones.some(v=>ids.has(v.numero))||new Set(data.versiones.map(v=>v.numero)).size!==data.versiones.length)
-        throw Error('Existen números de versión en conflicto; no se ha importado nada.');
-      if(falla||localStorage.getItem(key)!==revisionStorage)throw Error('Almacenamiento inaccesible o modificado en otra pestaña; no se ha importado nada.');
-      const combinado=versiones.concat(data.versiones),nuevo=JSON.stringify(combinado);
-      localStorage.setItem(key,nuevo);revisionStorage=nuevo;versiones=combinado;
-      persist.textContent='Copia importada sin sobrescribir versiones.';lista();
-      if(data.borrador&&!model.validar(data.borrador).length&&(!dirty||confirm('La copia contiene un borrador. ¿Sustituir el borrador actual?'))){
-        cargar(data.borrador);$('nota').value=typeof data.notaBorrador==='string'?data.notaBorrador.slice(0,200):'';dirty=true;actualizar();
-      }
-    }catch(error){persist.textContent=error.message||'Copia inválida; no se ha importado nada.';}
-    finally{e.target.value='';}
-  };
   $('anteriores').onclick=()=>{const destino=$('legado');destino.replaceChildren();try{const previo=JSON.parse(localStorage.getItem('robot-laboratorio-placas-v1')||'{"esquema":1,"disenos":[]}');if(previo.esquema!==1||!Array.isArray(previo.disenos))throw Error();for(const diseno of previo.disenos){if(!Array.isArray(diseno.versiones))throw Error();for(const v of diseno.versiones){const boton=document.createElement('button');boton.type='button';boton.textContent=`${diseno.nombre} · versión ${v.numero} → borrador`;boton.onclick=()=>{if(dirty&&!confirm('Hay cambios sin guardar. ¿Sustituir el borrador?'))return;try{cargar(model.convertirAnterior(v.parametros));dirty=true;actualizar();}catch(e){persist.textContent='Versión anterior incompatible: se conserva intacta.';}};destino.append(boton);}}if(!destino.children.length)destino.textContent='No hay diseños anteriores guardados en este navegador.';}catch(e){destino.textContent='No se pudieron leer los diseños anteriores. No se han modificado.';}};
   try{if(!window.THREE||!THREE.OrbitControls)throw Error();const view=$('vista');renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);let inicio=null;renderer.domElement.addEventListener('pointerdown',e=>{inicio={x:e.clientX,y:e.clientY,id:e.pointerId};});renderer.domElement.addEventListener('pointercancel',()=>{inicio=null;});renderer.domElement.addEventListener('pointerup',e=>{if(!$('colocar-taladro').checked||e.button!==0||!inicio||inicio.id!==e.pointerId||erroresActuales.length||Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>4||!pieza||!ultimo){inicio=null;return;}inicio=null;const r=renderer.domElement.getBoundingClientRect();const raton=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(raton,camera);const hit=ray.intersectObject(pieza)[0];if(hit){editorTaladros.agregar({x:Math.round((hit.point.x+ultimo.ancho/2)*10)/10,y:Math.round((hit.point.y+ultimo.fondo/2)*10)/10,diametro:5});cambiar();}});$('error3d').hidden=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2320);grid=window.rejillaTallerP00(THREE,scene,{tamano:cama.zonaReferenciaXYmm,limiteNominalMm:cama.volumenNominalMm.x,z:-8});camera=new THREE.PerspectiveCamera(42,1,1,10000);camera.up.set(0,0,1);camera.position.set(150,-175,150);controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x354455,1.2));const light=new THREE.DirectionalLight(0xffffff,.8);light.position.set(50,-60,200);scene.add(light);function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(view);size();document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{const v=b.dataset.vista;if(v==='acercar')camera.position.sub(controls.target).multiplyScalar(.8).add(controls.target);else if(v==='alejar')camera.position.sub(controls.target).multiplyScalar(1.25).add(controls.target);else camera.position.set(...({superior:[0,0,300],frontal:[0,-300,1],lateral:[300,0,1],centrar:[150,-175,150],'3d':[150,-175,150]})[v]);if(v!=='acercar'&&v!=='alejar')controls.target.set(0,0,0);controls.update();});function loop(){requestAnimationFrame(loop);controls.autoRotate=$('rotar').checked;controls.update();renderer.render(scene,camera);}loop();}catch(e){$('error3d').textContent='No se pudo iniciar WebGL o cargar las bibliotecas. Utiliza el croquis y los campos.';document.querySelectorAll('[data-vista], #rotar, #colocar-taladro').forEach(control=>{control.disabled=true;});}
+  cargarHistorial();
   window.fabricacionTaller=Object.freeze({
+    // Guardado desde la subbarra del Taller: usa el mismo envío del formulario (validación, historial y mensaje).
+    nota:()=>$('nota').value,
+    establecerNota(texto){$('nota').value=String(texto).slice(0,200);$('nota').dispatchEvent(new Event('input',{bubbles:true}));},
+    async guardarVersion(){if(!$('form').reportValidity())return{guardada:false,mensaje:'No se ha guardado: corrige los campos marcados.'};return guardarEnRepositorio();},
+    exportarCopia(){descargar(copiaJSON(),'P00-P-copia.json','application/json');},
     leer:()=>structuredClone(leer()),
     estado:()=>({sucio:dirty,errores:erroresActuales.slice()}),
     materialActual:()=>filamentoPieza?.codigo||null,

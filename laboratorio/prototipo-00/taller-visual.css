@@ -333,3 +333,8 @@ body > main.composicion-pantalla, html.taller-fijo body > main.composicion-panta
   .taller-fijo .taller-editor .opciones-visor label { min-height: 2.25rem; }
   .taller-fijo .taller-editor .nota-visor { padding: .15rem .6rem .4rem; font-size: .78rem; }
 }
+
+/* Integrado en el Taller 3D, «Guardar versión» y su nota viven en la subbarra; aquí solo queda el mensaje de resultado. */
+.integrado .guardar-version { padding: 0; border: 0; background: none; }
+.integrado .guardar-version > :is(legend, label, .ayuda-campo, button) { display: none; }
+.integrado .guardar-version #persistencia:empty { display: none; }

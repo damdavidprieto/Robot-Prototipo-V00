@@ -20,3 +20,15 @@ Las imágenes orientan la ubicación, la jerarquía y el comportamiento. Sus aca
 ![Cabecera del Taller con el botón Nuevo proyecto junto al proyecto activo](01-barra-nuevo-proyecto.png)
 
 ![Selector de tipo de proyecto con la barra principal visible](02-asistente-barra-visible.png)
+
+## Estado de la implementación (12/12/2026)
+
+Implementado en `prototipo-00/taller-3d.{html,css,js}`: botón «+ Nuevo proyecto» (enlace `#nuevo-proyecto`) en la cabecera y vista «¿Qué quieres diseñar?» con tres opciones, «Cancelar» y «Continuar». Sin opción preseleccionada; «Continuar» se habilita al elegir. El asistente no es una de las seis secciones: mientras está abierto se marca su botón y ninguna sección. «Cancelar» es un enlace a la ruta desde la que se abrió (`#placa` si se entra por enlace directo); las piezas con borrador conservado siguen cargadas.
+
+| Tipo | Qué hace «Continuar» hoy | Límite mostrado en la interfaz |
+|---|---|---|
+| Pieza independiente | Abre Diseño con el editor de la placa P00-P y un aviso | El Taller no crea piezas nuevas ni las guarda como proyecto aparte; las versiones pertenecen a la placa P00-P |
+| Robótica | Muestra «Aún no disponible» y enlaces a la caja del Prototipo 00 y al inventario | No hay asistente ni almacenamiento de proyectos nuevos |
+| Objeto o conjunto | Muestra «Aún no disponible» y enlace a las composiciones existentes | No hay creación de conjuntos nuevos |
+
+Pendiente: crear y guardar un proyecto o una pieza nuevos (nombre, forma base, borrador), no definido en el Taller actual; ilustraciones de las tarjetas (se usan glifos de texto); revisión en móvil real y con lector de pantalla. En 320 px la cabecera ocupa unos 175 px porque el botón, la marca y las seis secciones ocupan tres filas.

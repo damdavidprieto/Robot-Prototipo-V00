@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taller 3D · Prototipo 00</title>
   <link rel="stylesheet" href="taller-visual.css?v=20261211-ux4">
-  <link rel="stylesheet" href="taller-3d.css?v=20261211-ux3">
+  <link rel="stylesheet" href="taller-3d.css?v=20261212-repo2">
   <script defer src="../impresion-a1.js"></script>
   <script defer src="bisagra-p00.js?v=2"></script>
   <script defer src="bisagra-interior-p00.js?v=20261210-revision"></script>
@@ -15,7 +15,7 @@
   <script defer src="inventario-taller.js?v=20261210-revision"></script>
   <script defer src="dimensiones-taller.js?v=20261210-ui"></script>
   <script defer src="referencias-comerciales-taller.js?v=20261211-ux4"></script>
-  <script defer src="taller-3d.js?v=20261211-nav1"></script>
+  <script defer src="taller-3d.js?v=20261212-repo2"></script>
   <script defer src="material-pieza-taller.js?v=20261210-revision"></script>
   <script defer src="exportar-openscad-taller.js?v=20261210-canonico"></script>
 </head>
@@ -23,14 +23,32 @@
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="cabecera-taller">
     <div class="marca"><span class="marca-simbolo" aria-hidden="true">◇</span><h1>Taller 3D</h1><span class="proyecto">Prototipo 00</span></div>
-    <!-- Navegación global: siempre en la barra superior, separada de las opciones técnicas de la barra lateral. -->
-    <nav class="barra-vistas navegacion-global" aria-label="Vistas principales">
-      <a href="#placa" data-vista="taller">Taller</a>
-      <a href="#vista-probetas" data-vista="vista-probetas">Probetas</a>
+    <!-- Acceso al asistente de nuevo proyecto: es un enlace a #nuevo-proyecto, con el mismo enrutado que las secciones. -->
+    <a class="boton-nuevo-proyecto" id="nuevo-proyecto-acceso" href="#nuevo-proyecto"><span aria-hidden="true">+ </span>Nuevo proyecto</a>
+    <!-- Navegación principal: seis áreas. taller-3d.js marca la activa (aria-current) según la vista y la pieza abiertas. -->
+    <nav class="barra-vistas navegacion-global" aria-label="Secciones del Taller 3D">
+      <a href="#placa" data-vista="diseno">Diseño</a>
+      <a href="#composicion-caja" data-vista="composiciones">Composiciones</a>
+      <a href="#prototipos" data-vista="prototipos">Prototipos</a>
+      <a href="#vista-probetas" data-vista="pruebas">Pruebas</a>
       <a href="#inventario" data-vista="inventario">Inventario</a>
-      <a href="#prestaciones" data-vista="prestaciones">Prestaciones</a>
+      <a href="#fabricacion" data-vista="fabricacion">Fabricación</a>
     </nav>
   </header>
+  <!-- Subbarra: contenido solo en Diseño (Piezas · Editor · Guardar versión); vacía en el resto de secciones. -->
+  <div class="subbarra" id="subbarra">
+    <nav class="subbarra-nav" id="subbarra-diseno" aria-label="Diseño" hidden>
+      <a href="#piezas" data-sub="piezas">Piezas</a>
+      <a href="#placa" data-sub="editor" id="subbarra-editor">Editor</a>
+    </nav>
+    <form class="guardar-subbarra" id="guardar-subbarra" hidden>
+      <label for="nota-subbarra" class="solo-lectores">Nota de versión (opcional)</label>
+      <input id="nota-subbarra" maxlength="200" autocomplete="off" placeholder="Nota de versión (opcional)">
+      <button type="submit" class="accion-principal">Guardar versión</button>
+      <div id="estado-guardar" class="estado-guardar" role="status" aria-live="polite" hidden><p id="texto-estado-guardar"></p><div class="estado-guardar-acciones"><button type="button" id="exportar-copia-guardar" class="accion-secundaria" hidden>Exportar copia JSON</button><button type="button" id="cerrar-estado-guardar" class="accion-secundaria">Cerrar</button></div></div>
+    </form>
+  </div>
+  <p id="aviso-nuevo-proyecto" class="aviso-nuevo-proyecto" role="status" hidden><span id="texto-aviso-nuevo-proyecto"></span> <button type="button" id="cerrar-aviso-nuevo-proyecto">Entendido</button></p>
   <!-- Fabricación: taller-3d.js lo coloca bajo la cabecera de la pieza activa y lo abre bajo demanda. -->
   <section id="panel-fabricacion" class="panel-fabricacion" aria-labelledby="titulo-fabricacion" hidden>
     <div class="panel-fabricacion-cabecera"><h3 id="titulo-fabricacion" tabindex="-1">Material y exportación</h3><button type="button" id="cerrar-fabricacion" class="accion-secundaria cerrar-herramienta">Cerrar</button></div>
@@ -76,13 +94,13 @@
   </section>
   <div class="espacio-taller">
     <!-- La navegación se genera desde los atributos data-* de cada sección (taller-3d.js). -->
-    <aside class="barra-piezas" id="barra-piezas" aria-label="Selección del taller">
+    <aside class="barra-piezas" id="barra-piezas" aria-label="Composiciones del taller">
       <button type="button" id="abrir-dimensiones" class="abrir-dimensiones" aria-expanded="false" aria-controls="listado-dimensiones">Dimensiones y materiales</button>
     </aside>
     <main id="contenido" tabindex="-1">
     <section id="placa" class="pieza" data-scad-model="placa-p00-p" data-grupo="Piezas" data-nombre="Placa" data-sub="P00-P · editable" data-tipo="Pieza · P00-P" data-titulo="Placa de montaje" data-estado="En desarrollo" data-validacion="Sin validación física." data-nivel="editable" data-conservar>
       <p class="ayuda-pieza">El borrador se mantiene al cambiar de pieza. Guarda una versión o exporta una copia antes de salir.</p>
-      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1&amp;v=7" data-taller></iframe>
+      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1&amp;v=11" data-taller></iframe>
     </section>
     <section id="liston" class="pieza" data-scad-model="liston" data-grupo="Piezas" data-nombre="Listones y montantes" data-sub="Editable · presets del esqueleto" data-tipo="Pieza · estudio" data-titulo="Listones y montantes del esqueleto" data-estado="Conceptual" data-validacion="Sin ensayo físico de los agujeros de preset." data-nivel="editable" data-conservar hidden>
       <p class="ayuda-pieza">Elige uno de los doce miembros del esqueleto o edita un listón personalizado. Los agujeros del preset son hipótesis geométricas.</p>
@@ -186,9 +204,66 @@
     </main>
   </div>
   <main class="vistas-generales" hidden>
+  <section id="piezas" class="vista-general" aria-labelledby="titulo-piezas" hidden>
+    <h2 id="titulo-piezas" tabindex="-1">Piezas</h2>
+    <p>Elige una pieza para abrirla en el Editor. El nivel indica qué permite hacer el modelo; la validación física se indica aparte.</p>
+    <div id="catalogo-piezas"></div>
+    <div class="panel">
+      <h3>Información técnica</h3>
+      <p>Cotas, cobertura de edición y clave de colores de filamento de todo el taller.</p>
+      <button type="button" id="abrir-dimensiones-piezas" aria-controls="listado-dimensiones">Dimensiones y materiales</button>
+    </div>
+  </section>
+  <section id="nuevo-proyecto" class="vista-general" aria-labelledby="titulo-nuevo-proyecto" hidden>
+    <h2 id="titulo-nuevo-proyecto" tabindex="-1">¿Qué quieres diseñar?</h2>
+    <form id="form-nuevo-proyecto" novalidate>
+      <fieldset class="tipos-proyecto" aria-labelledby="titulo-nuevo-proyecto">
+        <label class="tipo-proyecto"><input type="radio" name="tipo-proyecto" value="robotica"><span class="tipo-icono" aria-hidden="true">⚙</span><span class="tipo-texto"><strong>Robótica</strong><span>Robots y mecanismos con motores, electrónica o Arduino.</span></span></label>
+        <label class="tipo-proyecto"><input type="radio" name="tipo-proyecto" value="pieza"><span class="tipo-icono" aria-hidden="true">▢</span><span class="tipo-texto"><strong>Pieza independiente</strong><span>Una pieza suelta, como una placa, con sus medidas y versiones.</span></span></label>
+        <label class="tipo-proyecto"><input type="radio" name="tipo-proyecto" value="objeto"><span class="tipo-icono" aria-hidden="true">▤</span><span class="tipo-texto"><strong>Objeto o conjunto</strong><span>Un objeto formado por varias piezas, sin partes robóticas.</span></span></label>
+      </fieldset>
+      <div class="acciones-nuevo-proyecto">
+        <a class="boton-cancelar-nuevo" id="cancelar-nuevo-proyecto" href="#placa">Cancelar</a>
+        <button type="submit" id="continuar-nuevo-proyecto" class="accion-principal" disabled aria-describedby="ayuda-continuar">Continuar</button>
+      </div>
+      <p id="ayuda-continuar" class="ayuda-continuar">Elige un tipo para continuar.</p>
+    </form>
+    <div id="limite-nuevo-proyecto" class="panel estado-vacio" role="status" hidden tabindex="-1"></div>
+  </section>
+  <section id="prototipos" class="vista-general" aria-labelledby="titulo-prototipos" hidden>
+    <h2 id="titulo-prototipos" tabindex="-1">Prototipos</h2>
+    <div class="panel estado-vacio">
+      <p><strong>Esta sección aún no tiene contenido.</strong> El taller todavía no ofrece variantes de un prototipo, comparación entre ellas ni un registro de iteraciones.</p>
+      <p>Lo que existe hoy y puede servir de punto de partida:</p>
+      <ul>
+        <li>Las versiones guardadas de la placa P00-P se gestionan en su editor: <a href="#placa">abrir la placa en Diseño</a>. Una versión guardada no equivale a una validación física.</li>
+        <li>Las composiciones del Prototipo 00 se consultan en <a href="#composicion-caja">Composiciones</a>.</li>
+        <li>Las configuraciones A y B del Prototipo 00 están descritas en <a href="../prototipo-00/README.md">README del Prototipo 00</a>, sin vista interactiva.</li>
+      </ul>
+    </div>
+  </section>
+  <section id="fabricacion" class="vista-general" aria-labelledby="titulo-fabricacion-seccion" hidden>
+    <h2 id="titulo-fabricacion-seccion" tabindex="-1">Fabricación</h2>
+    <p>La preparación para producir no tiene todavía una vista propia. Las herramientas existentes siguen donde estaban y se abren desde aquí o desde cada pieza.</p>
+    <div class="panel">
+      <h3>Dimensiones y materiales</h3>
+      <p>Listado de cotas, cobertura de edición, comprobación de la huella en la zona de la A1 y clave de colores de filamento. Las comprobaciones son geométricas; no acreditan laminado ni impresión.</p>
+      <button type="button" id="abrir-dimensiones-fabricacion" aria-controls="listado-dimensiones">Abrir Dimensiones y materiales</button>
+    </div>
+    <div class="panel">
+      <h3>Material y exportación por pieza</h3>
+      <p>Cada pieza del taller ofrece el botón «Material y exportación» (asignación de filamento, 3MF y STL con OpenSCAD). Qué opciones quedan disponibles depende de la pieza y de que el servicio local de OpenSCAD esté activo. Abre una pieza para usarlo:</p>
+      <ul>
+        <li><a href="#placa">Placa de montaje</a> (editable)</li>
+        <li><a href="#liston">Listones y montantes</a> (editable)</li>
+        <li><a href="#composicion-caja">Caja de la base</a> (composición)</li>
+      </ul>
+      <p>La disponibilidad de las bobinas y el comportamiento al imprimir siguen sin verificar.</p>
+    </div>
+  </section>
   <section id="vista-probetas" class="vista-general" aria-labelledby="titulo-probetas" hidden>
     <h2 id="titulo-probetas">Probetas</h2>
-    <p>Elige una probeta para abrir su visor en el Taller. Usa «Taller» en el menú superior para volver a la pieza seleccionada.</p>
+    <p>Elige una probeta para abrir su visor en el Taller. Usa «Diseño» en la barra principal para volver a la pieza seleccionada. Sección Pruebas: <a href="#prestaciones">estimar prestaciones del compacto 01</a>.</p>
     <nav id="indice-probetas" class="cuadricula" aria-label="Probetas disponibles"></nav>
     <p id="estado-probetas" role="status" aria-live="polite"></p>
   </section>
@@ -229,6 +304,7 @@
   </section>
   <section id="prestaciones" class="vista-general" aria-labelledby="titulo-prestaciones" hidden>
     <h2 id="titulo-prestaciones">Estima cómo se movería</h2>
+    <p class="enlace-seccion">Sección Pruebas: <a href="#vista-probetas">ver probetas</a>.</p>
     <p>Escenario ilustrativo del compacto 01 montado: ruedas Ø80 mm y vía 220 mm. Cambiar valores no modifica el visor; el despiece tampoco cambia el cálculo. Las cifras requieren ensayos.</p>
     <form id="entradas"></form>
     <div id="resultados"></div>

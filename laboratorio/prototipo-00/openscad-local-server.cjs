@@ -13,6 +13,9 @@ const LIMIT_BYTES = 128 * 1024;
 const TIMEOUT_MS = 180000;
 const NAME = /^[a-z0-9-]+$/;
 const jobs = new Map();
+function raizRepositorio() { for (let dir = ROOT; ; dir = path.dirname(dir)) { if (fs.existsSync(path.join(dir, '.git'))) return dir; if (dir === path.dirname(dir)) return ROOT; } }
+// Revisiones de piezas guardadas como JSON en el repositorio (ver revisiones-taller.cjs).
+const revisiones = require('./revisiones-taller.cjs').crear({ base: ROOT, raizRepo: raizRepositorio() });
 
 function finite(value, name, min, max) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw Error(`Parámetro ${name} fuera de rango (${min}–${max}).`);
@@ -163,6 +166,7 @@ const server=http.createServer(async(req,res)=>{
     if(!OPENSCAD){json(res,503,{ok:false,error:'No se localizó openscad.exe. Define OPENSCAD_PATH al iniciar el servicio.'});return;}
     try {const output=await new Promise((resolve,reject)=>{const c=spawn(OPENSCAD,['--version'],{windowsHide:true,shell:false});let text='';c.stdout.on('data',x=>text+=x);c.stderr.on('data',x=>text+=x);c.on('error',reject);c.on('close',code=>code===0?resolve(text.trim()):reject(Error('OpenSCAD CLI no responde.')));});json(res,200,{ok:true,version:output});} catch(e){json(res,503,{ok:false,error:e.message});}return;
   }
+  if(await revisiones.manejar(req,res,url,json))return;
   if(req.method==='GET'&&url.pathname==='/catalog'){json(res,200,{models:Object.entries(MODELS).map(([id,m])=>({id,label:m.label}))});return;}
   if(req.method==='GET'&&url.pathname.startsWith('/download/')){
     const [, ,jobId,name]=url.pathname.split('/');

@@ -24,8 +24,30 @@
   const abrirDimensiones = document.getElementById('abrir-dimensiones');
   const cerrarDimensiones = document.getElementById('cerrar-dimensiones');
   const enlacesVistas = [...document.querySelectorAll('.barra-vistas a')];
-  const enlaceTaller = enlacesVistas.find(enlace => enlace.dataset.vista === 'taller');
+  const enlaceDiseno = enlacesVistas.find(enlace => enlace.dataset.vista === 'diseno');
+  const enlaceEditor = document.getElementById('subbarra-editor');
+  const navDiseno = document.getElementById('subbarra-diseno');
+  const formGuardar = document.getElementById('guardar-subbarra');
+  const notaGuardar = document.getElementById('nota-subbarra');
+  const estadoGuardar = document.getElementById('estado-guardar');
+  const textoEstadoGuardar = document.getElementById('texto-estado-guardar');
+  const botonGuardar = formGuardar.querySelector('button[type="submit"]');
+  const botonCopiaGuardar = document.getElementById('exportar-copia-guardar');
+  function mostrarEstadoGuardar(texto, conCopia = false) {
+    textoEstadoGuardar.textContent = texto || '';
+    botonCopiaGuardar.hidden = !conCopia;
+    estadoGuardar.hidden = !texto;
+  }
+  const enlaceComposiciones = enlacesVistas.find(enlace => enlace.dataset.vista === 'composiciones');
+  // Qué sección principal corresponde a cada vista general; las piezas se asignan por su grupo.
+  const SECCION_DE_VISTA = { 'vista-probetas': 'pruebas', prestaciones: 'pruebas', inventario: 'inventario', prototipos: 'prototipos', fabricacion: 'fabricacion', 'nuevo-proyecto': null, piezas: 'diseno' };
   const saltar = document.querySelector('.saltar');
+  const accesoNuevo = document.getElementById('nuevo-proyecto-acceso');
+  const formNuevo = document.getElementById('form-nuevo-proyecto');
+  const continuarNuevo = document.getElementById('continuar-nuevo-proyecto');
+  const cancelarNuevo = document.getElementById('cancelar-nuevo-proyecto');
+  const limiteNuevo = document.getElementById('limite-nuevo-proyecto');
+  const avisoNuevo = document.getElementById('aviso-nuevo-proyecto');
   let vistaGeneral = null;
   let ultimaPieza = null;
   let rutaActual = null;
@@ -135,6 +157,7 @@
       cargando.hidden = true;
       clearTimeout(registro.espera);
       enviarModo(marco);
+      if (seccion === activa) actualizarSubbarra();
       if (d.conservar !== undefined) vigilarBorrador(seccion, registro);
       try { marco.contentWindow.dispatchEvent(new Event('resize')); } catch (_) { /* marco aislado */ }
     });
@@ -313,10 +336,11 @@
   }
 
   /* ── Navegación ──────────────────────────────────────────────────────── */
-  const seccionesLaterales = secciones.filter(seccion => seccion.dataset.grupo !== 'Probetas');
-  const claveGrupos = [];
-  seccionesLaterales.forEach(seccion => { if (!claveGrupos.includes(seccion.dataset.grupo)) claveGrupos.push(seccion.dataset.grupo); });
-  let filtro, filtroNivel, estadoFiltro, botonLimpiar, botonAbrir, nombreActual, contenidoBarra;
+  const esDiseno = seccion => seccion.dataset.grupo !== GRUPO_COMPOSICION && seccion.dataset.grupo !== 'Probetas';
+  const seccionesDiseno = secciones.filter(esDiseno);
+  const seccionesComposicion = secciones.filter(seccion => seccion.dataset.grupo === GRUPO_COMPOSICION);
+  const gruposDe = lista => lista.reduce((grupos, seccion) => (grupos.includes(seccion.dataset.grupo) ? grupos : [...grupos, seccion.dataset.grupo]), []);
+  let filtro, filtroNivel, estadoFiltro, botonLimpiar, botonAbrir, nombreActual, contenidoBarra, catalogo;
 
   function construirIndiceProbetas() {
     const indice = document.getElementById('indice-probetas');
@@ -367,27 +391,11 @@
     actualizarFiltro();
   }
 
-  function construirNavegacion() {
-    nombreActual = el('strong', { id: 'pieza-actual' });
-    botonAbrir = el('button', { type: 'button', class: 'abrir-piezas', 'aria-expanded': 'false', 'aria-controls': 'lista-piezas' }, [
-      el('span', { texto: 'Modelo seleccionado' }), nombreActual, el('span', { class: 'abrir-flecha', 'aria-hidden': 'true', texto: '▾' })
-    ]);
-    filtro = el('input', { type: 'search', id: 'filtro-piezas', placeholder: 'Buscar modelo o composición', autocomplete: 'off', spellcheck: 'false' });
-    filtroNivel = el('select', { id: 'filtro-nivel-piezas' }, [
-      el('option', { value: '', texto: 'Todos los niveles' }),
-      ...Object.keys(NIVELES).map(nivel => el('option', { value: nivel, texto: nivel }))
-    ]);
-    estadoFiltro = el('span', { class: 'filtro-estado', role: 'status', 'aria-live': 'polite' });
-    botonLimpiar = el('button', { type: 'button', class: 'accion-secundaria', texto: 'Limpiar filtros', hidden: true });
-    const buscador = el('div', { class: 'buscador' }, [
-      el('label', { for: 'filtro-piezas', texto: 'Buscar pieza o composición' }), filtro,
-      el('label', { class: 'filtro-nivel', for: 'filtro-nivel-piezas' }, [el('span', { texto: 'Nivel del modelo' }), filtroNivel]),
-      el('div', { class: 'filtro-resultado' }, [estadoFiltro, botonLimpiar])
-    ]);
-    const navegacion = el('nav', { 'aria-label': 'Piezas y recursos del taller' });
-    for (const grupo of claveGrupos) {
-      const lista = el('ul', { class: 'nav-lista' });
-      seccionesLaterales.filter(seccion => seccion.dataset.grupo === grupo).forEach(seccion => {
+  function listaNavegacion(lista, etiqueta) {
+    const navegacion = el('nav', { 'aria-label': etiqueta });
+    for (const grupo of gruposDe(lista)) {
+      const items = el('ul', { class: 'nav-lista' });
+      lista.filter(seccion => seccion.dataset.grupo === grupo).forEach(seccion => {
         const d = seccion.dataset;
         const validacion = d.validacion || VALIDACION_FALLBACK;
         const enlace = el('a', { href: `#${seccion.id}`, 'data-id': seccion.id }, [
@@ -402,28 +410,50 @@
           ])
         ]);
         estados.get(seccion).enlace = enlace;
-        lista.append(el('li', {}, [enlace]));
+        items.append(el('li', {}, [enlace]));
       });
-      navegacion.append(el('section', { class: 'nav-grupo nav-grupo-modelos' }, [el('h2', { texto: grupo }), lista]));
+      navegacion.append(el('section', { class: 'nav-grupo nav-grupo-modelos' }, [el('h2', { texto: grupo }), items]));
     }
-    // Las vistas principales (Taller, Probetas, Inventario, Prestaciones) se quedan en la barra superior global;
-    // aquí solo va la información técnica, separada de esa navegación.
-    const grupoDimensiones = el('section', { class: 'nav-grupo nav-grupo-dimensiones' }, [el('h2', { texto: 'Información técnica' }), abrirDimensiones]);
-    abrirDimensiones.classList.add('boton-dimensiones-nav');
-    // Pie de la barra lateral: información técnica siempre a la vista, también en móvil (fuera de la lista plegable).
-    const pie = el('div', { class: 'barra-pie' }, [grupoDimensiones]);
-    contenidoBarra = el('div', { id: 'lista-piezas', class: 'barra-contenido' }, [
-      buscador, el('div', { class: 'barra-lista' }, [navegacion]),
-      el('p', { class: 'nota-niveles', texto: 'Nivel = uso del modelo. La validación física se indica aparte, en la cabecera de cada pieza.' })
-    ]);
-    barra.append(botonAbrir, contenidoBarra, pie);
+    return navegacion;
+  }
 
-    botonAbrir.addEventListener('click', () => abrirLista(botonAbrir.getAttribute('aria-expanded') !== 'true'));
+  function construirNavegacion() {
+    // Vista Piezas: catálogo de Diseño con su buscador y su filtro por nivel.
+    filtro = el('input', { type: 'search', id: 'filtro-piezas', placeholder: 'Buscar modelo o pieza', autocomplete: 'off', spellcheck: 'false' });
+    filtroNivel = el('select', { id: 'filtro-nivel-piezas' }, [
+      el('option', { value: '', texto: 'Todos los niveles' }),
+      ...Object.keys(NIVELES).map(nivel => el('option', { value: nivel, texto: nivel }))
+    ]);
+    estadoFiltro = el('span', { class: 'filtro-estado', role: 'status', 'aria-live': 'polite' });
+    botonLimpiar = el('button', { type: 'button', class: 'accion-secundaria', texto: 'Limpiar filtros', hidden: true });
+    const buscador = el('div', { class: 'buscador' }, [
+      el('label', { for: 'filtro-piezas', texto: 'Buscar pieza' }), filtro,
+      el('label', { class: 'filtro-nivel', for: 'filtro-nivel-piezas' }, [el('span', { texto: 'Nivel del modelo' }), filtroNivel]),
+      el('div', { class: 'filtro-resultado' }, [estadoFiltro, botonLimpiar])
+    ]);
+    catalogo = document.getElementById('catalogo-piezas');
+    catalogo.append(buscador, listaNavegacion(seccionesDiseno, 'Piezas del taller'),
+      el('p', { class: 'nota-niveles', texto: 'Nivel = uso del modelo. La validación física se indica aparte, en la cabecera de cada pieza.' }));
     filtro.addEventListener('input', aplicarFiltro);
     filtroNivel.addEventListener('change', aplicarFiltro);
     filtro.addEventListener('keydown', evento => { if (evento.key === 'Escape') limpiarFiltro(); });
     botonLimpiar.addEventListener('click', () => { limpiarFiltro(); filtro.focus(); });
+
+    // Lateral: solo las composiciones (las piezas de Diseño se eligen en Piezas) y la información técnica.
+    nombreActual = el('strong', { id: 'pieza-actual' });
+    botonAbrir = el('button', { type: 'button', class: 'abrir-piezas', 'aria-expanded': 'false', 'aria-controls': 'lista-piezas' }, [
+      el('span', { texto: 'Modelo seleccionado' }), nombreActual, el('span', { class: 'abrir-flecha', 'aria-hidden': 'true', texto: '▾' })
+    ]);
+    const grupoDimensiones = el('section', { class: 'nav-grupo nav-grupo-dimensiones' }, [el('h2', { texto: 'Información técnica' }), abrirDimensiones]);
+    abrirDimensiones.classList.add('boton-dimensiones-nav');
+    const pie = el('div', { class: 'barra-pie' }, [grupoDimensiones]);
+    contenidoBarra = el('div', { id: 'lista-piezas', class: 'barra-contenido' }, [
+      el('div', { class: 'barra-lista' }, [listaNavegacion(seccionesComposicion, 'Composiciones del taller')])
+    ]);
+    barra.append(botonAbrir, contenidoBarra, pie);
+    botonAbrir.addEventListener('click', () => abrirLista(botonAbrir.getAttribute('aria-expanded') !== 'true'));
     abrirLista(false);
+    document.getElementById('abrir-dimensiones-piezas')?.addEventListener('click', () => abrirDimensiones.click());
   }
 
   function abrirLista(abierta) {
@@ -436,7 +466,7 @@
   function aplicarFiltro() {
     const terminos = normalizar(filtro.value).split(/\s+/).filter(Boolean);
     let visibles = 0;
-    barra.querySelectorAll('.nav-grupo-modelos').forEach(grupo => {
+    catalogo.querySelectorAll('.nav-grupo-modelos').forEach(grupo => {
       let enGrupo = 0;
       grupo.querySelectorAll('li').forEach(item => {
         const enlace = item.firstElementChild;
@@ -448,7 +478,7 @@
       grupo.hidden = enGrupo === 0;
       visibles += enGrupo;
     });
-    const total = seccionesLaterales.length;
+    const total = seccionesDiseno.length;
     botonLimpiar.hidden = !terminos.length && !filtroNivel.value;
     estadoFiltro.textContent = !terminos.length && !filtroNivel.value ? '' : visibles ? `${visibles} de ${total} elementos · nivel ${filtroNivel.value || 'todos'}` : 'Sin coincidencias.';
   }
@@ -501,7 +531,10 @@
     }
     activa = seleccion;
     ultimaPieza = activa;
-    enlaceTaller.hash = `#${activa.id}`;
+    espacio.classList.toggle('sin-lateral', esDiseno(activa));
+    // Diseño y Composiciones reabren la última pieza vista de su área.
+    if (activa.dataset.grupo === GRUPO_COMPOSICION) enlaceComposiciones.setAttribute('href', `#${activa.id}`);
+    else if (activa.dataset.grupo !== 'Probetas') { enlaceDiseno.setAttribute('href', `#${activa.id}`); enlaceEditor.setAttribute('href', `#${activa.id}`); } // setAttribute: asignar .hash vuelve absoluto el href y el manejador de clics (a[href^="#"]) deja de interceptarlo
     nombreActual.textContent = activa.dataset.nombre;
     colocarFabricacion();
     actualizarTitulo();
@@ -533,6 +566,124 @@
     if (!modoFijo()) destino.scrollIntoView({ block: 'start' });
   }
 
+  // La sección activa se deduce de lo que se muestra, no de la URL: así coincide siempre con la vista.
+  /* ── Asistente «Nuevo proyecto» ──────────────────────────────────────────
+   * Es una vista general más (#nuevo-proyecto): comparte enrutado, historial y barra con el resto.
+   * Cancelar es un enlace a la ruta desde la que se abrió; las piezas con borrador (data-conservar) siguen cargadas. */
+  // Límites reales: el Taller no crea proyectos ni piezas nuevas; solo hay destinos existentes.
+  const TIPOS_NUEVO = {
+    robotica: {
+      limite: 'Crear un proyecto de robótica todavía no es posible en el Taller: no hay asistente ni almacenamiento de proyectos nuevos. El proyecto abierto sigue siendo Prototipo 00.',
+      destinos: [['#composicion-caja', 'Ver la caja de la base del Prototipo 00'], ['#inventario', 'Consultar el inventario']]
+    },
+    objeto: {
+      limite: 'Crear un objeto o conjunto nuevo todavía no es posible en el Taller: solo se consultan las composiciones existentes del Prototipo 00, que no se pueden duplicar como proyecto nuevo.',
+      destinos: [['#composicion-caja', 'Ver las composiciones existentes']]
+    }
+  };
+  const AVISO_PIEZA = 'Has elegido «Pieza independiente». El Taller aún no crea piezas nuevas ni las guarda como proyecto aparte: este es el editor de la placa P00-P, la única pieza editable con visor y versiones guardadas en este navegador.';
+  let origenNuevo = '#placa';
+  let avisoPendiente = '';
+
+  function mostrarAviso(texto) {
+    document.getElementById('texto-aviso-nuevo-proyecto').textContent = texto || '';
+    avisoNuevo.hidden = !texto;
+  }
+
+  function reiniciarNuevoProyecto() {
+    formNuevo.reset();
+    continuarNuevo.disabled = true;
+    document.getElementById('ayuda-continuar').hidden = false;
+    limiteNuevo.hidden = true;
+    limiteNuevo.replaceChildren();
+  }
+
+  formNuevo.addEventListener('change', () => {
+    continuarNuevo.disabled = !formNuevo.elements['tipo-proyecto'].value;
+    document.getElementById('ayuda-continuar').hidden = !continuarNuevo.disabled;
+    limiteNuevo.hidden = true;
+  });
+  formNuevo.addEventListener('submit', evento => {
+    evento.preventDefault();
+    const tipo = formNuevo.elements['tipo-proyecto'].value;
+    if (!tipo) return;
+    if (tipo === 'pieza') {
+      avisoPendiente = AVISO_PIEZA;
+      history.pushState(null, '', '#placa');
+      mostrarVista(true);
+      return;
+    }
+    const datos = TIPOS_NUEVO[tipo];
+    limiteNuevo.replaceChildren(
+      el('h3', { texto: 'Aún no disponible' }), el('p', { texto: datos.limite }),
+      el('ul', {}, datos.destinos.map(([href, texto]) => el('li', {}, [el('a', { href, texto })])))
+    );
+    limiteNuevo.hidden = false;
+    limiteNuevo.focus();
+  });
+  document.getElementById('cerrar-aviso-nuevo-proyecto').addEventListener('click', () => { mostrarAviso(''); activa?.querySelector('h2')?.focus(); });
+
+  function seccionPrincipal() {
+    if (!panelDimensiones.hidden) return 'fabricacion';
+    if (vistaGeneral) return SECCION_DE_VISTA[vistaGeneral.id];
+    if (!activa) return null;
+    if (activa.dataset.grupo === GRUPO_COMPOSICION) return 'composiciones';
+    return activa.dataset.grupo === 'Probetas' ? 'pruebas' : 'diseno';
+  }
+
+  // Guardado: el modelo lo admite si su vista integrada expone guardarVersion (hoy, la placa P00-P).
+  function apiGuardado(seccion) {
+    try { const api = estados.get(seccion)?.marco?.contentWindow?.fabricacionTaller; return typeof api?.guardarVersion === 'function' ? api : null; } catch (_) { return null; }
+  }
+
+  function actualizarSubbarra() {
+    const diseno = seccionPrincipal() === 'diseno' && panelDimensiones.hidden;
+    navDiseno.hidden = !diseno;
+    navDiseno.querySelectorAll('a').forEach(enlace => {
+      const actual = enlace.dataset.sub === 'piezas' ? vistaGeneral?.id === 'piezas' : Boolean(activa && esDiseno(activa));
+      if (actual) enlace.setAttribute('aria-current', 'page'); else enlace.removeAttribute('aria-current');
+    });
+    const api = diseno && activa && esDiseno(activa) ? apiGuardado(activa) : null;
+    const visible = Boolean(api);
+    if (visible && formGuardar.hidden) { notaGuardar.value = api.nota(); mostrarEstadoGuardar(''); }
+    if (!visible) mostrarEstadoGuardar('');
+    formGuardar.hidden = !visible;
+    medirCabecera();
+  }
+
+  // «Guardar versión» escribe un archivo en el repositorio a través del servicio local; el resultado se anuncia aquí.
+  formGuardar.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const pieza = activa;
+    const api = pieza && apiGuardado(pieza);
+    if (!api || botonGuardar.disabled) return;
+    api.establecerNota(notaGuardar.value);
+    botonGuardar.disabled = true;
+    mostrarEstadoGuardar('Guardando en el repositorio…');
+    try {
+      const resultado = await api.guardarVersion();
+      if (pieza === activa) mostrarEstadoGuardar(resultado.mensaje, Boolean(resultado.fallo));
+    } catch (error) {
+      if (pieza === activa) mostrarEstadoGuardar(`No se pudo guardar: ${error.message}`, true);
+    } finally { botonGuardar.disabled = false; }
+  });
+  // La nota de la subbarra forma parte del borrador: se refleja en el editor al escribir, para que cuente como cambio pendiente.
+  notaGuardar.addEventListener('input', () => { const api = activa && apiGuardado(activa); if (api) api.establecerNota(notaGuardar.value); });
+  document.getElementById('cerrar-estado-guardar').addEventListener('click', () => { mostrarEstadoGuardar(''); notaGuardar.focus(); });
+  botonCopiaGuardar.addEventListener('click', () => { const api = activa && apiGuardado(activa); if (api) api.exportarCopia(); });
+
+  function actualizarBarraPrincipal() {
+    const actual = seccionPrincipal();
+    // El asistente no es una de las seis secciones: se marca su botón y ninguna sección.
+    if (vistaGeneral?.id === 'nuevo-proyecto' && panelDimensiones.hidden) accesoNuevo.setAttribute('aria-current', 'page');
+    else accesoNuevo.removeAttribute('aria-current');
+    enlacesVistas.forEach(enlace => {
+      if (enlace.dataset.vista === actual) enlace.setAttribute('aria-current', 'page');
+      else enlace.removeAttribute('aria-current');
+    });
+    actualizarSubbarra();
+  }
+
   // Una misma transición sirve para enlaces, URL inicial y navegación Atrás/Adelante.
   function mostrarVista(enfocar = false) {
     if (!panelDimensiones.hidden) {
@@ -545,10 +696,6 @@
     vistas.forEach(vista => { vista.hidden = vista !== vistaGeneral; });
     espacio.hidden = Boolean(vistaGeneral);
     generales.hidden = !vistaGeneral;
-    enlacesVistas.forEach(enlace => {
-      if (enlace.dataset.vista === (vistaGeneral?.id || 'taller')) enlace.setAttribute('aria-current', 'page');
-      else enlace.removeAttribute('aria-current');
-    });
     if (vistaGeneral) {
       for (const seccion of secciones) {
         seccion.hidden = true;
@@ -561,6 +708,15 @@
       actualizarTitulo();
     } else mostrarPieza();
     rutaActual = location.hash;
+    if (vistaGeneral?.id === 'nuevo-proyecto') {
+      if (anterior?.id !== 'nuevo-proyecto') reiniciarNuevoProyecto();
+      cancelarNuevo.setAttribute('href', origenNuevo);
+    } else {
+      origenNuevo = activa ? `#${activa.id}` : (vistaGeneral ? `#${vistaGeneral.id}` : '#placa');
+    }
+    mostrarAviso(avisoPendiente);
+    avisoPendiente = '';
+    actualizarBarraPrincipal();
     actualizarSalto();
     if (enfocar) enfocarContenido();
   }
@@ -582,16 +738,25 @@
     }
     generales.hidden = true;
     abrirDimensiones.setAttribute('aria-expanded', 'true');
+    actualizarBarraPrincipal();
     actualizarSalto();
     actualizarTitulo();
   });
   cerrarDimensiones.addEventListener('click', () => {
     abrirDimensiones.setAttribute('aria-expanded', 'false');
     mostrarVista();
+    if (vistaGeneral) enfocarContenido(); // sin lista de piezas visible, el foco vuelve al título de la sección
   });
+  // Fabricación reutiliza el panel de dimensiones existente.
+  document.getElementById('abrir-dimensiones-fabricacion')?.addEventListener('click', () => abrirDimensiones.click());
   const cabecera = document.querySelector('.cabecera-taller');
-  const medirCabecera = () => raiz.style.setProperty('--alto-cabecera', `${cabecera.offsetHeight}px`);
-  if (window.ResizeObserver) new ResizeObserver(medirCabecera).observe(cabecera);
+  const subbarra = document.getElementById('subbarra');
+  function medirCabecera() {
+    raiz.style.setProperty('--alto-cabecera-solo', `${cabecera.offsetHeight}px`);
+    // En estrecho la subbarra se desplaza con la página y no resta alto al visor.
+    raiz.style.setProperty('--alto-cabecera', `${cabecera.offsetHeight + (getComputedStyle(subbarra).position === 'sticky' ? subbarra.offsetHeight : 0)}px`);
+  }
+  if (window.ResizeObserver) { const observador = new ResizeObserver(medirCabecera); observador.observe(cabecera); observador.observe(subbarra); }
   window.addEventListener('resize', medirCabecera);
   medirCabecera();
   try { ampliarVisor(localStorage.getItem(CLAVE_AMPLIO) === '1', false); } catch (_) { ampliarVisor(false, false); }
