@@ -24,3 +24,4 @@ Abre el laboratorio interactivo en el navegador para explorar el robot, cambiar 
 
 - [Navegación por seis secciones y guía UX](ux/004-navegacion-secciones-taller-3d.md) — arquitectura acordada, subsecciones propuestas y criterios de revisión.
 - [Caso de uso: crear una placa](ux/casos-de-uso/crear-placa/README.md) — vista general y seis pantallas secuenciales.
+- [Nuevo proyecto: acceso y asistente](ux/casos-de-uso/nuevo-proyecto/README.md) — cambio funcional y dos maquetas orientativas.
