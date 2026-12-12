@@ -5,7 +5,9 @@
  *
  * data-grupo, data-nombre, data-sub  → entrada de la navegación
  * data-tipo, data-titulo             → sobretítulo y encabezado de la pieza
- * data-estado, data-nivel            → etiqueta de estado (editable | consulta | estudio | anterior)
+ * data-estado, data-nivel            → estado de desarrollo y nivel del modelo (editable | consulta | estudio | anterior)
+ * data-validacion-estado, data-validacion → validación física, independiente del nivel: estado (sin-validar | sin-ensayo | sin-registro)
+ *                                     y detalle propio del elemento (se muestra si aporta más que la etiqueta corta)
  * data-conservar                     → el marco permanece cargado al cambiar de pieza (guarda un borrador)
  * data-tipo-vista="pagina"           → sección sin visor (por ejemplo, el inventario) */
 (() => {
@@ -33,11 +35,6 @@
   const textoEstadoGuardar = document.getElementById('texto-estado-guardar');
   const botonGuardar = formGuardar.querySelector('button[type="submit"]');
   const botonCopiaGuardar = document.getElementById('exportar-copia-guardar');
-  function mostrarEstadoGuardar(texto, conCopia = false) {
-    textoEstadoGuardar.textContent = texto || '';
-    botonCopiaGuardar.hidden = !conCopia;
-    estadoGuardar.hidden = !texto;
-  }
   const enlaceComposiciones = enlacesVistas.find(enlace => enlace.dataset.vista === 'composiciones');
   // Qué sección principal corresponde a cada vista general; las piezas se asignan por su grupo.
   const SECCION_DE_VISTA = { 'vista-probetas': 'pruebas', prestaciones: 'pruebas', inventario: 'inventario', prototipos: 'prototipos', fabricacion: 'fabricacion', 'nuevo-proyecto': null, piezas: 'diseno' };
@@ -63,12 +60,85 @@
   };
   const NIVELES = { editable: 'editable', consulta: 'consulta', estudio: 'estudio', anterior: 'anterior' };
   const VALIDACION_FALLBACK = 'No consta ensayo físico.';
-  // Qué puede hacer quien usa el taller con cada nivel. No dice nada sobre validación física.
-  const USO_NIVEL = {
-    editable: 'Modelo editable: cambia sus parámetros en el panel de edición, guarda versiones y prepara la exportación.',
-    consulta: 'Referencia de consulta: sirve para medir y comparar; no se edita desde el taller.',
-    estudio: 'Estudio conceptual: explora la propuesta y sus variantes; no es una pieza lista para fabricar.',
-    anterior: 'Versión anterior: se conserva como antecedente; no la combines con las versiones actuales.'
+  const ETIQUETA_NIVEL = { editable: 'Editable', consulta: 'Consulta', estudio: 'Estudio', anterior: 'Anterior' };
+  // Estado de la validación física: se declara en data-validacion-estado de cada sección, nunca se deduce del nivel.
+  // Ninguno de los estados actuales afirma que algo esté validado; el detalle propio de cada elemento va en data-validacion.
+  const ESTADOS_VALIDACION = {
+    'sin-validar': 'Sin validación física',
+    'sin-ensayo': 'Sin ensayo físico',
+    'sin-registro': 'Sin registro de validación'
+  };
+  const ESTADO_VALIDACION_FALLBACK = 'sin-registro';
+  const sinPunto = texto => texto.trim().replace(/\.$/, '').toLowerCase();
+
+  /* Fuente única de los indicadores de nivel y validación: la usan la cabecera de la pieza, el catálogo de Piezas y las fichas de probetas. */
+  function datosIndicadores(d) {
+    const estado = Object.hasOwn(ESTADOS_VALIDACION, d.validacionEstado) ? d.validacionEstado : ESTADO_VALIDACION_FALLBACK;
+    const corto = ESTADOS_VALIDACION[estado];
+    const texto = d.validacion || (Object.hasOwn(ESTADOS_VALIDACION, d.validacionEstado) ? '' : VALIDACION_FALLBACK);
+    // El detalle solo se muestra si aporta algo más que la etiqueta corta.
+    const detalle = texto && sinPunto(texto) !== sinPunto(corto) ? texto : '';
+    return { nivel: d.nivel, nivelTexto: ETIQUETA_NIVEL[d.nivel] || d.nivel || 'Sin nivel', estado, corto, detalle };
+  }
+
+  // Ayuda de nivel: se abre con el ratón (al pasar), el teclado (foco) o al pulsar; Escape la cierra. El texto sigue
+  // disponible para lectores como descripción del botón aunque esté oculto.
+  const fijarAyuda = (boton, visible) => {
+    document.getElementById(boton.getAttribute('aria-describedby')).hidden = !visible;
+    boton.setAttribute('aria-expanded', String(visible));
+  };
+  document.addEventListener('focusin', evento => { const b = evento.target.closest?.('.ayuda-nivel'); if (b) fijarAyuda(b, true); });
+  document.addEventListener('focusout', evento => { const b = evento.target.closest?.('.ayuda-nivel'); if (b && !b.dataset.fija) fijarAyuda(b, false); });
+  document.addEventListener('mouseover', evento => { const w = evento.target.closest?.('.nivel-con-ayuda'); if (w) fijarAyuda(w.querySelector('.ayuda-nivel'), true); });
+  document.addEventListener('mouseout', evento => {
+    const w = evento.target.closest?.('.nivel-con-ayuda'); if (!w || w.contains(evento.relatedTarget)) return;
+    const b = w.querySelector('.ayuda-nivel'); if (!b.dataset.fija && document.activeElement !== b) fijarAyuda(b, false);
+  });
+  document.addEventListener('click', evento => {
+    const b = evento.target.closest?.('.ayuda-nivel');
+    document.querySelectorAll('.ayuda-nivel[data-fija]').forEach(otro => { if (otro !== b) { delete otro.dataset.fija; fijarAyuda(otro, false); } });
+    if (!b) return;
+    if (b.dataset.fija) { delete b.dataset.fija; fijarAyuda(b, document.activeElement === b); } else { b.dataset.fija = '1'; fijarAyuda(b, true); }
+  });
+  document.addEventListener('keydown', evento => {
+    if (evento.key !== 'Escape') return;
+    document.querySelectorAll('.ayuda-nivel[aria-expanded="true"]').forEach(b => { delete b.dataset.fija; fijarAyuda(b, false); });
+  });
+
+  // variante: 'cabecera' (pieza), 'lista' (catálogo) o 'ficha' (tarjeta de probeta). Mantienen sus clases de color por nivel.
+  const CLASE_NIVEL = { cabecera: 'estado-pieza', lista: 'nav-nivel', ficha: 'nivel-modelo' };
+  function construirIndicadores(d, variante, idBase) {
+    const i = datosIndicadores(d);
+    const idDetalle = i.detalle ? `validacion-detalle-${idBase}` : null;
+    const chipNivel = el('span', { class: CLASE_NIVEL[variante], 'data-nivel': i.nivel }, [el('span', { class: 'solo-lectores', texto: 'Nivel del modelo: ' }), i.nivelTexto]);
+    let nivel = chipNivel;
+    if (variante === 'cabecera' && AYUDA_NIVEL[i.nivel]) {
+      const idAyuda = `ayuda-nivel-${idBase}`;
+      nivel = el('span', { class: 'nivel-con-ayuda' }, [
+        chipNivel,
+        el('button', { type: 'button', class: 'ayuda-nivel', 'aria-label': `Qué significa el nivel ${i.nivelTexto}`, 'aria-expanded': 'false', 'aria-describedby': idAyuda, texto: '?' }),
+        el('span', { class: 'ayuda-nivel-texto', id: idAyuda, role: 'tooltip', hidden: true, texto: AYUDA_NIVEL[i.nivel] })
+      ]);
+    }
+    const validacion = el('span', { class: 'indicador-validacion', 'data-estado': i.estado, 'aria-describedby': idDetalle }, [
+      el('span', { class: 'solo-lectores', texto: 'Validación física: ' }), i.corto
+    ]);
+    const fila = el('span', { class: 'indicadores-fila' }, [nivel, el('span', { class: 'indicadores-separador', 'aria-hidden': 'true', texto: '|' }), validacion]);
+    const detalle = i.detalle ? el('span', { class: 'validacion-detalle', id: idDetalle }, [el('span', { class: 'solo-lectores', texto: 'Detalle de la validación física: ' }), i.detalle]) : null;
+    return el('span', { class: `indicadores indicadores-${variante}` }, detalle ? [fila, detalle] : [fila]);
+  }
+  // Qué significa cada nivel. Es información complementaria: se ofrece como ayuda junto al indicador (ratón, teclado y lector).
+  // No dice nada sobre validación física.
+  const AYUDA_NIVEL = {
+    editable: 'Editable: el modelo permite modificar sus parámetros (medidas, taladros, encajes…) y guardar versiones.',
+    consulta: 'Consulta: sirve para medir y comparar; no se edita desde el Taller.',
+    estudio: 'Estudio: propuesta conceptual para explorar sus variantes; no es una pieza lista para fabricar.',
+    anterior: 'Anterior: versión histórica que se conserva como antecedente; no la combines con las versiones actuales.'
+  };
+  // Limitaciones que el usuario necesita ver sin abrir la ayuda: se mantienen visibles bajo el título.
+  const LIMITE_NIVEL = {
+    estudio: 'No es una pieza lista para fabricar.',
+    anterior: 'Versión anterior: no la combines con las versiones actuales.'
   };
   const GRUPO_COMPOSICION = 'Composiciones';
   let composicionOrigen = null;
@@ -90,15 +160,8 @@
     const id = seccion.id;
     const marco = seccion.querySelector('iframe[data-taller]');
     const titulo = el('h2', { id: `titulo-${id}`, tabindex: '-1', texto: d.titulo });
-    // Nivel del modelo (qué se puede hacer con él) y validación física (qué se ha comprobado) son ejes distintos.
-    const etiquetas = el('div', { class: 'pieza-etiquetas' }, [
-      el('span', { class: 'estado-pieza', 'data-nivel': d.nivel, 'aria-label': `Nivel del modelo: ${d.nivel}` }, [
-        `Nivel: ${NIVELES[d.nivel] || d.nivel}`
-      ]),
-      el('span', { class: 'estado-validacion' }, [
-        el('span', { class: 'estado-validacion-titulo', texto: 'Validación física:' }), d.validacion || VALIDACION_FALLBACK
-      ])
-    ]);
+    // Nivel del modelo (qué se puede hacer con él) y validación física (qué se ha comprobado) son ejes distintos y se muestran juntos.
+    const etiquetas = el('div', { class: 'pieza-etiquetas' }, [construirIndicadores(d, 'cabecera', id)]);
     // Herramientas de la pieza: cada una abre un único panel bajo el visor (nunca lo cubre).
     const acciones = el('div', { class: 'pieza-acciones' }, [
       el('button', {
@@ -107,18 +170,22 @@
       }),
       el('button', {
         type: 'button', class: 'accion-herramienta accion-fabricacion', 'data-panel': 'panel-fabricacion', 'aria-expanded': 'false', 'aria-controls': 'panel-fabricacion',
-        texto: 'Material y exportación'
-      }),
-      el('button', {
-        type: 'button', class: 'accion-ampliar', 'aria-pressed': 'false', title: 'Oculta la lista de piezas para dar más anchura al visor',
-        texto: 'Ampliar visor'
+        texto: 'Preparar fabricación'
       })
     ]);
+    // «Ampliar visor» solo oculta la lista lateral de composiciones; en Diseño esa lista no existe, así que no se ofrece.
+    // Los controles de cámara del visor pertenecen a cada editor (iframe) y no dependen de este botón.
+    if (d.grupo === GRUPO_COMPOSICION || d.grupo === 'Probetas') {
+      acciones.append(el('button', {
+        type: 'button', class: 'accion-ampliar', 'aria-pressed': 'false', title: 'Oculta la lista de piezas para dar más anchura al visor',
+        texto: 'Ampliar visor'
+      }));
+    }
     const ayuda = seccion.querySelector(':scope > .ayuda-pieza');
     // Contexto: de qué composición vienes (si procede) y qué permite hacer el nivel de este modelo.
     const volver = el('a', { class: 'volver-composicion', href: '#', hidden: true });
-    const uso = el('p', { class: 'pieza-uso', 'data-nivel': d.nivel, texto: USO_NIVEL[d.nivel] || '' });
-    const titulos = el('div', { class: 'pieza-titulos' }, [volver, el('p', { class: 'eyebrow', texto: tipoVisible(d) }), titulo, etiquetas, uso]);
+    const uso = LIMITE_NIVEL[d.nivel] ? el('p', { class: 'pieza-uso', 'data-nivel': d.nivel, texto: LIMITE_NIVEL[d.nivel] }) : null;
+    const titulos = el('div', { class: 'pieza-titulos' }, [volver, el('p', { class: 'eyebrow', texto: tipoVisible(d) }), titulo, etiquetas, ...(uso ? [uso] : [])]);
     const cabecera = el('header', { class: 'pieza-cabecera' }, [titulos, acciones]);
     seccion.setAttribute('aria-labelledby', titulo.id);
     seccion.prepend(cabecera);
@@ -132,7 +199,8 @@
     marco.removeAttribute('src');
     acciones.append(el('a', {
       class: 'enlace-externo', href: urlMarco(marco, false), target: '_blank', rel: 'noopener',
-      'aria-label': `Abrir ${d.nombre} en una pestaña nueva`, texto: 'Abrir en pestaña ↗'
+      'aria-label': d.nivel === 'editable' ? `Abrir el editor de ${d.nombre} en otra pestaña` : `Abrir ${d.nombre} en una pestaña nueva`,
+      texto: d.nivel === 'editable' ? 'Abrir editor en otra pestaña ↗' : 'Abrir en pestaña ↗'
     }));
     const cargando = el('p', { class: 'pieza-cargando', role: 'status', texto: 'Cargando vista…' });
     const visor = el('div', { class: 'pieza-visor' }, [marco, cargando]);
@@ -283,6 +351,7 @@
     const aviso = registro.enlace.querySelector('.nav-borrador');
     if (aviso) aviso.hidden = !registro.borrador;
     actualizarTitulo();
+    if (seccion === activa) actualizarEstadoBorrador();
   }
 
   window.addEventListener('beforeunload', evento => {
@@ -306,6 +375,7 @@
       destino = panel;
       panel.hidden = panel.id !== panelAbierto;
     }
+    document.getElementById('nombre-pieza-fabricacion').textContent = activa.dataset.titulo || activa.dataset.nombre;
     document.querySelectorAll('.accion-herramienta').forEach(boton => boton.setAttribute('aria-expanded', String(boton.dataset.panel === panelAbierto)));
     if (panelAbierto === 'panel-referencias') window.referenciasTaller?.mostrar(activa);
   }
@@ -349,14 +419,13 @@
     const probetas = secciones.filter(seccion => seccion.dataset.grupo === 'Probetas');
     const filtroNivel = el('select', { id: 'filtro-nivel-probetas' }, [
       el('option', { value: '', texto: 'Todos los niveles' }),
-      ...Object.keys(NIVELES).map(nivel => el('option', { value: nivel, texto: nivel }))
+      ...Object.keys(NIVELES).map(nivel => el('option', { value: nivel, texto: ETIQUETA_NIVEL[nivel] }))
     ]);
     const etiquetaFiltro = el('label', { class: 'filtro-nivel-probetas' }, [el('span', { texto: 'Filtrar por nivel' }), filtroNivel]);
     indice.before(el('div', { class: 'filtros-probetas' }, [etiquetaFiltro]));
     const tarjetas = [];
     for (const seccion of probetas) {
       const datos = seccion.dataset;
-      const validacion = datos.validacion || VALIDACION_FALLBACK;
       const enlace = el('a', {
         href: `#${seccion.id}`,
         'aria-label': `Abrir ${datos.nombre} en el Taller`
@@ -368,8 +437,7 @@
       const tarjeta = el('article', { class: 'ficha tarjeta-probeta', 'data-nivel': datos.nivel }, [
         el('h3', { texto: datos.nombre }),
         el('p', { class: 'subtitulo-probeta', texto: subtituloVisible(datos) }),
-        el('span', { class: 'nivel-modelo', 'data-nivel': datos.nivel, texto: `Nivel: ${datos.nivel}` }),
-        el('p', { class: 'estado-validacion-ficha', texto: `Validación física: ${validacion}` }),
+        construirIndicadores(datos, 'ficha', seccion.id),
         enlace
       ]);
       tarjetas.push(tarjeta);
@@ -397,15 +465,12 @@
       const items = el('ul', { class: 'nav-lista' });
       lista.filter(seccion => seccion.dataset.grupo === grupo).forEach(seccion => {
         const d = seccion.dataset;
-        const validacion = d.validacion || VALIDACION_FALLBACK;
         const enlace = el('a', { href: `#${seccion.id}`, 'data-id': seccion.id }, [
           el('span', { class: 'nav-estado', 'data-nivel': d.nivel, 'aria-hidden': 'true' }),
           el('span', { class: 'nav-texto' }, [
             el('span', { class: 'nav-nombre', texto: d.nombre }),
             el('span', { class: 'nav-sub', texto: subtituloVisible(d) }),
-            el('span', { class: 'nav-nivel', 'data-nivel': d.nivel, texto: `Nivel: ${d.nivel}` }),
-            // La validación se lee en la cabecera de la pieza; aquí solo la anuncia el lector y la usa la búsqueda.
-            el('span', { class: 'nav-validacion solo-lectores', texto: `Validación física: ${validacion}` }),
+            construirIndicadores(d, 'lista', seccion.id),
             el('span', { class: 'nav-borrador', hidden: true, texto: 'Cambios sin guardar' })
           ])
         ]);
@@ -422,7 +487,7 @@
     filtro = el('input', { type: 'search', id: 'filtro-piezas', placeholder: 'Buscar modelo o pieza', autocomplete: 'off', spellcheck: 'false' });
     filtroNivel = el('select', { id: 'filtro-nivel-piezas' }, [
       el('option', { value: '', texto: 'Todos los niveles' }),
-      ...Object.keys(NIVELES).map(nivel => el('option', { value: nivel, texto: nivel }))
+      ...Object.keys(NIVELES).map(nivel => el('option', { value: nivel, texto: ETIQUETA_NIVEL[nivel] }))
     ]);
     estadoFiltro = el('span', { class: 'filtro-estado', role: 'status', 'aria-live': 'polite' });
     botonLimpiar = el('button', { type: 'button', class: 'accion-secundaria', texto: 'Limpiar filtros', hidden: true });
@@ -470,7 +535,7 @@
       let enGrupo = 0;
       grupo.querySelectorAll('li').forEach(item => {
         const enlace = item.firstElementChild;
-        const texto = normalizar(`${enlace.querySelector('.nav-nombre').textContent} ${enlace.querySelector('.nav-sub').textContent} ${enlace.querySelector('.nav-validacion').textContent} ${enlace.dataset.id} ${enlace.querySelector('.nav-nivel').dataset.nivel}`);
+        const texto = normalizar(`${enlace.querySelector('.nav-nombre').textContent} ${enlace.querySelector('.nav-sub').textContent} ${enlace.querySelector('.indicadores').textContent} ${enlace.dataset.id} ${enlace.querySelector('.nav-nivel').dataset.nivel}`);
         const coincide = terminos.every(termino => texto.includes(termino)) && (!filtroNivel.value || enlace.querySelector('.nav-nivel').dataset.nivel === filtroNivel.value);
         item.hidden = !coincide;
         if (coincide) enGrupo += 1;
@@ -493,6 +558,8 @@
     }
     if (![...secciones, ...vistas].some(seccion => `#${seccion.id}` === enlace.hash)) return;
     evento.preventDefault();
+    // Los enlaces de Fabricación llevan a la pieza con «Preparar fabricación» abierto (mismo panel que el botón de la cabecera).
+    if (enlace.dataset.preparar !== undefined) panelAbierto = 'panel-fabricacion';
     abrirLista(false);
     if (location.hash !== enlace.hash) history.pushState(null, '', enlace.hash);
     mostrarVista(true);
@@ -636,6 +703,26 @@
     try { const api = estados.get(seccion)?.marco?.contentWindow?.fabricacionTaller; return typeof api?.guardarVersion === 'function' ? api : null; } catch (_) { return null; }
   }
 
+  /* Estado del borrador, siempre visible junto a «Guardar versión» (no depende de ayudas emergentes):
+   * guardando · fallo · cambios sin guardar · versión guardada (con su ruta) · sin cambios. */
+  function actualizarEstadoBorrador() {
+    const registro = activa && estados.get(activa);
+    if (!registro || formGuardar.hidden) { estadoGuardar.hidden = true; return; }
+    const g = registro.guardada;
+    let estado, texto, exportar = false;
+    if (registro.guardando) { estado = 'guardando'; texto = 'Guardando en el repositorio…'; }
+    else if (registro.fallo) { estado = 'error'; texto = `${registro.fallo}`; exportar = true; }
+    else if (registro.borrador) {
+      estado = 'pendiente'; exportar = true;
+      texto = `Borrador con cambios sin guardar.${g ? ` Última versión guardada: V${g.numero} en ${g.ruta}.` : ' Guarda una versión o exporta una copia antes de salir.'}`;
+    } else if (g) { estado = 'guardado'; texto = `V${g.numero} guardada en ${g.ruta}. Falta hacer commit y push.`; }
+    else { estado = 'limpio'; texto = 'Sin cambios pendientes.'; }
+    estadoGuardar.dataset.estado = estado;
+    textoEstadoGuardar.textContent = texto;
+    botonCopiaGuardar.hidden = !exportar;
+    estadoGuardar.hidden = false;
+  }
+
   function actualizarSubbarra() {
     const diseno = seccionPrincipal() === 'diseno' && panelDimensiones.hidden;
     navDiseno.hidden = !diseno;
@@ -645,31 +732,38 @@
     });
     const api = diseno && activa && esDiseno(activa) ? apiGuardado(activa) : null;
     const visible = Boolean(api);
-    if (visible && formGuardar.hidden) { notaGuardar.value = api.nota(); mostrarEstadoGuardar(''); }
-    if (!visible) mostrarEstadoGuardar('');
+    if (visible && formGuardar.hidden) notaGuardar.value = api.nota();
     formGuardar.hidden = !visible;
+    actualizarEstadoBorrador();
     medirCabecera();
   }
 
-  // «Guardar versión» escribe un archivo en el repositorio a través del servicio local; el resultado se anuncia aquí.
+  // «Guardar versión» escribe un archivo en el repositorio a través del servicio local; el resultado queda en el estado visible.
   formGuardar.addEventListener('submit', async evento => {
     evento.preventDefault();
     const pieza = activa;
     const api = pieza && apiGuardado(pieza);
-    if (!api || botonGuardar.disabled) return;
+    const registro = estados.get(pieza);
+    if (!api || !registro || registro.guardando) return;
     api.establecerNota(notaGuardar.value);
+    registro.guardando = true; registro.fallo = '';
     botonGuardar.disabled = true;
-    mostrarEstadoGuardar('Guardando en el repositorio…');
+    actualizarEstadoBorrador();
     try {
       const resultado = await api.guardarVersion();
-      if (pieza === activa) mostrarEstadoGuardar(resultado.mensaje, Boolean(resultado.fallo));
+      if (resultado.guardada) registro.guardada = { numero: resultado.numero, ruta: resultado.ruta };
+      else if (resultado.fallo) registro.fallo = resultado.mensaje;
+      else registro.fallo = '';
     } catch (error) {
-      if (pieza === activa) mostrarEstadoGuardar(`No se pudo guardar: ${error.message}`, true);
-    } finally { botonGuardar.disabled = false; }
+      registro.fallo = `No se pudo guardar: ${error.message} El borrador se conserva; puedes exportar la copia JSON.`;
+    } finally {
+      registro.guardando = false;
+      botonGuardar.disabled = false;
+      actualizarEstadoBorrador();
+    }
   });
   // La nota de la subbarra forma parte del borrador: se refleja en el editor al escribir, para que cuente como cambio pendiente.
   notaGuardar.addEventListener('input', () => { const api = activa && apiGuardado(activa); if (api) api.establecerNota(notaGuardar.value); });
-  document.getElementById('cerrar-estado-guardar').addEventListener('click', () => { mostrarEstadoGuardar(''); notaGuardar.focus(); });
   botonCopiaGuardar.addEventListener('click', () => { const api = activa && apiGuardado(activa); if (api) api.exportarCopia(); });
 
   function actualizarBarraPrincipal() {

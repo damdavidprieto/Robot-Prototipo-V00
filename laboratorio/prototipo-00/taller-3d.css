@@ -29,11 +29,11 @@ body { background: #121716; }
 .espacio-taller { display: grid; grid-template-columns: minmax(0, clamp(10rem, 20%, 15.25rem)) minmax(0, 1fr); align-items: start; width: 100%; max-width: 100rem; margin: auto; }
 .barra-piezas { position: sticky; top: 0; padding: 1.5rem 1rem; border-right: 1px solid var(--taller-borde); min-height: calc(100vh - 4.5rem); }
 .barra-piezas h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
-#piezas, #componentes, #probetas, #recursos { display: flex; flex-direction: column; gap: .4rem; }
-#piezas a, #componentes a, #probetas a, #recursos a { display: block; flex: none; border: 1px solid transparent; border-radius: 8px; padding: .65rem .75rem; color: #f0f4ee; font-size: 1rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
-#piezas a span, #componentes a span, #probetas a span, #recursos a span { display: block; color: #cad7c7; font-weight: 400; margin-top: .2rem; }
-#piezas a:hover, #componentes a:hover, #probetas a:hover, #recursos a:hover { background: #202825; border-color: #687961; }
-#piezas a[aria-current], #componentes a[aria-current], #probetas a[aria-current], #recursos a[aria-current] { color: #d6f88a; background: #293627; border-color: #516648; }
+#componentes, #probetas, #recursos { display: flex; flex-direction: column; gap: .4rem; }
+#componentes a, #probetas a, #recursos a { display: block; flex: none; border: 1px solid transparent; border-radius: 8px; padding: .65rem .75rem; color: #f0f4ee; font-size: 1rem; font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+#componentes a span, #probetas a span, #recursos a span { display: block; color: #cad7c7; font-weight: 400; margin-top: .2rem; }
+#componentes a:hover, #probetas a:hover, #recursos a:hover { background: #202825; border-color: #687961; }
+#componentes a[aria-current], #probetas a[aria-current], #recursos a[aria-current] { color: #d6f88a; background: #293627; border-color: #516648; }
 .barra-piezas h2:not(:first-child) { margin-top: 1.5rem; }
 .ficha-probeta { max-width: 70rem; }
 .ficha-probeta .panel { padding: 1.2rem; background: #191f1d; border: 1px solid #405344; border-radius: .6rem; overflow-wrap: anywhere; }
@@ -60,7 +60,7 @@ main { width: 100%; max-width: none; min-width: 0; padding: 1.25rem clamp(1rem, 
 .ayuda-pieza { color: #d4dfd1; margin: 0 0 .8rem; }
 iframe[data-taller] { display: block; width: 100%; height: 75vh; min-height: 36rem; background: transparent; border: 0; border-radius: 0; }
 .cabecera, .marca, .espacio-taller, .barra-piezas, main, main > section, .pieza-titulo, .pieza-titulo > div { min-width: 0; }
-.cabecera a, .pieza-titulo, .ayuda-pieza, #piezas a { overflow-wrap: anywhere; }
+.cabecera a, .pieza-titulo, .ayuda-pieza { overflow-wrap: anywhere; }
 
 /* Componentes del marco del taller: comparten los mismos tokens que los visores. */
 .saltar { position: fixed; z-index: 21; top: .35rem; left: .5rem; transform: translateY(-160%); padding: .5rem .75rem; color: var(--acento-texto); background: var(--acento); border-radius: var(--radio); }
@@ -617,16 +617,31 @@ html { scroll-padding-top: calc(var(--alto-cabecera, 3.5rem) + .5rem); }
 .subbarra-nav a:hover { color: var(--texto); background: var(--superficie-2); }
 .subbarra-nav a[aria-current="page"] { color: var(--acento); border-bottom-color: var(--acento); font-weight: 700; }
 .subbarra-nav a:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
-.guardar-subbarra { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; gap: .35rem .6rem; margin-left: auto; padding: .25rem 0; }
+.guardar-subbarra { display: flex; flex: 1 1 30rem; min-width: 0; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-left: auto; padding: .25rem 0; }
 .guardar-subbarra label { color: var(--texto-3); font-size: .85rem; }
 .guardar-subbarra input { flex: 0 1 16rem; min-width: 8rem; width: min(16rem, 100%); min-height: 2rem; padding: .2rem .5rem; font: inherit; color: inherit; background: var(--fondo, #101714); border: 1px solid var(--borde-campo); border-radius: .4rem; }
 .guardar-subbarra button { flex: none; min-height: 2rem; padding: .2rem .9rem; white-space: nowrap; }
-.estado-guardar { position: absolute; top: 100%; right: clamp(1rem, 2.5vw, 2rem); z-index: 5; display: grid; gap: .5rem; width: min(30rem, calc(100vw - 2rem)); padding: .7rem .9rem; color: var(--texto); background: var(--superficie-3); border: 1px solid var(--borde-acento); border-radius: 0 0 .5rem .5rem; box-shadow: 0 .5rem 1.2rem #0008; font-size: .9rem; }
-.estado-guardar[hidden] { display: none; }
-.estado-guardar p { margin: 0; overflow-wrap: anywhere; }
-.estado-guardar-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
-.estado-guardar button { min-height: 2rem; padding: .2rem .8rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--borde-fuerte); border-radius: .4rem; cursor: pointer; }
-.estado-guardar button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+/* Estado del borrador junto a «Guardar versión»: texto visible, con símbolo y color (el color no es el único aviso). */
+.estado-borrador { flex: 1 1 16rem; margin: 0; min-width: 0; text-align: right; color: var(--texto-2); font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+.estado-borrador[hidden] { display: none; }
+.estado-borrador::before { margin-right: .35em; font-weight: 700; }
+.estado-borrador[data-estado="pendiente"] { color: var(--aviso-texto); }
+.estado-borrador[data-estado="pendiente"]::before { content: "● " / ""; color: var(--aviso); }
+.estado-borrador[data-estado="guardado"]::before { content: "✓" / ""; color: var(--acento); }
+.estado-borrador[data-estado="error"] { color: #ffd4cc; }
+.estado-borrador[data-estado="error"]::before { content: "⚠" / ""; }
+.estado-borrador[data-estado="guardando"]::before { content: "…" / ""; }
+.estado-borrador button { margin-left: .4rem; min-height: 1.8rem; padding: .1rem .6rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--borde-fuerte); border-radius: .4rem; cursor: pointer; }
+.estado-borrador button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+/* Ayuda del nivel: botón «?» y texto emergente, abiertos por ratón, foco o pulsación. */
+.nivel-con-ayuda { position: relative; display: inline-flex; align-items: center; gap: .3rem; }
+.ayuda-nivel { display: inline-grid; place-items: center; box-sizing: border-box; width: 1.75rem; height: 1.75rem; min-width: 0; min-height: 0; padding: 0; line-height: 1; color: var(--texto-2); background: transparent; border: 1px solid var(--borde-fuerte); border-radius: 50%; font: inherit; font-size: .8rem; font-weight: 700; cursor: help; }
+.ayuda-nivel:hover, .ayuda-nivel[aria-expanded="true"] { color: var(--acento); border-color: var(--borde-acento); }
+.ayuda-nivel:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.ayuda-nivel-texto { position: absolute; z-index: 18; top: calc(100% + .35rem); left: 0; width: max-content; max-width: min(22rem, calc(100vw - 2rem)); padding: .5rem .7rem; color: var(--texto); background: var(--superficie-3); border: 1px solid var(--borde-acento); border-radius: .45rem; box-shadow: 0 .4rem 1rem #0008; font-size: .85rem; font-weight: 400; line-height: 1.4; }
+.ayuda-nivel-texto[hidden] { display: none; }
+.pieza-uso { margin: .35rem 0 0; }
+@media (max-width: 760px) { .estado-borrador { flex-basis: 100%; text-align: left; } }
 .guardar-subbarra :is(input, button):focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 .espacio-taller.sin-lateral { grid-template-columns: minmax(0, 1fr); }
 .espacio-taller.sin-lateral > .barra-piezas { display: none; }
@@ -643,3 +658,41 @@ html { scroll-padding-top: calc(var(--alto-cabecera, 3.5rem) + .5rem); }
   .estado-guardar { right: .75rem; left: .75rem; width: auto; }
 }
 .guardar-subbarra input::placeholder { color: var(--texto-3); }
+
+/* Enlace secundario «Abrir editor en otra pestaña»: al final del grupo de acciones, discreto y sin aspecto de botón. */
+.pieza-acciones .enlace-externo { margin-left: .4rem; color: var(--texto-2); text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.pieza-acciones .enlace-externo:hover { color: var(--acento); }
+.pieza-acciones .enlace-externo:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+@media (max-width: 760px) { .pieza-acciones .enlace-externo { justify-self: end; margin-left: 0; } }
+
+/* ── Indicadores de nivel y validación física ────────────────────────────
+ * Dos datos independientes, siempre juntos y separados: nivel (color y símbolo propios) | validación (borde discontinuo y símbolo ◌).
+ * Ninguno depende solo del color: ambos llevan texto y símbolo. */
+.indicadores { display: grid; gap: .3rem; min-width: 0; }
+.indicadores-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; min-width: 0; }
+.indicadores-separador { color: var(--borde-acento); font-weight: 700; }
+.indicador-validacion { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .6rem; color: var(--texto-2); border: 1px dashed var(--borde-fuerte); border-radius: var(--radio); font-size: .875rem; line-height: 1.3; }
+.indicador-validacion::before { content: "◌" / ""; color: var(--texto-3); }
+.validacion-detalle { display: block; max-width: 70ch; color: var(--texto-2); font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.indicadores-cabecera .estado-pieza { padding: .2rem .6rem; font-size: .875rem; }
+.pieza-etiquetas { display: block; }
+.indicadores-lista .indicadores-fila, .indicadores-ficha .indicadores-fila { gap: .2rem .4rem; }
+.indicadores-lista .indicador-validacion, .indicadores-ficha .indicador-validacion { padding: 0 .35rem; font-size: .72rem; }
+.indicadores-lista .validacion-detalle, .indicadores-ficha .validacion-detalle { font-size: .78rem; color: var(--texto-3); }
+.tarjeta-probeta .indicadores { flex: 1; align-content: start; }
+@media (max-width: 760px) {
+  .indicadores-separador { display: none; }
+  .indicadores-fila { gap: .35rem .5rem; }
+  .pieza-etiquetas .estado-validacion { width: auto; }
+}
+.cabecera-taller .boton-nuevo-proyecto > span { margin-right: .3em; }
+
+/* Cabecera de la pieza: título e indicadores en una misma línea cuando hay espacio; si no, los indicadores pasan debajo.
+ * El detalle de validación y las demás líneas ocupan siempre el ancho completo. */
+.pieza-titulos { display: flex; flex-wrap: wrap; align-items: center; column-gap: .9rem; row-gap: .3rem; }
+.pieza-titulos > .eyebrow, .pieza-titulos > .volver-composicion, .pieza-titulos > .pieza-uso, .pieza-titulos > .ayuda-pieza { flex: 1 1 100%; }
+.pieza-titulos > .pieza-etiquetas, .pieza-titulos .indicadores-cabecera { display: contents; }
+.pieza-titulos h2 { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pieza-titulos .indicadores-cabecera > .indicadores-fila { flex: 0 1 auto; min-width: 0; }
+.pieza-titulos .indicadores-cabecera > .validacion-detalle { flex: 1 1 100%; }
+.pieza-titulos > .eyebrow { margin: 0; }

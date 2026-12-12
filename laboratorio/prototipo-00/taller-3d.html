@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Taller 3D · Prototipo 00</title>
   <link rel="stylesheet" href="taller-visual.css?v=20261211-ux4">
-  <link rel="stylesheet" href="taller-3d.css?v=20261212-repo2">
+  <link rel="stylesheet" href="taller-3d.css?v=20261212-fin1">
   <script defer src="../impresion-a1.js"></script>
   <script defer src="bisagra-p00.js?v=2"></script>
   <script defer src="bisagra-interior-p00.js?v=20261210-revision"></script>
@@ -13,9 +13,9 @@
   <script defer src="../calculos.js"></script>
   <script defer src="../interfaz.js?v=20261205-unico"></script>
   <script defer src="inventario-taller.js?v=20261210-revision"></script>
-  <script defer src="dimensiones-taller.js?v=20261210-ui"></script>
+  <script defer src="dimensiones-taller.js?v=20261212-fin1"></script>
   <script defer src="referencias-comerciales-taller.js?v=20261211-ux4"></script>
-  <script defer src="taller-3d.js?v=20261212-repo2"></script>
+  <script defer src="taller-3d.js?v=20261212-fin1"></script>
   <script defer src="material-pieza-taller.js?v=20261210-revision"></script>
   <script defer src="exportar-openscad-taller.js?v=20261210-canonico"></script>
 </head>
@@ -42,16 +42,17 @@
       <a href="#placa" data-sub="editor" id="subbarra-editor">Editor</a>
     </nav>
     <form class="guardar-subbarra" id="guardar-subbarra" hidden>
+      <p id="estado-guardar" class="estado-borrador" role="status" aria-live="polite" hidden><span id="texto-estado-guardar"></span> <button type="button" id="exportar-copia-guardar" class="accion-secundaria" hidden>Exportar copia JSON</button></p>
       <label for="nota-subbarra" class="solo-lectores">Nota de versión (opcional)</label>
-      <input id="nota-subbarra" maxlength="200" autocomplete="off" placeholder="Nota de versión (opcional)">
+      <input id="nota-subbarra" maxlength="200" autocomplete="off" placeholder="Nota (opcional)">
       <button type="submit" class="accion-principal">Guardar versión</button>
-      <div id="estado-guardar" class="estado-guardar" role="status" aria-live="polite" hidden><p id="texto-estado-guardar"></p><div class="estado-guardar-acciones"><button type="button" id="exportar-copia-guardar" class="accion-secundaria" hidden>Exportar copia JSON</button><button type="button" id="cerrar-estado-guardar" class="accion-secundaria">Cerrar</button></div></div>
+      
     </form>
   </div>
   <p id="aviso-nuevo-proyecto" class="aviso-nuevo-proyecto" role="status" hidden><span id="texto-aviso-nuevo-proyecto"></span> <button type="button" id="cerrar-aviso-nuevo-proyecto">Entendido</button></p>
   <!-- Fabricación: taller-3d.js lo coloca bajo la cabecera de la pieza activa y lo abre bajo demanda. -->
   <section id="panel-fabricacion" class="panel-fabricacion" aria-labelledby="titulo-fabricacion" hidden>
-    <div class="panel-fabricacion-cabecera"><h3 id="titulo-fabricacion" tabindex="-1">Material y exportación</h3><button type="button" id="cerrar-fabricacion" class="accion-secundaria cerrar-herramienta">Cerrar</button></div>
+    <div class="panel-fabricacion-cabecera"><h3 id="titulo-fabricacion" tabindex="-1">Preparar fabricación · <span id="nombre-pieza-fabricacion"></span></h3><button type="button" id="cerrar-fabricacion" class="accion-secundaria cerrar-herramienta">Cerrar</button></div>
     <p class="consecuencia-panel">Asignar material y exportar no guardan una versión del diseño. Para conservar los parámetros, usa «Guardar versión» en el panel de edición de la pieza. Exportar descarga un archivo con los parámetros actuales, guardados o no.</p>
     <div class="panel-fabricacion-cuerpo">
       <section id="material-pieza" class="material-pieza" aria-labelledby="titulo-material-pieza" hidden>
@@ -98,19 +99,18 @@
       <button type="button" id="abrir-dimensiones" class="abrir-dimensiones" aria-expanded="false" aria-controls="listado-dimensiones">Dimensiones y materiales</button>
     </aside>
     <main id="contenido" tabindex="-1">
-    <section id="placa" class="pieza" data-scad-model="placa-p00-p" data-grupo="Piezas" data-nombre="Placa" data-sub="P00-P · editable" data-tipo="Pieza · P00-P" data-titulo="Placa de montaje" data-estado="En desarrollo" data-validacion="Sin validación física." data-nivel="editable" data-conservar>
-      <p class="ayuda-pieza">El borrador se mantiene al cambiar de pieza. Guarda una versión o exporta una copia antes de salir.</p>
-      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1&amp;v=11" data-taller></iframe>
+    <section id="placa" class="pieza" data-scad-model="placa-p00-p" data-grupo="Piezas" data-nombre="Placa" data-sub="P00-P · editable" data-tipo="Pieza · P00-P" data-titulo="Placa de montaje" data-estado="En desarrollo" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="editable" data-conservar>
+      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1&amp;v=18" data-taller></iframe>
     </section>
-    <section id="liston" class="pieza" data-scad-model="liston" data-grupo="Piezas" data-nombre="Listones y montantes" data-sub="Editable · presets del esqueleto" data-tipo="Pieza · estudio" data-titulo="Listones y montantes del esqueleto" data-estado="Conceptual" data-validacion="Sin ensayo físico de los agujeros de preset." data-nivel="editable" data-conservar hidden>
+    <section id="liston" class="pieza" data-scad-model="liston" data-grupo="Piezas" data-nombre="Listones y montantes" data-sub="Editable · presets del esqueleto" data-tipo="Pieza · estudio" data-titulo="Listones y montantes del esqueleto" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico de los agujeros de preset." data-nivel="editable" data-conservar hidden>
       <p class="ayuda-pieza">Elige uno de los doce miembros del esqueleto o edita un listón personalizado. Los agujeros del preset son hipótesis geométricas.</p>
       <iframe title="Diseñador del listón de unión" src="taller-liston.html?integrado=1&amp;v=retencion1" data-taller></iframe>
     </section>
-    <section id="escuadra" class="pieza" data-scad-model="escuadra" data-grupo="Piezas" data-nombre="Escuadra" data-sub="P00-E V0 · consulta" data-tipo="Pieza · P00-E V0" data-titulo="Escuadra de unión" data-estado="En desarrollo" data-validacion="Sin validación física." data-nivel="consulta" hidden>
-      <p class="ayuda-pieza">Consulta el modelo y sus medidas. La edición y las versiones de la escuadra siguen pendientes.</p>
+    <section id="escuadra" class="pieza" data-scad-model="escuadra" data-grupo="Piezas" data-nombre="Escuadra" data-sub="P00-E V0 · consulta" data-tipo="Pieza · P00-E V0" data-titulo="Escuadra de unión" data-estado="En desarrollo" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="consulta" hidden>
+      <p class="ayuda-pieza">La edición y las versiones de la escuadra siguen pendientes.</p>
       <iframe title="Visor de la escuadra P00-E" src="visor-escuadra.html?integrado=1" data-taller></iframe>
     </section>
-    <section id="bisagra" class="pieza" data-scad-model="bisagra-interior" data-grupo="Piezas" data-nombre="Bisagra interior" data-sub="P00-B02 · dos hojas" data-tipo="Pieza · P00-B02" data-titulo="Bisagra interior de lateral abatible" data-estado="Experimental" data-validacion="Sin validación física." data-nivel="estudio" hidden>
+    <section id="bisagra" class="pieza" data-scad-model="bisagra-interior" data-grupo="Piezas" data-nombre="Bisagra interior" data-sub="P00-B02 · dos hojas" data-tipo="Pieza · P00-B02" data-titulo="Bisagra interior de lateral abatible" data-estado="Experimental" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Propuesta de montaje con tornillo M3 y tuerca: pulsa «Separar hojas» para verlos por separado. Su alojamiento no está resuelto; la representación es orientativa y no modela la rosca.</p>
       <iframe title="Visor 3D de la bisagra interior P00-B02" src="visor-probeta.html?tipo=bisagra-interior&amp;integrado=1&amp;v=20261205-tuerca" data-taller></iframe>
       <div class="panel">
@@ -119,7 +119,7 @@
   <a class="modelo-probeta" href="#placa">Preparar una placa</a> <a class="modelo-probeta" href="#composicion-caja">Ver en la caja</a> <a class="modelo-probeta" href="#bisagra-b01">Consultar P00-B01 anterior</a>
       </div>
     </section>
-    <section id="bisagra-b01" class="pieza" data-scad-model="bisagra-b01" data-grupo="Piezas" data-nombre="Bisagra anterior" data-sub="P00-B01 · exterior" data-tipo="Pieza · P00-B01" data-titulo="Bisagra exterior anterior" data-estado="Versión histórica" data-validacion="Sin validación física registrada." data-nivel="anterior" hidden>
+    <section id="bisagra-b01" class="pieza" data-scad-model="bisagra-b01" data-grupo="Piezas" data-nombre="Bisagra anterior" data-sub="P00-B01 · exterior" data-tipo="Pieza · P00-B01" data-titulo="Bisagra exterior anterior" data-estado="Versión histórica" data-validacion-estado="sin-registro" data-validacion="Sin validación física registrada." data-nivel="anterior" hidden>
       <p class="ayuda-pieza">La hoja fija se atornilla a la placa inferior y la móvil, a la lateral. Las dos hojas se articulan con un pasador nominal Ø3 mm.</p>
       <iframe title="Visor 3D de la bisagra P00-B01" src="visor-probeta.html?tipo=bisagra&amp;integrado=1&amp;v=bisagra" data-taller></iframe>
       <div class="panel">
@@ -129,74 +129,74 @@
   <a class="modelo-probeta" href="#placa">Preparar una placa</a> <a class="modelo-probeta" href="#composicion-caja">Ver montada en la caja</a>
       </div>
     </section>
-    <section id="soporte-motor" class="pieza" data-scad-model="cuna-motor" data-grupo="Piezas" data-nombre="Soporte motor" data-sub="P00-SM01 · conceptual" data-tipo="Pieza · P00-SM01 V0.7" data-titulo="Cuna de motor NFP" data-estado="Conceptual" data-validacion="Sin validación física." data-nivel="estudio" hidden>
+    <section id="soporte-motor" class="pieza" data-scad-model="cuna-motor" data-grupo="Piezas" data-nombre="Soporte motor" data-sub="P00-SM01 · conceptual" data-tipo="Pieza · P00-SM01 V0.7" data-titulo="Cuna de motor NFP" data-estado="Conceptual" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Cuna proporcionada para estudiar la reductora Ø37 mm del NFP-GM37-555-1221. La propuesta añade dos orejetas integradas, rectas junto a la cuna y redondeadas en el extremo exterior.</p>
       <iframe title="Vista aislada de la cuna del soporte de motor" src="visor-probeta.html?tipo=soporte&amp;integrado=1&amp;v=20261204-cuna-v07" data-taller></iframe>
       <div class="panel"><p>Asiento de estudio Ø37,4 × 24 mm para la reductora dibujada Ø37 × 24 mm del NFP. El cuerpo mide 24 × 52 × 20 mm y, con orejetas, el conjunto alcanza 24 × 75,6 × 20 mm. Dos orejetas integradas, con unión recta y extremos redondeados, con pasos Ø4 mm son una propuesta paramétrica; hay otros dos pasos Ø3,2 mm para la abrazadera en refuerzos laterales; la interfaz con P00-P y la retención del motor quedan por definir. Para los dos motores previstos se requieren dos cunas.</p><p>Estas proporciones son de partida: el ajuste requiere contrastar las medidas reales del motor y ensayar el montaje. No está validado para fabricar.</p><a class="modelo-probeta" href="p00-sm01-soporte-motor.md">Ficha de la cuna</a> <a class="modelo-probeta" href="p00-sm01-cuna-v07.scad" download>Descargar modelo de la cuna</a> <a class="modelo-probeta" href="ficha-motor-nfp.html">Ficha del motor</a></div>
     </section>
-    <section id="abrazadera-motor" class="pieza" data-scad-model="abrazadera-motor" data-grupo="Piezas" data-nombre="Abrazadera motor" data-sub="P00-SM01 · conceptual" data-tipo="Pieza · P00-SM01 V0.3" data-titulo="Abrazadera de motor" data-estado="Conceptual" data-validacion="Sin validación física." data-nivel="estudio" hidden>
+    <section id="abrazadera-motor" class="pieza" data-scad-model="abrazadera-motor" data-grupo="Piezas" data-nombre="Abrazadera motor" data-sub="P00-SM01 · conceptual" data-tipo="Pieza · P00-SM01 V0.3" data-titulo="Abrazadera de motor" data-estado="Conceptual" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Pieza desmontable que acompaña a la cuna V0.7; las dimensiones y la sujeción necesitan pruebas.</p>
       <iframe title="Vista aislada de la abrazadera" src="visor-probeta.html?tipo=abrazadera&amp;integrado=1&amp;v=20261204-abrazadera03" data-taller></iframe>
       <div class="panel"><p>Arco de estudio Ø37,4 mm con pies ampliados y dos pasos Ø3,4 mm para tornillos M3; separados 49 mm y alineados con la cuna V0.7. Sin motor ni tornillería incluidos. El ajuste y la retención axial y contra giro no están validados.</p><a class="modelo-probeta" href="p00-sm01-abrazadera-v03.scad" download>Descargar abrazadera</a> <a class="modelo-probeta" href="p00-sm01-cuna-v07.scad" download>Descargar cuna compatible</a> <a class="modelo-probeta" href="p00-sm01-soporte-motor.md">Ficha del conjunto</a></div>
     </section>
-    <section id="composicion-caja" class="pieza" data-scad-model="bastidor" data-grupo="Composiciones" data-nombre="Caja de la base" data-sub="300 × 250 × 100 · estudio" data-tipo="Composición · estudio C00-CAJA" data-titulo="Caja modular de la base" data-estado="Conceptual" data-validacion="Sin validación física." data-nivel="estudio" hidden>
+    <section id="composicion-caja" class="pieza" data-scad-model="bastidor" data-grupo="Composiciones" data-nombre="Caja de la base" data-sub="300 × 250 × 100 · estudio" data-tipo="Composición · estudio C00-CAJA" data-titulo="Caja modular de la base" data-estado="Conceptual" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
       <iframe title="Composición conceptual de la caja con bastidor" src="composicion-bastidor.html?integrado=1&amp;v=retencion1" data-taller></iframe>
     </section>
-    <section id="composicion-esqueleto" class="pieza" data-scad-model="esqueleto" data-grupo="Composiciones" data-nombre="Esqueleto de la caja" data-sub="Listones, montantes y tornillos" data-tipo="Composición · estudio C00-ESQ" data-titulo="Esqueleto de la caja" data-estado="Tornillería candidata" data-validacion="Sin ensayo físico de la tornillería." data-nivel="estudio" hidden>
+    <section id="composicion-esqueleto" class="pieza" data-scad-model="esqueleto" data-grupo="Composiciones" data-nombre="Esqueleto de la caja" data-sub="Listones, montantes y tornillos" data-tipo="Composición · estudio C00-ESQ" data-titulo="Esqueleto de la caja" data-estado="Tornillería candidata" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico de la tornillería." data-nivel="estudio" hidden>
       <iframe title="Composición desmontable del esqueleto de la caja" src="composicion-esqueleto.html?integrado=1&amp;v=separacion1" data-taller></iframe>
     </section>
-    <section id="composicion-placas-horizontales" class="pieza" data-scad-model="placas-horizontales" data-grupo="Composiciones" data-nombre="Placas superior e inferior" data-sub="4 módulos por cara · 150 × 125 × 5 mm" data-tipo="Composición · estudio C00-PLH" data-titulo="Placas superior e inferior" data-estado="Encajes en estudio" data-validacion="Sin validación física de los encajes." data-nivel="estudio" hidden>
+    <section id="composicion-placas-horizontales" class="pieza" data-scad-model="placas-horizontales" data-grupo="Composiciones" data-nombre="Placas superior e inferior" data-sub="4 módulos por cara · 150 × 125 × 5 mm" data-tipo="Composición · estudio C00-PLH" data-titulo="Placas superior e inferior" data-estado="Encajes en estudio" data-validacion-estado="sin-validar" data-validacion="Sin validación física de los encajes." data-nivel="estudio" hidden>
       <iframe title="Composición desmontable de las placas superior e inferior" src="composicion-placas-horizontales.html?integrado=1&amp;v=a1-modulos4" data-taller></iframe>
     </section>
-    <section id="composicion-placa-lateral" class="pieza" data-scad-model="placa-lateral" data-grupo="Composiciones" data-nombre="Placa lateral" data-sub="Izquierda/derecha · BN 2041 Ø3 × 12" data-tipo="Composición · estudio C00-LAT" data-titulo="Placa lateral y tornillería" data-estado="Representación candidata" data-validacion="Sin validación física." data-nivel="estudio" hidden>
+    <section id="composicion-placa-lateral" class="pieza" data-scad-model="placa-lateral" data-grupo="Composiciones" data-nombre="Placa lateral" data-sub="Izquierda/derecha · BN 2041 Ø3 × 12" data-tipo="Composición · estudio C00-LAT" data-titulo="Placa lateral y tornillería" data-estado="Representación candidata" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
       <iframe title="Composición de la placa lateral y su tornillería" src="composicion-placa-lateral.html?integrado=1&amp;v=a1-laterales-enteros" data-taller></iframe>
     </section>
-    <section id="motor-nfp" class="pieza" data-scad-model="motor-nfp" data-grupo="Componentes" data-nombre="Motor NFP con encoder" data-sub="Referencia V00 · 90:1" data-tipo="Componente · tracción V00" data-titulo="Motor NFP con encoder" data-estado="Referencia recuperada" data-validacion="Sin registro de validación física; presencia del componente no confirmada." data-nivel="consulta" hidden>
+    <section id="motor-nfp" class="pieza" data-scad-model="motor-nfp" data-grupo="Componentes" data-nombre="Motor NFP con encoder" data-sub="Referencia V00 · 90:1" data-tipo="Componente · tracción V00" data-titulo="Motor NFP con encoder" data-estado="Referencia recuperada" data-validacion-estado="sin-registro" data-validacion="Sin registro de validación física; presencia del componente no confirmada." data-nivel="consulta" hidden>
       <p class="ayuda-pieza">Representación recuperada del montaje histórico para estudiar espacio y un futuro soporte.</p>
       <iframe title="Visor del motor NFP histórico" src="visor-probeta.html?tipo=motor&amp;integrado=1&amp;v=20261204-motor" data-taller></iframe>
       <div class="panel"><p><strong>NFP-GM37-555-1221 con encoder:</strong> 12 V, 21 W y reductora 90:1 según el montaje V00. El dibujo reproduce las envolventes del visor histórico: cuerpo Ø37 × 57 mm, reductora Ø37 × 24 mm y encoder Ø32 × 8 mm. El eje Ø6 × 12 mm es provisional. La geometría es una representación del proyecto, no un CAD del fabricante.</p><p>El soporte P00-SM01 es una propuesta conceptual no validada. Antes de fijar agujeros y tolerancias hay que contrastar la variante, las dimensiones y la fijación real del motor; el aro del visor histórico representa una pletina conceptual, no el patrón de tornillos del motor. El NFP 90:1 fue seleccionado en V00; su aplicación al Prototipo 00 y la existencia física no quedan confirmadas automáticamente.</p><a class="modelo-probeta" href="ficha-motor-nfp.html">Ficha técnica del motor</a> <a class="modelo-probeta" href="../../Robot_Modular/prototipo_rueda_v00/rueda_al_motor_3d.html">Abrir montaje histórico motor y rueda</a> <a class="modelo-probeta" href="https://nfpshop.ch/product/37mm-metal-gear-motor-model-nfp-gm37-555-en">Consultar familia NFP</a></div>
     </section>
-    <section id="probeta-placa-liston" class="pieza" data-scad-model="probeta-pr06" data-grupo="Probetas" data-nombre="Placa y listón" data-sub="PR06 · propuesta" data-tipo="Probeta · P00-PR06 V0.2" data-titulo="Placa desmontable sobre listón" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-placa-liston" class="pieza" data-scad-model="probeta-pr06" data-grupo="Probetas" data-nombre="Placa y listón" data-sub="PR06 · propuesta" data-tipo="Probeta · P00-PR06 V0.2" data-titulo="Placa desmontable sobre listón" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Fragmento de placa de 5 mm y listón de 20 × 20 mm para estudiar la fijación visible y enrasada de una placa al bastidor.</p>
       <iframe title="Visor 3D de la probeta de placa sobre listón" src="visor-probeta.html?tipo=placa-liston&amp;integrado=1&amp;v=20261205-pr06" data-taller></iframe>
       <div class="panel"><p>V0.2 añade tres receptores ciegos de piloto en serie en el listón (Ø2,3, Ø2,5 y Ø2,7 mm), como hipótesis a contrastar con la ficha del tornillo. El tornillo no está seleccionado y no hay ensayo físico: pilotos y avellanados no son valores de ficha. En el visor, los receptores se marcan sobre la cara superior y el avellanado se dibuja aproximado, por capas. Material y sistema de fijación siguen por definir; la probeta no está impresa.</p><a class="modelo-probeta" href="probetas/P00-PR06-placa-liston-v02.scad" download>Descargar SCAD conceptual V0.2</a> <a class="modelo-probeta" href="probetas/P00-PR06-placa-liston-v01.scad" download>V0.1 anterior</a> <a class="modelo-probeta" href="probetas/revision-probetas-2026-12-05.md">Revisión de probetas</a></div>
     </section>
-    <section id="probeta-union-listones" class="pieza" data-scad-model="probeta-pr07" data-grupo="Probetas" data-nombre="Extremo de listón" data-sub="P00-PR07 V0.2 · propuesta" data-tipo="Probeta · P00-PR07 V0.2" data-titulo="Extremo de listón a montante" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-union-listones" class="pieza" data-scad-model="probeta-pr07" data-grupo="Probetas" data-nombre="Extremo de listón" data-sub="P00-PR07 V0.2 · propuesta" data-tipo="Probeta · P00-PR07 V0.2" data-titulo="Extremo de listón a montante" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">El tornillo entraría desde la cara exterior del montante hacia el piloto ciego del extremo del listón, como en el esqueleto de la caja.</p>
       <iframe title="Visor 3D de la probeta de listón a montante" src="visor-probeta.html?tipo=union-listones&amp;integrado=1&amp;v=20261206-pr07v02" data-taller></iframe>
       <div class="panel"><p>V0.2 muestra un montante continuo de 20 × 20 × 40 mm con paso Ø3,4 mm y alojamiento cilíndrico Ø6 × 10 mm; el listón de 40 × 20 × 20 mm lleva un piloto ciego Ø2,5 × 14 mm. Las cotas son hipótesis geométricas, no valores de ficha. La selección de tornillo, acceso, material, rosca útil y resistencia siguen pendientes. V0.1 se conserva como dirección de tornillo anterior.</p><a class="modelo-probeta" href="probetas/P00-PR07-union-listones-v02.scad" download>Descargar SCAD conceptual V0.2</a> <a class="modelo-probeta" href="probetas/P00-PR07-union-listones-v01.scad" download>V0.1 anterior</a> <a class="modelo-probeta" href="probetas/revision-probetas-2026-12-06.md">Ficha y límites</a></div>
     </section>
-    <section id="probeta-empalme-liston" class="pieza" data-scad-model="probeta-pr08" data-grupo="Probetas" data-nombre="Empalme de listón" data-sub="P00-PR08 · propuesta" data-tipo="Probeta · P00-PR08 V0.1" data-titulo="Empalme longitudinal del esqueleto" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-empalme-liston" class="pieza" data-scad-model="probeta-pr08" data-grupo="Probetas" data-nombre="Empalme de listón" data-sub="P00-PR08 · propuesta" data-tipo="Probeta · P00-PR08 V0.1" data-titulo="Empalme longitudinal del esqueleto" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Probeta opcional para estudiar un empalme L-E1 anterior. La caja y el esqueleto actuales usan listones enteros en la A1; PR08 ya no forma parte del montaje predeterminado.</p>
       <iframe title="Visor 3D de la probeta de empalme longitudinal" src="visor-probeta.html?tipo=empalme-liston&amp;integrado=1&amp;v=20261206-pr08" data-taller></iframe>
       <div class="panel"><p>Dos fragmentos de 40 × 20 × 20 mm aíslan la sección macho y hembra de la propuesta anterior. El SCAD conserva la lengüeta, el alojamiento y los huecos transversales L-E1; paso Ø3,4, asiento Ø6,5 y piloto Ø2,5 × 6 mm son hipótesis geométricas, sin tornillo ni material seleccionados. Sigue siendo conceptual, sin impresión ni ensayo físico, y no se usa en el esqueleto actual.</p><a class="modelo-probeta" href="probetas/P00-PR08-empalme-liston-v01.scad" download>Descargar SCAD conceptual V0.1</a> <a class="modelo-probeta" href="probetas/revision-probetas-2026-12-06.md">Ficha y límites</a></div>
     </section>
-    <section id="probeta-asiento" class="pieza" data-scad-model="probeta-pr05" data-grupo="Probetas" data-nombre="Asiento de motor" data-sub="P00-PR05 · conceptual" data-tipo="Probeta · P00-PR05 V0.1 · V0.2" data-titulo="Asiento de motor" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-asiento" class="pieza" data-scad-model="probeta-pr05" data-grupo="Probetas" data-nombre="Asiento de motor" data-sub="P00-PR05 · conceptual" data-tipo="Probeta · P00-PR05 V0.1 · V0.2" data-titulo="Asiento de motor" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Sección de cuna para comparar dimensiones y ajuste; no representa fijación ni capacidad de carga.</p>
       <iframe title="Vista conceptual de la probeta de asiento" src="visor-probeta.html?tipo=asiento&amp;integrado=1&amp;v=20261204-sm01" data-taller></iframe>
       <div class="panel"><p>La vista corresponde a V0.1 (un asiento Ø37,4 mm). V0.2 es una serie de tres secciones con asientos Ø37,2, Ø37,4 y Ø37,6 mm (juego 0,2, 0,4 y 0,6 mm sobre 37 mm) para comparar el ajuste; conceptual, sin validar y sin ensayo físico.</p><a class="modelo-probeta" href="probetas/P00-PR05-asiento-motor.scad" download>Descargar SCAD</a> <a class="modelo-probeta" href="probetas/P00-PR05-asiento-motor-v02.scad" download>Serie de juegos V0.2</a><a class="modelo-probeta" href="p00-sm01-soporte-motor.md">Ficha y ensayo propuesto</a></div>
     </section>
-    <section id="probeta-union" class="pieza" data-scad-model="probeta-pr04" data-grupo="Probetas" data-nombre="Unión y fijación" data-sub="P00-PR04 · conceptual" data-tipo="Probeta · P00-PR04 V0.1" data-titulo="Unión y fijación" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-union" class="pieza" data-scad-model="probeta-pr04" data-grupo="Probetas" data-nombre="Unión y fijación" data-sub="P00-PR04 · conceptual" data-tipo="Probeta · P00-PR04 V0.1" data-titulo="Unión y fijación" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Estudiar cómo se unen y desmontan dos piezas impresas con tornillería comercial.</p>
       <iframe title="Visor conceptual de la unión y fijación" src="visor-probeta.html?tipo=union&amp;integrado=1&amp;v=20261204-cuna-agujeros" data-taller></iframe>
       <div class="panel"><p>La vista muestra una aproximación de las dos piezas de PR04 separadas. Sus cotas son arbitrarias y el tornillo, el material y el apoyo siguen sin definir. No está listo para fabricar ni ensayado.</p><p>Existe además una V0.2, propuesta conceptual sin validar. Ni V0.1 ni V0.2 son la fijación de una placa al bastidor: esa se estudia en PR06 y PR07.</p><a class="descarga-probeta" href="probetas/union-fijacion-concepto.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR04-union-concepto.scad" download>Descargar modelo conceptual OpenSCAD</a> <a class="modelo-probeta" href="probetas/P00-PR04-union-v02.scad" download>Descargar V0.2 OpenSCAD</a> <a class="modelo-probeta" href="probetas/P00-PR04-union-v02.md">Nota de V0.2</a></div>
     </section>
-    <section id="probeta-taladros" class="pieza" data-scad-model="probeta-pr01" data-grupo="Probetas" data-nombre="Taladros" data-sub="P00-PR01 · conceptual" data-tipo="Probeta · P00-PR01 V0.1" data-titulo="Taladros de referencia" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-taladros" class="pieza" data-scad-model="probeta-pr01" data-grupo="Probetas" data-nombre="Taladros" data-sub="P00-PR01 · conceptual" data-tipo="Probeta · P00-PR01 V0.1" data-titulo="Taladros de referencia" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Comparar diámetros diseñados con los obtenidos al imprimir.</p>
       <iframe title="Visor 3D de la probeta de taladros" src="visor-probeta.html?tipo=taladros&amp;integrado=1" data-taller></iframe>
       <div class="panel"><p>El modelo permite estudiar la desviación geométrica de los agujeros. Sus diámetros no son pilotos definitivos para tornillos.</p><a class="descarga-probeta" href="probetas/P00-PR01-ficha.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR01-taladros.scad" download>Descargar modelo OpenSCAD</a></div>
     </section>
-    <section id="probeta-encaje" class="pieza" data-scad-model="probeta-pr02" data-grupo="Probetas" data-nombre="Lengüeta y canal" data-sub="P00-PR02 · conceptual" data-tipo="Probeta · P00-PR02 V0.1" data-titulo="Lengüeta y canal" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-encaje" class="pieza" data-scad-model="probeta-pr02" data-grupo="Probetas" data-nombre="Lengüeta y canal" data-sub="P00-PR02 · conceptual" data-tipo="Probeta · P00-PR02 V0.1" data-titulo="Lengüeta y canal" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Comparar el ajuste deslizante entre dos superficies impresas.</p>
       <iframe title="Visor 3D de la probeta de lengüeta y canal" src="visor-probeta.html?tipo=encaje&amp;integrado=1" data-taller></iframe>
       <div class="panel"><p>Sirve para estudiar holguras y montaje. No representa todavía una unión atornillada del robot.</p><a class="descarga-probeta" href="probetas/P00-PR02-ficha.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR02-encaje.scad" download>Descargar modelo OpenSCAD</a></div>
     </section>
-    <section id="probeta-barra" class="pieza" data-scad-model="probeta-pr03" data-grupo="Probetas" data-nombre="Barra de comparación" data-sub="P00-PR03 · conceptual" data-tipo="Probeta · P00-PR03 V0.1" data-titulo="Barra de comparación" data-estado="Conceptual" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
+    <section id="probeta-barra" class="pieza" data-scad-model="probeta-pr03" data-grupo="Probetas" data-nombre="Barra de comparación" data-sub="P00-PR03 · conceptual" data-tipo="Probeta · P00-PR03 V0.1" data-titulo="Barra de comparación" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico." data-nivel="estudio" hidden>
       <p class="ayuda-pieza">Comparar el comportamiento de muestras impresas con distintas orientaciones o ajustes.</p>
       <iframe title="Visor 3D de la barra de comparación" src="visor-probeta.html?tipo=barra&amp;integrado=1" data-taller></iframe>
       <div class="panel"><p>Es una muestra comparativa no normalizada; por sí sola no acredita la resistencia estructural del robot.</p><a class="descarga-probeta" href="probetas/P00-PR03-ficha.pdf" download>Descargar PDF explicativo</a> <a class="modelo-probeta" href="probetas/P00-PR03-barra.scad" download>Descargar modelo OpenSCAD</a></div>
     </section>
-    <section id="robot-modular-v00" class="pieza" data-scad-model="robot-modular-v00" data-grupo="Antecedentes" data-nombre="Robot modular completo" data-sub="V00 · brazos, pinzas y base" data-tipo="Composición histórica · V00" data-titulo="Robot modular completo V00" data-estado="Antecedente histórico" data-validacion="Sin validación física registrada para V00." data-nivel="anterior" hidden>
+    <section id="robot-modular-v00" class="pieza" data-scad-model="robot-modular-v00" data-grupo="Antecedentes" data-nombre="Robot modular completo" data-sub="V00 · brazos, pinzas y base" data-tipo="Composición histórica · V00" data-titulo="Robot modular completo V00" data-estado="Antecedente histórico" data-validacion-estado="sin-registro" data-validacion="Sin validación física registrada para V00." data-nivel="anterior" hidden>
       <p class="ayuda-pieza">Composición recuperada del taller anterior para consultar juntos los brazos, las pinzas, la columna y la base. Se mantiene como antecedente independiente del montaje P00.</p>
       <iframe title="Composición completa del robot modular V00" src="../../Robot_Modular/modelos_3d/robot_modular_brazos_pinzas_base.html" data-taller></iframe>
       <div class="panel"><p>Los controles de articulación, giro de columna, retranqueo del eje, extracción de batería y separación cambian la postura o disposición mostrada. No editan cotas de piezas ni preparan un conjunto para impresión; la base completa de 400 × 400 mm supera la zona XY de referencia de la A1.</p></div>
@@ -251,11 +251,11 @@
       <button type="button" id="abrir-dimensiones-fabricacion" aria-controls="listado-dimensiones">Abrir Dimensiones y materiales</button>
     </div>
     <div class="panel">
-      <h3>Material y exportación por pieza</h3>
-      <p>Cada pieza del taller ofrece el botón «Material y exportación» (asignación de filamento, 3MF y STL con OpenSCAD). Qué opciones quedan disponibles depende de la pieza y de que el servicio local de OpenSCAD esté activo. Abre una pieza para usarlo:</p>
+      <h3>Preparar fabricación por pieza</h3>
+      <p>Cada pieza del taller ofrece el botón «Preparar fabricación» (asignación de filamento, 3MF y STL con OpenSCAD). Qué opciones quedan disponibles depende de la pieza y de que el servicio local de OpenSCAD esté activo. Abre una pieza para usarlo:</p>
       <ul>
-        <li><a href="#placa">Placa de montaje</a> (editable)</li>
-        <li><a href="#liston">Listones y montantes</a> (editable)</li>
+        <li><a href="#placa" data-preparar>Placa de montaje</a> (editable)</li>
+        <li><a href="#liston" data-preparar>Listones y montantes</a> (editable)</li>
         <li><a href="#composicion-caja">Caja de la base</a> (composición)</li>
       </ul>
       <p>La disponibilidad de las bobinas y el comportamiento al imprimir siguen sin verificar.</p>

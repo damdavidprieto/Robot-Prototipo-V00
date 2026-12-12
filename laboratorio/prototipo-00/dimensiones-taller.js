@@ -7,7 +7,7 @@
       soloFuente:'modelo-p00-p.js y uniones-p00-p.js derivan perfiles y geometría. Los encajes por borde se reparten simétricamente con separación entre centros de hasta 100 mm. El refuerzo usa altura total H = espesor + 13 mm; sin activarlo se conserva la variante histórica. Las propuestas de resaltes y división no se añaden al sólido principal.',
       a1:'«Máximo XY de diseño» aplica un preset fijo de 246 × 246 × 5 mm conservando taladros, encajes, resaltes y montaje. Las geometrías que no caben se notifican. STL y 3MF comprueban margen, huella y altura real, incluido el refuerzo interior. No se exportan módulos divididos; hay que confirmar orientación y laminado en Bambu Studio.',
       montaje:'Las cotas, taladros, encajes por borde, refuerzo interior y preparación de bisagra cambian el modelo guardado o exportado. Proponer resaltes o cortes no modifica por sí mismo la placa principal. La reserva de cada taladro incluye el avellanado cuando existe.',
-      vista:'Cámara y rotación solo cambian la vista. «Colocar taladro» arma la herramienta; el clic sobre la placa sí añade geometría. Los croquis de resaltes y división son propuestas de inspección.',
+      vista:'Cámara y rotación solo cambian la vista. «Colocar agujero en la placa» arma la herramienta; el clic sobre la placa sí añade geometría con el tipo y la medida de «Agujero nuevo». Los croquis de resaltes y división son propuestas de inspección.',
       fuentes:[{href:'taller-p00-p.html',texto:'Editor P00-P'},{href:'modelo-p00-p.js',texto:'Modelo P00-P'},{href:'uniones-p00-p.js',texto:'Perfiles y uniones'}]
     },
     {

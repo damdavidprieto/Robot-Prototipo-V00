@@ -38,3 +38,29 @@ Límites: solo la placa admite guardar; listón y escuadra no. En ancho estrecho
 ## Actualización: guardado en archivos del repositorio
 
 «Guardar versión» ya no guarda en `localStorage`: escribe un JSON nuevo en `laboratorio/prototipo-00/revisiones/placa-p00-p/` mediante el servicio local. El resultado (ruta o motivo del fallo) aparece en un aviso bajo la subbarra. Detalles, formato y límites en [`prototipo-00/README-revisiones.md`](../../../prototipo-00/README-revisiones.md).
+
+## Actualización: cabecera del editor de la placa
+
+«Material y exportación» pasa a llamarse **Preparar fabricación** (el panel muestra la pieza abierta, «Placa de montaje», y los enlaces de Fabricación abren el mismo panel). «Abrir en pestaña ↗» pasa a **Abrir editor en otra pestaña ↗** en las piezas editables, como enlace secundario al final de las acciones. **Ampliar visor** ya no aparece en las piezas de Diseño, donde no hay lista lateral que ocultar; se conserva en Composiciones y Probetas. Los controles de cámara y de tamaño del visor pertenecen al editor integrado y no cambian.
+
+## Actualización: textos de cabecera y estado del borrador
+
+- Se retiran «Modelo editable: cambia sus parámetros…» y «El borrador se mantiene al cambiar de pieza…». El significado de cada nivel pasa a una ayuda «?» junto al indicador (ratón, foco de teclado o pulsación; Escape la cierra; el texto queda como descripción para lectores). Siguen visibles bajo el título las limitaciones de «Estudio» («No es una pieza lista para fabricar») y «Anterior», y los detalles propios de cada pieza.
+- El estado del borrador está siempre visible en la subbarra, junto a «Guardar versión»: sin cambios · cambios sin guardar (con «Exportar copia JSON») · guardando · versión guardada con su ruta · fallo del servicio con el borrador conservado.
+- Los avisos al sustituir un borrador con cambios (revisión, preset, copia JSON) explican que se pierde salvo guardar una versión o exportar una copia. El aviso del navegador al salir de la página es el estándar y no admite texto propio.
+
+## Actualización: visor de la placa
+
+Se retira la línea superior del visor («Vista de la placa» · «Arrastra para girar · rueda para acercar»); el visor conserva su nombre accesible. Junto a los controles de cámara hay un botón **ⓘ** que abre una ayuda breve (girar, acercar y alejar, mover la vista, controles de cámara y teclado). Se cierra con Escape, al pulsar fuera o al volver a pulsar el botón, y devuelve el foco al botón. En ancho estrecho se abre hacia abajo si no hay espacio sobre los controles.
+
+## Actualización: agujeros de la placa
+
+«Colocar agujero en la placa» usa el panel **Agujero nuevo** (tipo y medida) tanto al pulsar la placa como con el botón «Añadir agujero». Cada fila permite editar tipo, medida y diámetro. Tipos: agujero liso (Ø de paso; M2–M6 con paso medio ISO 273: 2,4 · 2,9 · 3,4 · 4,5 · 5,5 · 6,6 mm, y habituales 3, 4, 5, 6, 8, 10 mm), agujero para roscar con herramienta (Ø de broca de roscado: 1,6 · 2,05 · 2,5 · 3,3 · 4,2 · 5 mm) y rosca impresa **experimental** (Ø nominal M2–M6 con su paso 0,4 · 0,45 · 0,5 · 0,7 · 0,8 · 1 mm; núcleo = Ø nominal − 1,0825 × paso; hueco libre = Ø nominal + 2 × holgura radial, 0,15 mm por defecto). Son valores orientativos, sin validación en impresión. Los diseños guardados no cambian de formato: la medida mostrada se deduce de tipo, diámetro y paso.
+
+## Actualización: índice, rejilla e impresora y cabecera en una línea
+
+- Índice del editor: «Ir a sección» con Dimensiones, Agujeros, Encajes de borde, Revisiones y copias y Estudio de división (abre las secciones plegadas). Se retiran «Guardar versión» (subbarra) y «Preparar fabricación» (cabecera de la pieza); el bloque «Preparar impresión A1», con la reserva XY y el STL de placa entera, sigue en el editor.
+- Rejilla e impresora: la nota permanente se sustituye por la etiqueta «Impresora: Bambu Lab A1» y una ayuda «ⓘ» junto a los controles del visor (zona de diseño 246 × 246 mm, volumen XY nominal 256 × 256 mm, reserva de 5 mm por lado). Las cifras salen de `impresion-a1.js`.
+- Cabecera de la pieza: título, nivel con su ayuda y validación física en una línea cuando hay espacio; si no, los indicadores pasan debajo. El detalle de validación ocupa su propia línea.
+
+Límites: el pellizco con dedos reales sigue sin probarse (solo eventos táctiles sintéticos) y los diámetros de agujeros y roscas requieren probetas físicas.
