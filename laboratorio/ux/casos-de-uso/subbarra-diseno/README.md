@@ -64,3 +64,28 @@ Se retira la línea superior del visor («Vista de la placa» · «Arrastra para
 - Cabecera de la pieza: título, nivel con su ayuda y validación física en una línea cuando hay espacio; si no, los indicadores pasan debajo. El detalle de validación ocupa su propia línea.
 
 Límites: el pellizco con dedos reales sigue sin probarse (solo eventos táctiles sintéticos) y los diámetros de agujeros y roscas requieren probetas físicas.
+
+## Actualización: bloque «Dimensiones» en todas las piezas
+
+Todas las piezas llevan un bloque desplegable «Dimensiones» con el estilo de «Ir a sección»: cerrado muestra un resumen en la cabecera y abierto, sus datos; se abre por defecto y se recuerda la elección de cada bloque en el navegador (`bloques-taller.js`).
+- Placa P00-P: croquis, ancho, fondo y espesor, tamaños predefinidos y referencia de impresora; el resumen se actualiza al editar. Listones y escuadra: su bloque va dentro del editor (campos o medidas).
+- Resto de piezas y composiciones: columna lateral con el resumen documentado y lo que registra el listado común de `dimensiones-taller.js` (qué se puede editar, qué solo está en la fuente, qué no está disponible). Donde no hay cotas documentadas se dice así.
+- «Ir a sección» (placa y listón) abre el bloque si está plegado.
+Pendiente: las cotas de las piezas de consulta y estudio son las documentadas, no se leen del modelo; las probetas PR01–PR03 y la bisagra B02 no tienen cotas publicadas.
+
+## Actualización: bloques plegables del editor de la placa y de los listones
+
+- Placa P00-P: «Dimensiones» (abierto la primera vez), «Agujeros», «Encajes de borde», «Preparar placa para bisagra», «Revisiones y copias», «Proponer resaltes interiores» y «Estudio de división» usan el mismo bloque (`bloques-taller.js`, `.bloque-desplegable`). Cerrados muestran un resumen vivo; la elección de cada bloque se recuerda en el navegador.
+- «Ir a sección» abre el bloque de destino antes de desplazarse; se añade «Preparar placa para bisagra». Un campo inválido dentro de un bloque cerrado abre el bloque al intentar guardar y el resumen añade «revisar campos».
+- Listones: «Taladros pasantes», «Empalme · retención L-E1» (solo si el preset lo tiene) y «Salida» (abierto por defecto: contiene la descarga del SCAD).
+
+## Actualización: sin «Ir a sección» en placa y listones
+
+Se retira el índice «Ir a sección» de la placa P00-P y de los listones: sus secciones son bloques plegables siempre visibles en el panel. «Preparar impresión» pasa a ser un bloque más (resumen «Bambu Lab A1 · reserva XY …»; dentro, la reserva XY y «Preparar STL de placa entera»). «Preparar fabricación» de la cabecera sigue siendo el flujo de material y exportación 3MF de la pieza abierta. Los enlaces directos con # abren el bloque de destino.
+
+## Actualización: ajuste de impresión y estado del borrador
+
+- «Dimensiones» de la placa ya no repite la ficha de la A1 ni «Borrador inicial o versión guardada». La etiqueta «Impresora: Bambu Lab A1» y su ayuda junto al visor se mantienen.
+- El resultado variable de ajuste y orientación (envolvente, si cabe, orientación) está en «Preparar impresión», junto a la reserva XY, en la placa y en los listones; el resumen cerrado añade «cabe / no cabe».
+- En el Taller integrado el estado del borrador lo muestra la subbarra; el editor solo conserva sus avisos de error. Abierto fuera del Taller sigue mostrando el estado.
+- Escuadra y composición de caja: la nota de la A1 pasa a un bloque «Preparar impresión» de consulta.

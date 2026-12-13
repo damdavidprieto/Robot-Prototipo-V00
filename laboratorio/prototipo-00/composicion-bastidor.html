@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Caja con bastidor</title>
   <script>document.documentElement.classList.add('composicion-pantalla'); if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado'); if (new URLSearchParams(location.search).has('fijo')) document.documentElement.classList.add('taller-fijo');</script>
-  <link rel="stylesheet" href="taller-visual.css?v=20261211-ux2">
+  <link rel="stylesheet" href="taller-visual.css?v=20261212-aju1">
   <style>
     .composicion-inspector h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
     .composicion-presets { margin: 0 0 .8rem; padding: .75rem; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: var(--radio); }
@@ -52,19 +52,20 @@
         <h2 id="notas-caja">Notas del modelo</h2>
         <p class="nota">La separación ilustra el desmontaje tras retirar los tornillos; no comprueba todavía la secuencia ni las fijaciones reales.</p>
         <p class="nota">El bastidor reutiliza los ocho listones enteros y cuatro montantes del esqueleto compartido. Las marcas ocre representan posiciones de fijación propuestas; no son tornillos seleccionados. Las marcas de cabeza de panel también son orientativas.</p>
-        <p class="nota">La A1 tiene cama nominal 256 × 256 × 256 mm. Con 5 mm de margen por lado, la zona XY de referencia es 246 × 246 mm. Los listones de 250 × 20 mm requieren una orientación diagonal candidata con huella aproximada de 191 × 191 mm. Confirma orientación, adhesión y laminado en Bambu Studio.</p>
+        <details id="preparar-impresion" class="bloque-desplegable"><summary><h2 class="titulo-bloque">Preparar impresión</h2><span class="resumen-bloque" id="resumen-impresion">Bambu Lab A1</span></summary><div class="bloque-cuerpo"><p class="nota">La A1 tiene cama nominal 256 × 256 × 256 mm. Con 5 mm de margen por lado, la zona XY de referencia es 246 × 246 mm. Los listones de 250 × 20 mm requieren una orientación diagonal candidata con huella aproximada de 191 × 191 mm. Confirma orientación, adhesión y laminado en Bambu Studio.</p></div></details>
       </section>
     </aside>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="escena-taller.js"></script>
-  <script src="../impresion-a1.js"></script>
+  <script src="../impresion-a1.js"></script><script src="bloques-taller.js?v=20261212-aju1"></script>
   <script src="modelo-caja-p00.js"></script>
   <script src="geometria-caja-bastidor.js?v=a1-listones-enteros"></script>
   <script src="malla-bastidor-p00.js?v=a1-listones-enteros"></script>
   <script src="composicion-bastidor.js?v=20261210-openscad"></script>
-  <script src="altura-marco.js?v=20261210-revision"></script>
+  <script>(()=>{const a=window.tallerImpresionA1,b=document.getElementById("preparar-impresion");if(!b||!window.bloquesTaller)return;bloquesTaller.preparar(b,"bastidor-impresion");if(a)bloquesTaller.resumen(b,`${a.fabricante} ${a.modelo} · zona XY ${a.zonaReferenciaXYmm} × ${a.zonaReferenciaXYmm} mm`);})();</script>
+<script src="altura-marco.js?v=20261210-revision"></script>
   <script>
     (() => {
       const boton = document.getElementById('solo-esqueleto');

@@ -218,6 +218,15 @@
       // Sin inspector propio, la ayuda queda como subtítulo compacto de la cabecera.
       titulos.append(ayuda);
     }
+    // «Dimensiones»: bloque común con resumen. Placa, listones y escuadra lo llevan en su editor; el resto, en la columna lateral.
+    if (seccion.dataset.dimensionesPropias === undefined) {
+      let inspector = cuerpo.querySelector(':scope > .pieza-inspector');
+      if (!inspector) {
+        inspector = el('aside', { class: 'pieza-inspector', 'aria-label': `Datos de ${d.nombre}` });
+        cuerpo.append(inspector); cuerpo.dataset.inspector = '';
+      }
+      inspector.prepend(construirDimensiones(seccion));
+    }
     seccion.append(cuerpo);
     marco.addEventListener('load', () => {
       if (!marco.getAttribute('src') || marco.getAttribute('src') === 'about:blank') return;
@@ -229,6 +238,23 @@
       if (d.conservar !== undefined) vigilarBorrador(seccion, registro);
       try { marco.contentWindow.dispatchEvent(new Event('resize')); } catch (_) { /* marco aislado */ }
     });
+  }
+
+  // Datos disponibles de «Dimensiones» para piezas sin cotas editables: resumen documentado y lo que registra el listado común.
+  function construirDimensiones(seccion) {
+    const d = seccion.dataset;
+    const reg = window.datosDimensionesTaller?.find(pieza => pieza.id === seccion.id);
+    const resumen = d.dimensiones || reg?.medidas?.split(/[;.]/)[0] || 'Sin cotas documentadas en el visor';
+    const datos = el('dl', { class: 'datos-bloque' });
+    const fila = (titulo, texto) => { if (texto) datos.append(el('dt', { texto: titulo }), el('dd', { texto })); };
+    fila('Medidas', reg?.medidas || d.dimensiones);
+    fila('Qué se puede editar', reg?.interfaz);
+    fila('Solo en la fuente', reg?.soloFuente);
+    fila('No disponible', reg?.ausencia);
+    if (!datos.children.length) fila('Medidas', 'No hay cotas documentadas para este elemento en el Taller.');
+    const listado = el('button', { type: 'button', class: 'accion-secundaria', texto: 'Ver listado completo de dimensiones y materiales' });
+    listado.addEventListener('click', () => abrirDimensiones.click());
+    return window.bloquesTaller.crear({ id: `dimensiones-${seccion.id}`, titulo: 'Dimensiones', resumen, nivel: 3, clave: `${seccion.id}-dimensiones`, contenido: [datos, listado] });
   }
 
   function urlMarco(marco, integrado) {

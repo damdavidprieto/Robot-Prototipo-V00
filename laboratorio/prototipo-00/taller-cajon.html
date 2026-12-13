@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cajón bajo escritorio · Taller 3D</title>
+  <link rel="stylesheet" href="../interfaz.css">
+  <link rel="stylesheet" href="taller-visual.css?v=20261213-cajon2">
+  <link rel="stylesheet" href="taller-liston.css?v=20261213-cajon2">
+  <script>if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado');if(new URLSearchParams(location.search).has('fijo'))document.documentElement.classList.add('taller-fijo');</script>
+</head>
+<body>
+  <header class="cabecera-liston"><h1>Cajón bajo escritorio</h1><p>Pieza monolítica · no validada</p></header>
+  <main class="taller-contenido">
+    <p class="introduccion-liston">Cajón completo editable. Evita el esqueleto cuando cabe como una sola pieza en la cama.</p>
+    <div class="taller taller-editor">
+      <section aria-label="Vista del cajón">
+        <div id="vista" class="vista" aria-label="Vista tridimensional orientativa del cajón"></div>
+        <div class="linea" id="camaras" role="group" aria-label="Controles de cámara">
+          <button type="button" data-vista="3d">3D</button>
+          <button type="button" data-vista="superior">Superior</button>
+          <button type="button" data-vista="frontal">Frontal</button>
+          <button type="button" data-vista="lateral">Lateral</button>
+          <button type="button" data-vista="acercar">Acercar</button>
+          <button type="button" data-vista="alejar">Alejar</button>
+          <button type="button" data-vista="centrar">Centrar</button>
+        </div>
+        <div class="opciones-visor"><label><input id="rotar" type="checkbox"> Rotar continuamente</label></div>
+      </section>
+      <section aria-label="Edición del cajón">
+        <details id="dimensiones" class="bloque-desplegable" open>
+          <summary><h2 class="titulo-bloque">Dimensiones</h2><span id="resumen-dimensiones" class="resumen-bloque"></span></summary>
+          <div class="bloque-cuerpo">
+            <p id="cotas" aria-live="polite"></p>
+            <svg id="croquis" viewBox="0 0 360 260" role="img" aria-label="Croquis del cajón"></svg>
+            <div class="rejilla">
+              <label>Ancho X (mm)<input id="ancho" type="number" min="80" max="246" step="1" value="240"></label>
+              <label>Fondo Y (mm)<input id="fondo" type="number" min="80" max="246" step="1" value="180"></label>
+              <label>Alto Z (mm)<input id="alto" type="number" min="30" max="256" step="1" value="70"></label>
+              <label>Grosor de pared (mm)<input id="grosor" type="number" min="2" max="12" step="0.5" value="4"></label>
+              <label>Pestañas laterales (mm)<input id="pestaña" type="number" min="0" max="60" step="1" value="20"></label>
+            </div>
+            <div class="linea"><button id="dimensionar-cajon-a1" type="button">Dimensionar al máximo de la A1</button></div>
+          </div>
+        </details>
+        <details id="preparar-impresion" class="bloque-desplegable">
+          <summary><h2 class="titulo-bloque">Preparar impresión</h2><span id="resumen-impresion" class="resumen-bloque"></span></summary>
+          <div class="bloque-cuerpo">
+            <p id="resultado-ajuste" class="resultado-ajuste" aria-live="polite"></p>
+            <p class="aviso-liston">Pieza conceptual sin probar. Las pestañas no acreditan resistencia ni fijación al escritorio. Comprueba carga, correderas, orientación y laminado en Bambu Studio.</p>
+          </div>
+        </details>
+        <details id="salida" class="bloque-desplegable" open>
+          <summary><h2 class="titulo-bloque">Salida</h2><span id="resumen-salida" class="resumen-bloque"></span></summary>
+          <div class="bloque-cuerpo"><button id="descargar" class="accion-principal" type="button">Descargar SCAD</button></div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="../impresion-a1.js"></script>
+  <script src="bloques-taller.js?v=20261213-cajon1"></script>
+  <script src="escena-taller.js"></script>
+  <script src="modelo-cajon-p00.js?v=20261213-cajon1"></script>
+  <script src="deslizadores-dimensiones.js?v=20261213-cajon1"></script>
+  <script src="taller-cajon.js?v=20261213-cajon2"></script>
+  <script src="altura-marco.js?v=20261210-revision"></script>
+</body>
+</html>

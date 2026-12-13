@@ -1,6 +1,10 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), entradas=['largo','ancho','alto'];
+  const bloques=window.bloquesTaller;
+  if(!bloques)throw Error('Falta el sistema compartido de bloques del Taller.');
+  [['dimensiones','liston-dimensiones'],['edicion-taladros','liston-taladros'],['empalme','liston-empalme'],['preparar-impresion','liston-impresion'],['salida','liston-salida']]
+    .forEach(([id,clave])=>bloques.preparar($(id),clave));
   let taladros=[], escena, camara, renderer, controles, grupo, rejilla, piezaEditable=null;
   const marco=window.geometriaCajaBastidorP00().marco;
   const impresora=window.tallerImpresionA1;
@@ -14,14 +18,28 @@
     const planta=impresora.comprobarRectanguloXY(p.largo,p.ancho);
     return {...planta,cabe:planta.cabe&&p.alto<=impresora.volumenNominalMm.z,altura:impresora.volumenNominalMm.z};
   }
+  function dibujarCroquis(p=valores()){
+    const svg=$('croquis'),ns='http://www.w3.org/2000/svg';
+    svg.replaceChildren();
+    const crear=(nombre,atributos)=>{const nodo=document.createElementNS(ns,nombre);Object.entries(atributos).forEach(([clave,valor])=>nodo.setAttribute(clave,String(valor)));svg.append(nodo);return nodo;};
+    const cotasValidas=entradas.every(id=>Number.isFinite(p[id])&&p[id]>0);
+    if(!cotasValidas)return;
+    const escala=Math.min(290/p.largo,180/p.ancho),x=(360-p.largo*escala)/2,y=(230-p.ancho*escala)/2;
+    const punto=([px,py])=>[x+px*escala,y+(p.ancho-py)*escala];
+    svg.setAttribute('aria-label',`Croquis del listón: ${p.largo} por ${p.ancho} por ${p.alto} milímetros${taladros.length?`, ${taladros.length} taladros`:''}.`);
+    crear('rect',{x,y,width:p.largo*escala,height:p.ancho*escala,fill:'#c6deea',stroke:'#324659'});
+    for(const h of taladros){
+      if(!Number.isFinite(h.x))continue;
+      const radio=Math.max(0,exterior(h)),[cx,cy]=punto([h.x,p.ancho/2]);
+      crear('circle',{cx,cy,r:radio*escala/2,fill:'#182334'});
+    }
+  }
   function dimensionarAlMaximoA1(){
-    const estado=$('estado-dimensionar-a1'), p=valores(), zona=impresora.zonaReferenciaXYmm;
+    const p=valores(), zona=impresora.zonaReferenciaXYmm;
     if(presetActual){
-      estado.textContent='Los presets del esqueleto conservan sus longitudes de montaje. Cambia a Listón personalizado para dimensionar esta pieza.';
       return;
     }
     if(!Number.isFinite(p.ancho)||p.ancho<=0||p.ancho>zona){
-      estado.textContent=`El lado Y debe ser válido y no superar la zona XY de referencia de ${zona} mm.`;
       return;
     }
     const largoAlineado=zona;
@@ -29,18 +47,14 @@
     const paso=Number($('largo').step)||1;
     const largo=Math.min(Number($('largo').max),Math.floor((Math.max(largoAlineado,largoDiagonal)+1e-9)/paso)*paso);
     if(largo<Number($('largo').min)){
-      estado.textContent='La sección actual no deja una longitud imprimible dentro de la referencia XY de la A1.';
       return;
     }
     const taladroFuera=taladros.find(h=>h.x+exterior(h)/2>largo-2);
     if(taladroFuera){
-      estado.textContent=`No se cambió la pieza: el taladro situado en X=${taladroFuera.x} mm necesita más longitud. Reubícalo o elimínalo primero.`;
       return;
     }
     $('largo').value=String(largo);
     actualizar();
-    const cama=revisarCama();
-    estado.textContent=`Longitud ajustada a ${largo} mm; sección ${p.ancho} × ${p.alto} mm conservada. Orientación candidata: ${cama.orientacion||'alineada'}; confirma la huella y el laminado en Bambu Studio.`;
   }
   const diametroCabeza=d=>({3.4:6.5,4.5:8.5,5.5:10.5})[d];
   const exterior=h=>h.avellanado?diametroCabeza(h.d):h.d;
@@ -127,11 +141,21 @@
     else {const puntos={superior:[cx,cy-.01,cz+d*1.6],frontal:[cx,cy-d*1.6,cz],lateral:[cx+d*1.6,cy,cz],centrar:[cx+d*.8,cy-d*.9,cz+d*.8],'3d':[cx+d*.8,cy-d*.9,cz+d*.8]};camara.position.set(...puntos[vista]);}
     controles.update();
   }
-  function actualizar(){lista();const error=validar(),p=valores(),cama=revisarCama(p),huella=cama.huella?cama.huella.map(v=>Number(v.toFixed(1))).join(' × '):'—';$('estado').textContent=error||`${taladros.length} taladros. Huella XY candidata ${huella} mm, orientación ${cama.orientacion||'no disponible'}; confirmar en Bambu Studio.`;$('descargar').disabled=!!error;
+  function actualizar(){lista();const error=validar(),p=valores(),cama=revisarCama(p),huella=cama.huella?cama.huella.map(v=>Number(v.toFixed(1))).join(' × '):'—';$('estado').textContent=error||`${taladros.length} taladros.`;$('resultado-ajuste').textContent=error?'Corrige las dimensiones para comprobar el ajuste.':`Huella XY candidata ${huella} mm, orientación ${cama.orientacion||'no disponible'}${cama.cabe?'':' · no cabe en la zona de diseño'}; confirmar en Bambu Studio.`;bloques.resumen('preparar-impresion',`${impresora.fabricante} ${impresora.modelo}${error?'':cama.cabe?' · cabe':' · no cabe'}`);$('descargar').disabled=!!error;
     $('empalme').hidden=!presetActual?.empalme;
-    if(presetActual?.empalme){const e=presetActual.empalme,r=e.retencion;
+    bloques.resumen('edicion-taladros',taladros.length?`${taladros.length} ${taladros.length===1?'taladro':'taladros'}`:'Sin taladros');
+    bloques.resumen('salida',error?'No disponible · corrige las dimensiones':presetActual?`SCAD de ${presetActual.id}`:'SCAD del listón');
+    if(presetActual?.empalme){const e=presetActual.empalme,r=e.retencion;bloques.resumen('empalme',`${r.id} · ${e.tipoTramo==='macho'?'lengüeta con piloto ciego':'alojamiento con paso y asiento'}`);
       $('detalle-empalme').textContent=`${presetActual.id} · ${e.tipoTramo==='macho'?'lengüeta con piloto ciego':'alojamiento con paso y asiento de cabeza'} · pareja ${presetActual.liston} · ${r.id}. Centro a ${r.posicionSolape} mm del inicio del solape; cara exterior ${r.caraExterior==='min'?'mínima':'máxima'} de la sección. La marca ámbar del visor indica la cabeza en la hembra; la marca oscura, la boca del piloto en el macho.`;}
-    if(!error){$('cotas').textContent=presetActual?`${presetActual.id} · ${p.largo} × ${p.ancho} × ${p.alto} mm · huecos conceptuales`: `X ${p.largo} × Y ${p.ancho} × Z ${p.alto} mm · ${taladros.length} taladros`;dibujar();}
+    const cota=id=>Number.isFinite(p[id])?String(p[id]).replace('.',','):'—';
+    const dimensionesInvalidas=entradas.some(id=>!$(id).value||!Number.isFinite(p[id])||p[id]<Number($(id).min)||p[id]>Number($(id).max));
+    const bloqueDimensiones=$('dimensiones');
+    bloqueDimensiones.classList.toggle('con-aviso',dimensionesInvalidas);
+    entradas.forEach(id=>$(id).toggleAttribute('aria-invalid',dimensionesInvalidas&&(!$(id).value||!Number.isFinite(p[id])||p[id]<Number($(id).min)||p[id]>Number($(id).max))));
+    bloques.resumen('dimensiones',`Longitud ${cota('largo')} · Lado Y ${cota('ancho')} · Lado Z ${cota('alto')} mm${presetActual?' · '+presetActual.id:''}${dimensionesInvalidas?' · revisar cotas':''}`);
+    $('cotas').textContent=presetActual?`${presetActual.id} · ${cota('largo')} × ${cota('ancho')} × ${cota('alto')} mm · huecos conceptuales`: `X ${cota('largo')} × Y ${cota('ancho')} × Z ${cota('alto')} mm · ${taladros.length} taladros`;
+    dibujarCroquis(p);
+    if(!error)dibujar();
     window.dispatchEvent(new Event('taller-editor-actualizado'));
   }
   $('agregar').onclick=()=>{const x=Number($('posicion').value),d=Number($('diametro').value);if(!$('posicion').value||!Number.isFinite(x)){ $('estado').textContent='Introduce una posición válida.';return;}agregarTaladro({cara:$('cara').value,x,d,avellanado:$('alojamiento').value==='avellanado'});};
@@ -150,21 +174,16 @@
       presetActual=piezasEsqueleto.find(p=>p.id===selectorPreset.value);
       const largo=presetActual.eje?presetActual.longitudImpresion:presetActual.caja[5];
       $('largo').value=largo;$('ancho').value=20;$('alto').value=20;taladros=[];
-      $('nota-preset').textContent=`${presetActual.id} · listón entero de ${largo} mm. No incorpora el empalme L-E1; el SCAD representa pilotos extremos de estudio.`;
       introduccion.textContent=`Miembro ${presetActual.id} del esqueleto P00, continuo entre montantes. Las cotas y los pilotos extremos son hipótesis y siguen sin validar para fabricación.`;
     }else{
       presetActual=null;
       if(borradorPersonal){for(const [id,n] of Object.entries(borradorPersonal.dimensiones))$(id).value=n;taladros=borradorPersonal.taladros;borradorPersonal=null;}
-      $('nota-preset').textContent='Edición personalizada restaurada. Los taladros manuales siguen disponibles.';
       introduccion.textContent=introduccionPersonal;
     }
     $('colocar-taladro').checked=false;
     $('colocar-taladro').disabled=!!presetActual;
     for(const id of entradas)$(id).disabled=!!presetActual;
     $('dimensionar-a1').disabled=!!presetActual;
-    $('estado-dimensionar-a1').textContent=presetActual
-      ? 'Los presets del esqueleto conservan sus longitudes de montaje. Cambia a Listón personalizado para dimensionar una pieza.'
-      : 'Ajustará la longitud al máximo geométrico candidato y conservará la sección, altura y taladros.';
     $('edicion-taladros').hidden=!!presetActual;
     $('ayuda-personal').hidden=!!presetActual;
     $('aviso-personal').hidden=!!presetActual;

@@ -696,3 +696,5 @@ html { scroll-padding-top: calc(var(--alto-cabecera, 3.5rem) + .5rem); }
 .pieza-titulos .indicadores-cabecera > .indicadores-fila { flex: 0 1 auto; min-width: 0; }
 .pieza-titulos .indicadores-cabecera > .validacion-detalle { flex: 1 1 100%; }
 .pieza-titulos > .eyebrow { margin: 0; }
+/* En listas y fichas el separador «|» se queda huérfano al envolver; los dos indicadores ya se distinguen por forma y borde. */
+.indicadores-lista .indicadores-separador, .indicadores-ficha .indicadores-separador { display: none; }

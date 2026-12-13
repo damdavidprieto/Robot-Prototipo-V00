@@ -5,7 +5,7 @@
       id:'placa', nombre:'P00-P · Placa', vivo:true,
       interfaz:'Ancho X, fondo Y y espesor Z; taladros lisos, pilotos o roscas impresas experimentales con posición, diámetro y parámetros; encajes por borde y holgura; refuerzo que sobresale 13 mm desde la cara interior; rol, versión y centro de bisagra. Filamento por ficha en la barra común.',
       soloFuente:'modelo-p00-p.js y uniones-p00-p.js derivan perfiles y geometría. Los encajes por borde se reparten simétricamente con separación entre centros de hasta 100 mm. El refuerzo usa altura total H = espesor + 13 mm; sin activarlo se conserva la variante histórica. Las propuestas de resaltes y división no se añaden al sólido principal.',
-      a1:'«Máximo XY de diseño» aplica un preset fijo de 246 × 246 × 5 mm conservando taladros, encajes, resaltes y montaje. Las geometrías que no caben se notifican. STL y 3MF comprueban margen, huella y altura real, incluido el refuerzo interior. No se exportan módulos divididos; hay que confirmar orientación y laminado en Bambu Studio.',
+      a1:'Las geometrías que no caben se notifican. STL y 3MF comprueban margen, huella y altura real, incluido el refuerzo interior. No se exportan módulos divididos; hay que confirmar orientación y laminado en Bambu Studio.',
       montaje:'Las cotas, taladros, encajes por borde, refuerzo interior y preparación de bisagra cambian el modelo guardado o exportado. Proponer resaltes o cortes no modifica por sí mismo la placa principal. La reserva de cada taladro incluye el avellanado cuando existe.',
       vista:'Cámara y rotación solo cambian la vista. «Colocar agujero en la placa» arma la herramienta; el clic sobre la placa sí añade geometría con el tipo y la medida de «Agujero nuevo». Los croquis de resaltes y división son propuestas de inspección.',
       fuentes:[{href:'taller-p00-p.html',texto:'Editor P00-P'},{href:'modelo-p00-p.js',texto:'Modelo P00-P'},{href:'uniones-p00-p.js',texto:'Perfiles y uniones'}]
@@ -18,6 +18,15 @@
       montaje:'Las cotas, taladros y el preset seleccionado cambian el SCAD del listón. El preset conserva sus cotas de montaje y sus pilotos de estudio. «Cubrir cabeza» solo dibuja una placa esquemática.',
       vista:'Cámara, giro continuo y vistas prefijadas solo cambian la vista. «Colocar taladro» solo modifica la pieza al hacer clic sobre ella.',
       fuentes:[{href:'taller-liston.html',texto:'Editor de listones'},{href:'geometria-caja-bastidor.js',texto:'Geometría compartida de presets'}]
+    },
+    {
+      id:'cajon', nombre:'P00-CAJON · Cajón bajo escritorio', vivo:true,
+      interfaz:'Ancho X, fondo Y, alto Z, grosor de pared y pestañas laterales. El modelo permite descargar el SCAD completo o comprobar si cabe en la zona A1.',
+      soloFuente:'modelo-cajon-p00.js crea una caja monolítica con fondo, paredes, frente, trasera y pestañas opcionales. Los taladros de las pestañas son un diámetro fijo de 5 mm en esta primera versión.',
+      a1:'La envolvente incluye las pestañas laterales y se compara con 246 × 246 × 256 mm. «Dimensionar al máximo» establece 246 × 246 mm en planta; el alto y las pestañas se conservan.',
+      montaje:'Las cotas modifican el sólido completo y sus pestañas. La pieza no incorpora correderas, tornillos de escritorio, carga ni sistemas de fijación.',
+      vista:'Cámara, acercar, alejar y giro continuo solo cambian la vista. El croquis representa planta y pestañas.',
+      fuentes:[{href:'taller-cajon.html',texto:'Editor del cajón'},{href:'modelo-cajon-p00.js',texto:'Modelo P00-CAJON'}]
     },
     {
       id:'escuadra', nombre:'P00-E · Escuadra', archivo:'p00-e-escuadra.scad',
@@ -206,6 +215,8 @@
       fuentes:[{href:'../../Robot_Modular/modelos_3d/robot_modular_brazos_pinzas_base.html',texto:'Visor histórico V00 y valores documentales'}]
     }
   ];
+  // Los bloques «Dimensiones» de cada pieza (taller-3d.js) reutilizan estos datos documentados.
+  window.datosDimensionesTaller = Object.freeze(piezas);
   const tabla = document.getElementById('tabla-dimensiones');
   const filasCobertura = document.getElementById('filas-cobertura');
   const resumen = document.getElementById('resumen-cobertura');

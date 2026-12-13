@@ -9,9 +9,14 @@
   let resaltes=[];
   let filamentoPieza=null;
   let datosConservados={}, erroresActuales=[];
+  let presetActivo=null, borradorPersonal=null;
   let versiones = [], dirty = false, falla = false, renderer, scene, camera, controls, pieza, ultimo, grid, revisionStorage = null;
   const editorTaladros=window.editorTaladrosP00P.crear({contenedor:holes,onChange:cambiar});
   editorTaladros.panelNuevo($('nuevo-agujero-campos'));
+  // Bloques plegables de la placa: «Dimensiones» abierto y los demás cerrados la primera vez; después se recuerda la elección.
+  const BLOQUES={dimensiones:'placa-dimensiones','seccion-taladros':'placa-agujeros','estudio-encaje':'placa-encajes','bisagra-placa':'placa-bisagra',historial:'placa-revisiones','estudio-resaltes':'placa-resaltes','plan-division':'placa-division','preparar-impresion':'placa-impresion'};
+  Object.entries(BLOQUES).forEach(([id,clave])=>window.bloquesTaller.preparar($(id),clave));
+  const resumenBloque=(id,texto)=>window.bloquesTaller.resumen(id,texto);
   try { const raw=localStorage.getItem(key); revisionStorage=raw; if(raw){const data=JSON.parse(raw);if(!Array.isArray(data)||data.some(v=>!versionValida(v))||new Set(data.map(v=>v.numero)).size!==data.length)throw Error();versiones=data;} } catch(e){falla=true;persist.textContent='No se pudieron leer las revisiones: no se sobrescribirá el almacenamiento. Exporta una copia.';}
   function descargar(s,n,t){const u=URL.createObjectURL(new Blob([s],{type:t})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
   function leer(){
@@ -44,7 +49,6 @@
     $('rol-bisagra-placa').value=p.montajeBisagra?.rol||'';
     $('version-bisagra-placa').value=p.montajeBisagra?(p.montajeBisagra.version||'exterior'):'interior';
     $('centro-bisagra-placa').value=p.montajeBisagra?.centro??p.ancho/2;
-    if(p.montajeBisagra)$('bisagra-placa').open=true;
     actualizar();
     window.dispatchEvent(new Event('taller-material-cargado'));
   }
@@ -83,8 +87,10 @@
     $('descarga-bisagra-placa').href=codigo+'-hoja-'+(esMovil?'movil':'fija')+'.scad';
     $('descarga-bisagra-placa').textContent='Descargar hoja '+rol;
     const limites=uniones.limites(p),planta=cama.comprobarRectanguloXY(limites[0],limites[1],Number.isFinite(margen)&&margen>=0?margen:cama.margenXYmm);
-    // El estado vivo solo lleva el borrador y los errores; la referencia A1 se actualiza en silencio.
-    $('resumen-a1').textContent=`Bambu Lab A1: volumen nominal ${cama.volumenNominalMm.x} × ${cama.volumenNominalMm.y} × ${cama.volumenNominalMm.z} mm; zona XY de diseño ${cama.zonaReferenciaXYmm} × ${cama.zonaReferenciaXYmm} mm con reserva de ${margen} mm por lado. Envolvente candidata con esa reserva: ${planta.cabe&&limites[2]<=cama.volumenNominalMm.z?(planta.orientacion||'alineada'):'fuera'}. Confirma orientación y laminado en Bambu Studio.`;
+    // Resultado de ajuste y orientación: vive en «Preparar impresión», junto a la reserva XY que usa la comprobación.
+    const zOk=limites[2]<=cama.volumenNominalMm.z,cabe=planta.cabe&&zOk,r1=v=>String(Number(v.toFixed(1))).replace('.',',');
+    ajusteImpresion=cabe?`cabe · ${planta.orientacion||'alineada'}`:'no cabe';
+    $('resultado-ajuste').textContent=`Con reserva de ${Number.isFinite(margen)?String(margen).replace('.',','):'—'} mm por lado: envolvente ${r1(limites[0])} × ${r1(limites[1])} × ${r1(limites[2])} mm, ${cabe?`cabe en la zona XY de diseño (orientación ${planta.orientacion||'alineada'})`:(planta.cabe?`supera la altura nominal de ${cama.volumenNominalMm.z} mm`:'no cabe en la zona XY de diseño')}. Confirma orientación y laminado en Bambu Studio.`;
     mostrarEstado(errores);
     if(!errores.length){
       const roscados=p.taladros.filter(h=>h.tipo==='roscado').length;
@@ -92,8 +98,30 @@
       try{croquis(p);dibujar(p);}catch(error){errores.push('No se pudo actualizar la geometría: '+error.message);mostrarEstado(errores);}
       if(!errores.length){describirCambio(ultimoValido,p);ultimoValido=structuredClone(p);}
     }
+    // Resumen del bloque «Dimensiones» (visible con el bloque cerrado): usa lo escrito aunque aún no sea válido.
+    const cota=n=>{const v=$(n).valueAsNumber;return Number.isFinite(v)?String(v).replace('.',','):'—';};
+    window.bloquesTaller.resumen('dimensiones',`Ancho ${cota('ancho')} · Fondo ${cota('fondo')} · Espesor ${cota('espesor')} mm`);
+    resumenesBloques(p,errores);
     erroresActuales=errores;
     window.dispatchEvent(new Event('taller-editor-actualizado'));
+  }
+  // Resúmenes de los bloques plegables. Un bloque con campos inválidos lo indica aunque esté cerrado.
+  let textoEncajes='',ajusteImpresion='';
+  function resumenesBloques(p,errores){
+    const n=p.taladros?.length??0,roscados=(p.taladros||[]).filter(h=>h.tipo==='roscado').length;
+    resumenBloque('seccion-taladros',n?`${n} ${n===1?'agujero':'agujeros'}${roscados?` · ${roscados} con rosca impresa`:''}`:'Sin agujeros');
+    if(!errores.length){try{const e=uniones.perfiles(p).length;textoEncajes=e?`${e} ${e===1?'encaje':'encajes'}`:'Sin encajes';}catch(_){/* se conserva el último resumen */}}
+    resumenBloque('estudio-encaje',textoEncajes||'Sin encajes');
+    const b=p.montajeBisagra;
+    resumenBloque('bisagra-placa',b?`Configurada · ${b.version==='interior'?'P00-B02 interior':'P00-B01 exterior'} · ${b.rol==='lateral'?'hoja móvil':'hoja fija'}${Number.isFinite(b.centro)?` · X ${String(b.centro).replace('.',',')} mm`:''}`:'No configurada');
+    const reserva=$('margen').valueAsNumber;
+    resumenBloque('preparar-impresion',`${cama.fabricante} ${cama.modelo}${Number.isFinite(reserva)?` · reserva XY ${String(reserva).replace('.',',')} mm`:''}${ajusteImpresion?` · ${ajusteImpresion}`:''}`);
+    ['dimensiones','seccion-taladros','estudio-encaje','bisagra-placa','preparar-impresion'].forEach(id=>{
+      const bloque=$(id),aviso=Boolean(bloque.querySelector('[aria-invalid="true"]'));
+      bloque.classList.toggle('con-aviso',aviso);
+      const nodo=bloque.querySelector(':scope > summary .resumen-bloque');
+      if(aviso&&nodo&&!nodo.textContent.endsWith(' · revisar campos'))nodo.textContent+=' · revisar campos';
+    });
   }
   // «Último cambio»: qué cambió y dónde respecto a la última geometría válida. Texto silencioso (no es región viva).
   let ultimoValido=null;
@@ -122,7 +150,7 @@
   }
   function mostrarEstado(errores){
     status.classList.toggle('estado-error', errores.length>0);
-    const texto=errores.length?`Hay ${errores.length} ${errores.length===1?'error':'errores'}. Corrige los campos marcados; se conserva la última geometría válida.`:(dirty?'Borrador con cambios sin guardar.':'Borrador inicial o versión guardada.');
+    const texto=errores.length?`Hay ${errores.length} ${errores.length===1?'error':'errores'}. Corrige los campos marcados; se conserva la última geometría válida.`:(document.documentElement.classList.contains('integrado')?'':(dirty?'Borrador con cambios sin guardar.':'Borrador inicial o versión guardada.'));
     if(status.textContent!==texto)status.textContent=texto;
     marcarCampos(errores);
   }
@@ -176,9 +204,15 @@
     [...holes.children].forEach(fila=>fila.classList.toggle('con-error',Boolean(fila.querySelector('[aria-invalid="true"]'))));
   }
   function cambiar(){dirty=true;actualizar();}
-  $('form').addEventListener('input',evento=>{if(evento.target.closest('#nuevo-agujero'))return;if(evento.target.id==='nota'){dirty=true;window.dispatchEvent(new Event('taller-editor-actualizado'));return;}cambiar();});
+  $('form').addEventListener('input',evento=>{if(evento.target.id==='preset-caja'||evento.target.closest('#nuevo-agujero'))return;if(evento.target.id==='nota'){dirty=true;window.dispatchEvent(new Event('taller-editor-actualizado'));return;}cambiar();});
   $('agregar').onclick=()=>{editorTaladros.agregar(undefined,{enfocar:true});cambiar();};
-  document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{if(dirty&&!confirm('El preset cambiará solo ancho, fondo y espesor; se conservarán taladros, encajes, resaltes y montaje. El borrador tiene cambios sin guardar: puedes cancelar y guardar una versión o exportar una copia JSON antes. ¿Continuar?'))return;const d={maximo:[246,246,5],recomendado:[120,80,5],amplio:[160,120,5]}[b.dataset.preset],actual=leer();cargar({...actual,ancho:d[0],fondo:d[1],espesor:d[2]});dirty=true;actualizar();});
+  $('dimensionar-placa-a1').addEventListener('click',()=>{
+    if(presetActivo)return;
+    const actual=leer();
+    cargar({...actual,ancho:cama.zonaReferenciaXYmm,fondo:cama.zonaReferenciaXYmm});
+    dirty=true;
+    actualizar();
+  });
   /* ── Revisiones en archivos del repositorio ───────────────────────────────
    * El servicio local del Taller (openscad-local-server.cjs) escribe un JSON por revisión; el editor nunca elige rutas.
    * Las revisiones antiguas del navegador (localStorage) se conservan y se pueden importar de forma explícita. */
@@ -212,6 +246,9 @@
     else estado.textContent=`${revisionesRepo.length} ${revisionesRepo.length===1?'revisión guardada':'revisiones guardadas'} en ${estadoRepo.carpeta}.${estadoRepo.ignorados.length?` ${estadoRepo.ignorados.length} archivo(s) no válidos se omiten: ${estadoRepo.ignorados.map(i=>`${i.archivo} (${i.motivo})`).join('; ')}.`:''}`;
     revisionesRepo.slice().reverse().forEach(r=>div.append(tarjetaRevision({
       etiqueta:`P00-P V${r.revision.numero}${r.origen?.tipo==='importacion'?' (importada)':''}`,fecha:r.revision.fecha,nota:r.revision.nota,ruta:r.ruta,parametros:r.parametros,etiquetaBoton:`P00-P V${r.revision.numero}`})));
+    const ultima=revisionesRepo.reduce((a,r)=>!a||r.revision.numero>a.revision.numero?r:a,null);
+    const fecha=ultima&&Number.isFinite(Date.parse(ultima.revision.fecha))?new Date(ultima.revision.fecha).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}):ultima?.revision.fecha;
+    resumenBloque('historial',!estadoRepo.cargado?(estadoRepo.error?'Historial del repositorio no disponible':'Leyendo historial…'):ultima?`Última: V${ultima.revision.numero} · ${fecha}`:'Sin versiones guardadas');
     const nav=$('versiones-navegador');nav.replaceChildren();
     $('importar-navegador').disabled=!versiones.length;
     if(versiones.length){
@@ -230,7 +267,7 @@
   async function guardarEnRepositorio(){
     if(guardando)return{guardada:false,mensaje:'Ya se está guardando una versión; espera a que termine.'};
     const p=leer(),errores=model.validar(p);
-    if(errores.length){actualizar();persist.textContent='No se ha guardado: corrige los campos marcados.';document.querySelector('#form [aria-invalid="true"]')?.focus();return{guardada:false,mensaje:persist.textContent};}
+    if(errores.length){actualizar();persist.textContent='No se ha guardado: corrige los campos marcados.';const invalido=document.querySelector('#form [aria-invalid="true"]');if(invalido){window.bloquesTaller.abrirDestino(invalido);invalido.focus();}return{guardada:false,mensaje:persist.textContent};}
     const nota=$('nota').value,firma=JSON.stringify([nota,p]);
     // Un reintento del mismo borrador reutiliza el identificador: si el archivo ya se escribió, el servicio no lo duplica.
     if(!intento||intento.firma!==firma)intento={firma,id:idNuevo()};
@@ -253,6 +290,8 @@
     }finally{guardando=false;window.dispatchEvent(new Event('taller-editor-actualizado'));}
   }
   $('form').onsubmit=e=>{e.preventDefault();guardarEnRepositorio();};
+  // Un campo inválido en un bloque plegado no se podría enfocar: se abre el bloque antes de que el navegador lo señale.
+  $('form').addEventListener('invalid',e=>window.bloquesTaller.abrirDestino(e.target),true);
   function copiaJSON(){return JSON.stringify({esquema:1,pieza:'P00-P',versiones:revisionesRepo.map(r=>({numero:r.revision.numero,fecha:r.revision.fecha,nota:r.revision.nota,parametros:r.parametros})),versionesNavegador:versiones,borrador:leer(),notaBorrador:$('nota').value},null,2);}
   $('copiar').onclick=()=>descargar(copiaJSON(),'P00-P-copia.json','application/json');
   async function enviarImportacion(origen,fuente){
@@ -278,17 +317,14 @@
       else if(data?.esquema===1&&data.pieza==='P00-P'&&Array.isArray(data.versiones))origen=data.versiones.concat(Array.isArray(data.versionesNavegador)?data.versionesNavegador:[]);
       else throw Error('Copia inválida; no se ha importado nada.');
       await enviarImportacion(origen,'json');
-      if(data.borrador&&!model.validar(data.borrador).length&&(!dirty||confirm('La copia contiene un borrador y el actual tiene cambios sin guardar. Si lo sustituyes se perderán, salvo que antes guardes una versión o exportes una copia JSON. ¿Sustituir el borrador actual?'))){
+      if(data.borrador&&presetActivo){
+        $('resultado-importacion').textContent+=' Vuelve a «Placa personalizada» antes de cargar el borrador de la copia.';
+      }else if(data.borrador&&!model.validar(data.borrador).length&&(!dirty||confirm('La copia contiene un borrador y el actual tiene cambios sin guardar. Si lo sustituyes se perderán, salvo que antes guardes una versión o exportes una copia JSON. ¿Sustituir el borrador actual?'))){
         cargar(data.borrador);$('nota').value=typeof data.notaBorrador==='string'?data.notaBorrador.slice(0,200):'';dirty=true;actualizar();
       }
     }catch(error){$('resultado-importacion').textContent=error.message||'Copia inválida; no se ha importado nada.';}
     finally{e.target.value='';}
   };
-  // Los atajos abren la sección plegable de destino antes de desplazarse a ella.
-  document.querySelector('.atajos-taller').addEventListener('click',evento=>{
-    const enlace=evento.target.closest('a[href^="#"]');const destino=enlace&&document.querySelector(enlace.hash);
-    if(destino?.tagName==='DETAILS')destino.open=true;
-  });
   $('stl').onclick=()=>{const persist=$('estado-stl'),p=leer(),m=$('margen').valueAsNumber;const errores=model.validar(p);if(errores.length){persist.textContent=errores.join(' ');return;}if(!Number.isFinite(m)||m<cama.margenXYmm||m>=90){persist.textContent=`Corrige la geometría; la reserva mínima de proyecto es ${cama.margenXYmm} mm por lado.`;return;}const limites=uniones.limites(p),planta=cama.comprobarRectanguloXY(limites[0],limites[1],m);if(!planta.cabe){persist.textContent=`La envolvente XY no cabe en la zona de diseño de ${cama.volumenNominalMm.x-2*m} × ${cama.volumenNominalMm.y-2*m} mm con ${m} mm de margen por lado. El fraccionado aún no está disponible.`;return;}if(limites[2]>cama.volumenNominalMm.z){persist.textContent=`La envolvente Z (${limites[2]} mm) supera el volumen nominal de la A1 (${cama.volumenNominalMm.z} mm).`;return;}if(!window.THREE){persist.textContent='Biblioteca 3D no disponible. Guarda la versión para exportar SCAD.';return;}
     let geo;
     try {
@@ -337,7 +373,7 @@
     async guardarVersion(){if(!$('form').reportValidity())return{guardada:false,mensaje:'No se ha guardado: corrige los campos marcados.'};return guardarEnRepositorio();},
     exportarCopia(){descargar(copiaJSON(),'P00-P-copia.json','application/json');},
     leer:()=>structuredClone(leer()),
-    estado:()=>({sucio:dirty,errores:erroresActuales.slice()}),
+    estado:()=>({sucio:dirty||Boolean(borradorPersonal?.dirty),errores:erroresActuales.slice()}),
     materialActual:()=>filamentoPieza?.codigo||null,
     material(filamento){
       const elegido=cama.filamentosPropuestos.find(item=>String(item.codigo)===String(filamento?.codigo));
@@ -367,5 +403,61 @@
     if(errores.length)throw Error(errores.join(' '));
     return {id:'placa-p00-p',parametros};
   };
-  lista();actualizar();
+  function iniciarPresetsCaja(){
+    const fuente=window.presetsPlacaP00;
+    if(!fuente)throw Error('Falta el catálogo compartido de placas de la caja.');
+    const placas=fuente.listar();
+    const etiqueta=document.createElement('label'),selector=document.createElement('select'),nota=document.createElement('p');
+    etiqueta.className='preset-caja';etiqueta.textContent='Preset de la caja';selector.id='preset-caja';
+    const personalizada=document.createElement('option');personalizada.value='';personalizada.textContent='Placa personalizada';selector.append(personalizada);
+    for(const placa of placas){
+      const opcion=document.createElement('option');opcion.value=placa.id;
+      const nombre=placa.id.replaceAll('-',' ');
+      opcion.textContent=`${nombre[0].toUpperCase()+nombre.slice(1)} · ${placa.ancho} × ${placa.fondo} × ${placa.espesor} mm`;
+      selector.append(opcion);
+    }
+    etiqueta.append(selector);nota.className='ayuda-campo';nota.setAttribute('role','status');
+    $('croquis').after(etiqueta,nota);
+    const grupo=document.createElement('fieldset');grupo.style.display='contents';
+    const primera=$(campos[0]).closest('label');primera.before(grupo);
+    campos.forEach(id=>grupo.append($(id).closest('label')));
+    grupo.append($('dimensionar-placa-a1'));
+    const grupos=[grupo];
+    for(const id of ['seccion-taladros','estudio-encaje','bisagra-placa','historial']){
+      const contenido=$(id).querySelector(':scope > .bloque-cuerpo');
+      const campo=document.createElement('fieldset');campo.style.display='contents';
+      while(contenido.firstChild)campo.append(contenido.firstChild);
+      contenido.append(campo);grupos.push(campo);
+    }
+    selector.addEventListener('change',()=>{
+      const placa=placas.find(item=>item.id===selector.value);
+      if(selector.value&&!placa){selector.value=presetActivo?.id||'';nota.textContent='No se encontró la placa seleccionada.';return;}
+      if(placa){
+        const parametros=fuente.parametros(placa), errores=model.validar(parametros);
+        if(errores.length){selector.value=presetActivo?.id||'';nota.textContent='No se puede cargar el preset: '+errores.join(' ');return;}
+        if(!presetActivo){
+          borradorPersonal={parametros:leer(),dirty,nota:$('nota').value,
+            centroBisagra:$('centro-bisagra-placa').value,versionBisagra:$('version-bisagra-placa').value,
+            colocacionDeshabilitada:$('colocar-taladro').disabled,colocacionActiva:$('colocar-taladro').checked};
+        }
+        presetActivo=placa;
+        grupos.forEach(campo=>campo.disabled=true);
+        $('colocar-taladro').checked=false;$('colocar-taladro').disabled=true;
+        cargar(parametros);dirty=true;actualizar();
+        const diferencia=placa.id==='izquierda'||placa.id==='derecha'
+          ? ' La composición lateral añade ocho agujeros de estudio que no están en este modelo.'
+          : /^(frontal|trasera)-/.test(placa.id) ? ' El SCAD del bastidor usa esta pared entera, sin la división del visor.' : '';
+        nota.textContent=`${placa.id} · placa del modelo compartido del visor; geometría bloqueada.${diferencia} Para editar, vuelve a «Placa personalizada»; el borrador anterior se conserva en esta sesión.`;
+      }else if(presetActivo){
+        const anterior=borradorPersonal;
+        presetActivo=null;borradorPersonal=null;
+        grupos.forEach(campo=>campo.disabled=false);
+        $('colocar-taladro').disabled=anterior.colocacionDeshabilitada;$('colocar-taladro').checked=anterior.colocacionActiva;
+        $('nota').value=anterior.nota;dirty=anterior.dirty;cargar(anterior.parametros);
+        $('centro-bisagra-placa').value=anterior.centroBisagra;$('version-bisagra-placa').value=anterior.versionBisagra;
+        nota.textContent='Borrador personalizado restaurado.';
+      }
+    });
+  }
+  iniciarPresetsCaja();lista();actualizar();
 })();

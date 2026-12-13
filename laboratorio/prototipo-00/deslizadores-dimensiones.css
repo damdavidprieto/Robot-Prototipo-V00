@@ -1,0 +1,10 @@
+.bloque-desplegable input.deslizador-dimension {
+  display: block;
+  width: min(100%, 14rem);
+  min-height: 1.5rem;
+  margin: .15rem 0 .45rem;
+  cursor: pointer;
+}
+.bloque-desplegable input.deslizador-dimension:disabled { cursor: default; opacity: .55; }
+.preset-caja { display: grid; gap: .3rem; margin: .6rem 0; }
+.preset-caja select { width: 100%; }

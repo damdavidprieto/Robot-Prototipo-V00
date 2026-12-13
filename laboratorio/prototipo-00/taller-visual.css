@@ -165,9 +165,6 @@ details > :last-child { margin-bottom: .8rem; }
 #form > label:nth-of-type(-n+3) { grid-column: auto; color: var(--texto); }
 #form > label input:not([type=checkbox]) { display: block; width: 100%; margin: .3rem 0 0; }
 #form > label select { display: block; width: 100%; margin-top: .3rem; }
-#preparar-impresion { padding: .8rem; border: 1px solid var(--borde); border-radius: var(--radio); }
-#preparar-impresion legend { padding: 0 .35rem; color: var(--texto); font-weight: 700; }
-#preparar-impresion > * { margin-top: .35rem; }
 #form > .linea { gap: .4rem; }
 #form > .linea button { background: transparent; border-color: var(--borde-fuerte); }
 #form > .linea button:hover { background: var(--superficie-3); border-color: var(--borde-acento); }
@@ -184,12 +181,10 @@ details > :last-child { margin-bottom: .8rem; }
 .tabla-taladros button { min-height: 2.25rem; padding: .3rem .55rem; }
 .ayuda-liston { color: var(--texto-3); }
 .aviso-liston { padding: .75rem; border-left: 4px solid var(--aviso); background: var(--aviso-fondo); color: var(--aviso-texto); border-radius: 0 var(--radio) var(--radio) 0; }
-#historial { scroll-margin-top: 1rem; margin-top: 1.5rem; }
 #versiones:empty::after { content: 'No hay revisiones visibles. Guarda una versión para empezar.'; display: block; color: var(--texto-2); margin: .5rem 0 1rem; }
 #versiones .panel { margin: .5rem 0; padding: .8rem; background: var(--superficie-2); }
 #versiones .panel p { margin: 0 0 .5rem; }
 #versiones .panel button { margin: .2rem .35rem .2rem 0; }
-#plan-division, #estudio-encaje, #bisagra-placa, #estudio-resaltes { margin: .6rem 0; }
 
 /* ── Estados y avisos ─────────────────────────────────────────────────── */
 #estado, #resultado-cortes { margin: .25rem 0; padding: .75rem; color: var(--texto); background: var(--ok-fondo); border-left: 4px solid var(--ok-borde); border-radius: 0 var(--radio) var(--radio) 0; }
@@ -366,3 +361,30 @@ body > main.composicion-pantalla, html.taller-fijo body > main.composicion-panta
 .taller-editor .impresora-visor .ayuda-visor-boton { min-height: 2rem; }
 .taller-editor .ayuda-rejilla { right: 0; left: auto; width: min(26rem, calc(100vw - 1.5rem)); }
 .taller-editor .ayuda-visor.abajo { bottom: auto; top: calc(100% + .4rem); }
+
+/* Bloques desplegables comunes («Dimensiones» y similares): mismo aspecto que «Ir a sección». Cerrados muestran un resumen. */
+.bloque-desplegable[hidden] { display: none; }
+.bloque-desplegable { display: block; margin: 0 0 .75rem; padding: 0; border: 0; background: none; }
+.bloque-desplegable > summary { min-height: 2.5rem; padding: .55rem .7rem; color: var(--texto); background: var(--superficie-2); border: 1px solid var(--borde-fuerte); border-radius: var(--radio); cursor: pointer; }
+.bloque-desplegable[open] > summary { border-radius: var(--radio) var(--radio) 0 0; }
+.bloque-desplegable > summary:hover { color: var(--acento); }
+.bloque-desplegable > summary:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.bloque-desplegable .titulo-bloque { display: inline; margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.bloque-desplegable .resumen-bloque { display: inline-block; margin-left: .8rem; color: var(--texto-2); font-size: .875rem; font-weight: 400; overflow-wrap: anywhere; }
+.bloque-desplegable[open] .resumen-bloque { color: var(--texto-3); }
+.bloque-desplegable > .bloque-cuerpo { margin: 0; padding: .7rem .8rem .8rem; background: var(--superficie); border: 1px solid var(--borde); border-top: 0; border-radius: 0 0 var(--radio) var(--radio); }
+.bloque-desplegable > .bloque-cuerpo > :first-child { margin-top: 0; }
+.bloque-desplegable > .bloque-cuerpo > :last-child { margin-bottom: 0; }
+.bloque-desplegable dl.datos-bloque { display: grid; gap: .15rem; margin: 0 0 .6rem; }
+.bloque-desplegable dl.datos-bloque dt { margin-top: .45rem; color: var(--texto-3); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.bloque-desplegable dl.datos-bloque dd { margin: 0; color: var(--texto-2); font-size: .9rem; line-height: 1.45; }
+.bloque-desplegable .bloque-cuerpo .medidas { margin-top: 0; }
+.taller-editor .bloque-desplegable[id] { scroll-margin-top: .75rem; }
+
+/* Campos inválidos dentro de un bloque plegado: el resumen lo indica y el bloque se abre al intentar guardar. */
+.bloque-desplegable.con-aviso > summary { border-color: var(--aviso); }
+.bloque-desplegable.con-aviso .resumen-bloque { color: var(--aviso-texto); }
+
+/* Resultado de ajuste y orientación en «Preparar impresión». */
+.resultado-ajuste { margin: .4rem 0 .6rem; color: var(--texto-2); font-size: .9rem; line-height: 1.45; }
+.resultado-ajuste:empty { display: none; }
