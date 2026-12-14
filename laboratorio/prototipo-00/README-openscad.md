@@ -24,7 +24,7 @@ Bambu Studio se verificó instalado en `C:\Program Files\Bambu Studio\bambu-stud
 
 ## Fuentes principales
 
-- `p00-p-canonico.scad`: placa, encajes distribuidos con separación máxima de 100 mm, refuerzo interior de 13 mm, roscas, avellanados, resaltes y recortes.
+- `p00-p-canonico.scad`: placa, encajes con separación máxima configurable (100 mm por defecto), refuerzo interior de 13 mm, roscas, avellanados, resaltes y recortes.
 - `liston-taller-canonico.scad`: listones personalizados y presets con sus taladros.
 - `composicion-*-canonica.scad`: bastidor, esqueleto, placas horizontales y lateral; parámetros de montaje y visibilidad desde sus fichas.
 - `p00-e-escuadra.scad`, `p00-b01-*`, `p00-b02-*`, `p00-sm01-*` y `motor-nfp-canonico.scad`: piezas de consulta y conjuntos del soporte de motor.
@@ -34,3 +34,5 @@ Bambu Studio se verificó instalado en `C:\Program Files\Bambu Studio\bambu-stud
 ## Límites
 
 Las cotas y los STL son geometría nominal. No validan resistencia, tolerancias, roscas reales, adhesión ni fabricación. La navegación del robot V00 conserva su visor Three.js externo como vista aproximada; el STL sale del SCAD de referencia que se mantiene dentro de este taller. `composicion-caja.html` sigue archivada y no forma parte del catálogo actual porque la navegación usa `composicion-bastidor.html`.
+
+En **Preparar placa para bisagra**, cada borde permite elegir una bisagra integrada positiva (dos nudillos) o negativa (un nudillo central). Se unen dos placas complementarias con centros alineados y un pasador independiente Ø3 mm. El eje y los nudillos Ø3,2 mm ya se incluyen en el SCAD y en el visor; el pasador aún no se genera. Exporta estas placas con **Exportar STL con OpenSCAD** para que OpenSCAD fusione los nudillos con el cuerpo. El STL/3MF rápido del editor se bloquea para esta opción y no ofrece una malla solapada como si fuera imprimible. Esta geometría es experimental, no es compatible en el mismo borde con las hojas desmontables P00-B01/B02 y necesita prueba de ajuste, orientación, soportes y resistencia en Bambu Studio antes de fabricar.

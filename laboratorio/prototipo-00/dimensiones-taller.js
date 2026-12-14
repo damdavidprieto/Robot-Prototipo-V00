@@ -4,7 +4,7 @@
     {
       id:'placa', nombre:'P00-P · Placa', vivo:true,
       interfaz:'Ancho X, fondo Y y espesor Z; taladros lisos, pilotos o roscas impresas experimentales con posición, diámetro y parámetros; encajes por borde y holgura; refuerzo que sobresale 13 mm desde la cara interior; rol, versión y centro de bisagra. Filamento por ficha en la barra común.',
-      soloFuente:'modelo-p00-p.js y uniones-p00-p.js derivan perfiles y geometría. Los encajes por borde se reparten simétricamente con separación entre centros de hasta 100 mm. El refuerzo usa altura total H = espesor + 13 mm; sin activarlo se conserva la variante histórica. Las propuestas de resaltes y división no se añaden al sólido principal.',
+      soloFuente:'modelo-p00-p.js y uniones-p00-p.js derivan perfiles y geometría. Los encajes por borde se reparten simétricamente con separación máxima configurable entre centros (100 mm por defecto). El refuerzo usa altura total H = espesor + 13 mm; sin activarlo se conserva la variante histórica. Las propuestas de resaltes y división no se añaden al sólido principal.',
       a1:'Las geometrías que no caben se notifican. STL y 3MF comprueban margen, huella y altura real, incluido el refuerzo interior. No se exportan módulos divididos; hay que confirmar orientación y laminado en Bambu Studio.',
       montaje:'Las cotas, taladros, encajes por borde, refuerzo interior y preparación de bisagra cambian el modelo guardado o exportado. Proponer resaltes o cortes no modifica por sí mismo la placa principal. La reserva de cada taladro incluye el avellanado cuando existe.',
       vista:'Cámara y rotación solo cambian la vista. «Colocar agujero en la placa» arma la herramienta; el clic sobre la placa sí añade geometría con el tipo y la medida de «Agujero nuevo». Los croquis de resaltes y división son propuestas de inspección.',
@@ -41,21 +41,21 @@
     {
       id:'bisagra', nombre:'P00-B02 · Bisagra interior', api:'bisagraInteriorP00',
       params:[['alturaEje','alturaEje'],['elevacionLateral','elevacionLateral'],['referenciaSuelo','referenciaSuelo'],['zocalo.espesor','zocalo.espesor'],['zocalo.alto','zocalo.alto'],['ejeDesmontable.diametro','ejeDesmontable.diametro'],['ejeDesmontable.diametroCabeza','ejeDesmontable.diametroCabeza'],['retencionDesmontable.diametroExterior','retencionDesmontable.diametroExterior'],['retencionDesmontable.espesor','retencionDesmontable.espesor']],
-      interfaz:'No hay cotas editables en esta ficha.',
+      interfaz:'Escala uniforme editable en porcentaje; se muestra la envolvente montada y se escalan las dos hojas y la tornillería representada.',
       soloFuente:'La API bisagraInteriorP00 publica los parámetros geométricos nombrados y conserva el pasador desmontable con seguro en C. El visor usa como alternativa un tornillo M3 y una tuerca aproximados; sus cotas no son las de ese pasador. Los SCAD guardados y el barrido del pasador no validan la alternativa M3 del visor.',
-      ausencia:'La API no publica una envolvente completa; las cotas del pasador y del seguro corresponden a su variante histórica, no al tornillo M3 y tuerca del visor.',
-      a1:'No hay acción de dimensionado máximo ni preset A1.',
-      montaje:'La ficha no edita la bisagra ni modifica la geometría de la caja.',
+      ausencia:'Las cotas del pasador y del seguro corresponden a su variante histórica, no al tornillo y tuerca del visor.',
+      a1:'El máximo se calcula sobre la envolvente del conjunto montado dentro de la referencia A1; confirmar orientación y laminado.',
+      montaje:'La escala modifica las hojas, agujeros y tornillería representada, pero no adapta la preparación de la placa ni la caja.',
       vista:'«Separar hojas» desplaza hojas, tornillo y tuerca solo para inspección; cámara y rotación también son controles de vista.',
       fuentes:[{href:'bisagra-interior-p00.js',texto:'API P00-B02 vigente'},{href:'p00-b02-pasador.scad',texto:'SCAD anterior'}]
     },
     {
       id:'bisagra-b01', nombre:'P00-B01 · Bisagra exterior', api:'bisagraP00', params:[['eje','eje']],
-      interfaz:'No hay cotas editables en esta ficha.',
+      interfaz:'Escala uniforme editable en porcentaje; se muestra la envolvente montada y se escalan hojas y pasador.',
       soloFuente:'La API publica la posición del eje y datos de las hojas, pero no una envolvente completa.',
-      ausencia:'La API expone la posición del eje; no expone una envolvente completa ni se infiere desde perfiles.',
-      a1:'No hay acción de dimensionado máximo ni preset A1.',
-      montaje:'La ficha histórica no edita las hojas ni cambia la geometría de montaje. La preparación de la placa se hace en P00-P.',
+      ausencia:'La preparación de placa P00-P no se adapta automáticamente a la escala.',
+      a1:'El máximo se calcula sobre la envolvente del conjunto montado dentro de la referencia A1; confirmar orientación y laminado.',
+      montaje:'La escala modifica las hojas, agujeros y pasador, pero no cambia la preparación de la placa.',
       vista:'«Separar hojas» solo desplaza hojas y pasador en la vista; las cámaras y el giro son controles de inspección.',
       fuentes:[{href:'bisagra-p00.js',texto:'API P00-B01'},{href:'p00-b01-hoja-fija.scad',texto:'SCAD hoja fija'},{href:'p00-b01-hoja-movil.scad',texto:'SCAD hoja móvil'}]
     },

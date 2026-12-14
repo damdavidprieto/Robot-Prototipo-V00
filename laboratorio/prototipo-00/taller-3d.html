@@ -14,11 +14,11 @@
   <script defer src="../interfaz.js?v=20261205-unico"></script>
   <script defer src="inventario-taller.js?v=20261210-revision"></script>
   <script defer src="bloques-taller.js?v=20261212-dim1"></script>
-  <script defer src="dimensiones-taller.js?v=20261213-cajon1"></script>
+  <script defer src="dimensiones-taller.js?v=separacion1"></script>
   <script defer src="referencias-comerciales-taller.js?v=20261211-ux4"></script>
-  <script defer src="taller-3d.js?v=20261212-dim1"></script>
+  <script defer src="taller-3d.js?v=bisagra1"></script>
   <script defer src="material-pieza-taller.js?v=20261210-revision"></script>
-  <script defer src="exportar-openscad-taller.js?v=20261210-canonico"></script>
+  <script defer src="exportar-openscad-taller.js?v=bisagra1"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -101,34 +101,35 @@
     </aside>
     <main id="contenido" tabindex="-1">
     <section id="placa" class="pieza" data-dimensiones-propias data-scad-model="placa-p00-p" data-grupo="Piezas" data-nombre="Placa" data-sub="P00-P · editable" data-tipo="Pieza · P00-P" data-titulo="Placa de montaje" data-estado="En desarrollo" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="editable" data-conservar>
-      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1&amp;v=27" data-taller></iframe>
+      <iframe title="Taller de la placa P00-P" src="taller-p00-p.html?integrado=1&amp;v=bisagras-integrada6" data-taller></iframe>
     </section>
     <section id="liston" class="pieza" data-dimensiones-propias data-scad-model="liston" data-grupo="Piezas" data-nombre="Listones y montantes" data-sub="Editable · presets del esqueleto" data-tipo="Pieza · estudio" data-titulo="Listones y montantes del esqueleto" data-estado="Conceptual" data-validacion-estado="sin-ensayo" data-validacion="Sin ensayo físico de los agujeros de preset." data-nivel="editable" data-conservar hidden>
       <p class="ayuda-pieza">Elige uno de los doce miembros del esqueleto o edita un listón personalizado. Los agujeros del preset son hipótesis geométricas.</p>
-      <iframe title="Diseñador del listón de unión" src="taller-liston.html?integrado=1&amp;v=aju7" data-taller></iframe>
+      <iframe title="Diseñador del listón de unión" src="taller-liston.html?integrado=1&amp;v=plegados1" data-taller></iframe>
     </section>
     <section id="cajon" class="pieza" data-dimensiones-propias data-scad-model="cajon-p00" data-grupo="Piezas" data-nombre="Cajón bajo escritorio" data-sub="P00-CAJON · pieza monolítica" data-tipo="Pieza · cajón" data-titulo="Cajón bajo escritorio editable" data-estado="Conceptual" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="editable" data-conservar hidden>
-      <iframe title="Editor del cajón bajo escritorio" src="taller-cajon.html?integrado=1&amp;v=cajon2" data-taller></iframe>
+      <iframe title="Editor del cajón bajo escritorio" src="taller-cajon.html?integrado=1&amp;v=plegados1" data-taller></iframe>
     </section>
     <section id="escuadra" class="pieza" data-dimensiones-propias data-scad-model="escuadra" data-grupo="Piezas" data-nombre="Escuadra" data-sub="P00-E V0 · consulta" data-tipo="Pieza · P00-E V0" data-titulo="Escuadra de unión" data-estado="En desarrollo" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="consulta" hidden>
       <p class="ayuda-pieza">La edición y las versiones de la escuadra siguen pendientes.</p>
-      <iframe title="Visor de la escuadra P00-E" src="visor-escuadra.html?integrado=1&amp;v=aju1" data-taller></iframe>
+      <iframe title="Visor de la escuadra P00-E" src="visor-escuadra.html?integrado=1&amp;v=dim1" data-taller></iframe>
     </section>
-    <section id="bisagra" class="pieza" data-dimensiones="" data-scad-model="bisagra-interior" data-grupo="Piezas" data-nombre="Bisagra interior" data-sub="P00-B02 · dos hojas" data-tipo="Pieza · P00-B02" data-titulo="Bisagra interior de lateral abatible" data-estado="Experimental" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
-      <p class="ayuda-pieza">Propuesta de montaje con tornillo M3 y tuerca: pulsa «Separar hojas» para verlos por separado. Su alojamiento no está resuelto; la representación es orientativa y no modela la rosca.</p>
-      <iframe title="Visor 3D de la bisagra interior P00-B02" src="visor-probeta.html?tipo=bisagra-interior&amp;integrado=1&amp;v=20261205-tuerca" data-taller></iframe>
+    <section id="bisagra" class="pieza" data-dimensiones-propias data-scad-model="bisagra-escalada-b02" data-grupo="Piezas" data-nombre="Bisagra interior" data-sub="P00-B02 · escala editable" data-tipo="Pieza · P00-B02" data-titulo="Bisagra interior de lateral abatible" data-estado="Experimental" data-validacion-estado="sin-validar" data-validacion="Sin validación física." data-nivel="estudio" hidden>
+      <p class="ayuda-pieza">Propuesta con tornillo y tuerca de referencia (M3 a escala 100 %): pulsa «Separar hojas» para verlos por separado. Su alojamiento no está resuelto; la representación es orientativa y no modela la rosca.</p>
+      <iframe title="Visor 3D de la bisagra interior P00-B02" src="visor-probeta.html?tipo=bisagra-interior&amp;integrado=1&amp;v=bisagra-dim1" data-taller></iframe>
       <div class="panel">
-  <p>Los SCAD guardados corresponden a una versión anterior y no representan la geometría actual del visor.</p>
+  <p>Las descargas del editor corresponden a la escala seleccionada. Los archivos SCAD históricos representan una versión anterior.</p>
   <p>La tuerca y la cabeza representadas sobresalen de la ventana de 10 mm; hay que rediseñar el alojamiento y verificar el movimiento, las herramientas y la tornillería real. El barrido anterior corresponde al pasador con seguro en C, no a esta alternativa. La integración con la caja y la prueba física siguen pendientes.</p>
   <a class="modelo-probeta" href="#placa">Preparar una placa</a> <a class="modelo-probeta" href="#composicion-caja">Ver en la caja</a> <a class="modelo-probeta" href="#bisagra-b01">Consultar P00-B01 anterior</a>
       </div>
     </section>
-    <section id="bisagra-b01" class="pieza" data-dimensiones="Pasador nominal Ø3 mm" data-scad-model="bisagra-b01" data-grupo="Piezas" data-nombre="Bisagra anterior" data-sub="P00-B01 · exterior" data-tipo="Pieza · P00-B01" data-titulo="Bisagra exterior anterior" data-estado="Versión histórica" data-validacion-estado="sin-registro" data-validacion="Sin validación física registrada." data-nivel="anterior" hidden>
-      <p class="ayuda-pieza">La hoja fija se atornilla a la placa inferior y la móvil, a la lateral. Las dos hojas se articulan con un pasador nominal Ø3 mm.</p>
-      <iframe title="Visor 3D de la bisagra P00-B01" src="visor-probeta.html?tipo=bisagra&amp;integrado=1&amp;v=bisagra" data-taller></iframe>
+    <section id="bisagra-b01" class="pieza" data-dimensiones-propias data-scad-model="bisagra-escalada-b01" data-grupo="Piezas" data-nombre="Bisagra anterior" data-sub="P00-B01 · escala editable" data-tipo="Pieza · P00-B01" data-titulo="Bisagra exterior anterior" data-estado="Versión histórica" data-validacion-estado="sin-registro" data-validacion="Sin validación física registrada." data-nivel="anterior" hidden>
+      <p class="ayuda-pieza">La hoja fija se atornilla a la placa inferior y la móvil, a la lateral. El pasador es nominal Ø3 mm a escala 100 %.</p>
+      <iframe title="Visor 3D de la bisagra P00-B01" src="visor-probeta.html?tipo=bisagra&amp;integrado=1&amp;v=bisagra-dim1" data-taller></iframe>
       <div class="panel">
-  <p><strong>Hoja fija</strong> <a class="modelo-probeta" href="p00-b01-hoja-fija.stl" download>STL</a> <a class="modelo-probeta" href="p00-b01-hoja-fija.scad" download>SCAD</a></p>
-  <p><strong>Hoja móvil</strong> <a class="modelo-probeta" href="p00-b01-hoja-movil.stl" download>STL</a> <a class="modelo-probeta" href="p00-b01-hoja-movil.scad" download>SCAD</a></p>
+  <p>Los siguientes archivos son históricos y no cambian con la escala del editor.</p>
+  <p><strong>Hoja fija original</strong> <a class="modelo-probeta" href="p00-b01-hoja-fija.stl" download>STL</a> <a class="modelo-probeta" href="p00-b01-hoja-fija.scad" download>SCAD</a></p>
+  <p><strong>Hoja móvil original</strong> <a class="modelo-probeta" href="p00-b01-hoja-movil.stl" download>STL</a> <a class="modelo-probeta" href="p00-b01-hoja-movil.scad" download>SCAD</a></p>
   <p>En Placa, abre «Preparar placa para bisagra» y selecciona la función de la placa para generar su rebaje y sus resaltes.</p>
   <a class="modelo-probeta" href="#placa">Preparar una placa</a> <a class="modelo-probeta" href="#composicion-caja">Ver montada en la caja</a>
       </div>

@@ -213,7 +213,7 @@
       panel.remove();
       reunirDocumentos(inspector);
       cuerpo.append(inspector);
-      cuerpo.dataset.inspector = '';
+      if (!['bisagra','bisagra-b01'].includes(seccion.id)) cuerpo.dataset.inspector = '';
     } else if (ayuda) {
       // Sin inspector propio, la ayuda queda como subtítulo compacto de la cabecera.
       titulos.append(ayuda);

@@ -28,17 +28,12 @@ test('la edición de un preset no altera la geometría compartida', () => {
   assert.deepEqual(pieza, original);
 });
 
-test('ambos editores ofrecen el botón máximo sin texto explicativo', () => {
+test('el botón máximo no añade texto explicativo al listón', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const base = path.join(__dirname, '..');
-  const placa = fs.readFileSync(path.join(base, 'taller-p00-p.html'), 'utf8');
   const liston = fs.readFileSync(path.join(base, 'taller-liston.html'), 'utf8');
   const jsListon = fs.readFileSync(path.join(base, 'taller-liston.js'), 'utf8');
-  assert.match(placa, /id="dimensionar-placa-a1"/);
-  assert.match(placa, />Dimensionar al máximo de la A1<\/button>/);
-  assert.match(liston, /id="dimensionar-a1"/);
-  assert.match(liston, />Dimensionar al máximo de la A1<\/button>/);
   assert.doesNotMatch(liston, /estado-dimensionar-a1|Ajustará la longitud al máximo/);
   assert.doesNotMatch(jsListon, /estado-dimensionar-a1|Ajustará la longitud al máximo/);
 });

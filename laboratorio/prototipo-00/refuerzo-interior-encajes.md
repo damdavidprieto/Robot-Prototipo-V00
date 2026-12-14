@@ -12,13 +12,23 @@ La variante se selecciona con «Engrosar los enganches hacia el interior…» en
 
 Cada encaje tiene un apoyo interior que penetra 14 mm en el cuerpo de la placa y deja 3 mm laterales alrededor del ancho de su perfil. Son dimensiones iniciales de estudio. El encaje reparte H en dos mitades: la lengüeta ocupa la superior y el receptor apoya en la inferior. El apoyo conecta la lengüeta elevada con la placa fina. Los refuerzos de distintas juntas se unen geométricamente donde coinciden.
 
-Se representan las mismas secciones en el visor y en SCAD/STL. La envolvente de impresión incluye la altura real del refuerzo y de los demás resaltes. Los taladros y resaltes que invaden su reserva se rechazan; los recortes próximos se rechazan conservadoramente mediante sus envolventes. Los taladros normales, avellanados y roscas impresas siguen pasando solo por el espesor general de placa fuera del refuerzo.
+La separación máxima entre centros se puede ajustar entre 25 y 3000 mm; si falta en una revisión se conserva el valor histórico de 100 mm. Los encajes se reparten simétricamente y su separación real puede ser menor. El editor rechaza repartos que hagan tocarse encajes, refuerzos o canales de esquinas.
+
+En la variante con fijación M3 se usan las mismas secciones en el visor y en SCAD/STL. La envolvente de impresión incluye la altura real del refuerzo y de los demás resaltes. Los taladros y resaltes que invaden su reserva se rechazan; los recortes próximos se rechazan conservadoramente mediante sus envolventes. Los taladros normales, avellanados y roscas impresas siguen pasando solo por el espesor general de placa fuera del refuerzo.
+
+Al imprimir con la cara exterior sobre la cama, las lengüetas del visor y del STL del taller quedan en voladizo y pueden necesitar soportes. El aviso de ajuste compara la envolvente completa con la A1 y la reserva XY seleccionada, en posición alineada o a 45°; confirma la orientación y los soportes en Bambu Studio. El OpenSCAD canónico sin la fijación vertical M3 tiene una geometría distinta y debe revisarse por separado.
 
 Los 13 mm se miden desde la cara interior de la placa. Esta cota no define la longitud de rosca del futuro cierre.
 
-## Cierre con prisioneros M3 pendiente
+## Fijación vertical M3
 
-Esta entrega reserva geometría; no añade el taladro lateral ni la rosca del prisionero. Se omiten los antiguos agujeros verticales de fijación en esta variante para no presentar un cierre incompatible con tornillos sin cabeza. Falta definir entrada de herramienta, apoyo de punta, longitud roscada, retención contra levantamiento, tolerancias y secuencia de montaje. El prisionero no sustituye automáticamente la función de apriete de un tornillo con cabeza.
+Los borradores nuevos activan `fijacionVerticalEncajes`: cada lengüeta tiene un paso vertical Ø3,4 mm y cada canal, un piloto ciego Ø2,5 mm para roscar M3 con herramienta. El piloto deja 1 mm de fondo desde la cara exterior. No se modelan la rosca ni el alojamiento de la cabeza: hay que seleccionar una longitud de tornillo que no alcance el fondo y comprobar el acceso, la resistencia y el ajuste con el material real.
+
+Las revisiones anteriores que no incluyen esa propiedad conservan la geometría sin estos agujeros; se pueden activar en el borrador sin modificar la revisión guardada. La variante sin refuerzo conserva su fijación vertical anterior.
+
+## Cierre lateral pendiente
+
+La geometría no incorpora taladro lateral ni rosca para un prisionero. Un cierre lateral necesitaría definir entrada de herramienta, apoyo de punta, longitud roscada, retención contra levantamiento, tolerancias y secuencia de montaje. Un prisionero no sustituye automáticamente la función de apriete de un tornillo con cabeza.
 
 También faltan transiciones/radios y ensayos de flexión del arranque del refuerzo, desgaste y material real. No se ha fabricado ni validado resistencia. El contacto nominal entre ambas mitades no incluye todavía una holgura vertical calibrada.
 

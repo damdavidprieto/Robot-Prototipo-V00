@@ -13,6 +13,14 @@
     if (p.grosor * 2 >= p.ancho) errores.push('El grosor deja menos de una pared útil por lado.');
     if (p.grosor * 2 >= p.fondo) errores.push('El grosor deja menos de una pared útil por fondo.');
     if (p.pestaña > p.ancho / 2) errores.push('Las pestañas no deben superar la mitad del ancho.');
+    if (p.taladros !== undefined && !Array.isArray(p.taladros)) errores.push('Lista de agujeros no válida.');
+    if (p.taladros && p.taladros.some(h => !h || ![h.x,h.y,h.diametro].every(Number.isFinite) || h.diametro <= 0))
+      errores.push('Agujero con posición o diámetro no válidos.');
+    if (p.taladros) for (const h of p.taladros) {
+      if (h.x - h.diametro/2 <= 0 || h.x + h.diametro/2 >= p.ancho ||
+          h.y - h.diametro/2 <= 0 || h.y + h.diametro/2 >= p.fondo)
+        errores.push('Un agujero sale del cajón o toca el borde.');
+    }
     return errores;
   }
   function scad(p) {
@@ -22,13 +30,14 @@
     const pestaña = p.pestaña;
     const agujero = p.orejaTaladro ? p.orejaTaladro : 5;
     const xHueco = pestaña > 0 ? -pestaña : 0;
+    const taladrosCajon=(p.taladros||[]).map(h=>`\n  translate([${h.x},${h.y},-1]) cylinder(h=${p.alto+2},d=${h.diametro});`).join('');
     const pestañas = pestaña > 0
       ? `union(){\n  translate([${xHueco},${p.fondo - g},${p.alto - g - 8}]) cube([${pestaña},${g},${g + 8}]);\n  translate([${p.ancho},${p.fondo - g},${p.alto - g - 8}]) cube([${pestaña},${g},${g + 8}]);\n}`
       : '';
     const taladros = pestaña > 0
       ? `\n  translate([${xHueco + pestaña / 2},${p.fondo - g - 1},${p.alto - 4}]) rotate([-90,0,0]) cylinder(h=${g + 2},d=${agujero});\n  translate([${p.ancho + pestaña / 2},${p.fondo - g - 1},${p.alto - 4}]) rotate([-90,0,0]) cylinder(h=${g + 2},d=${agujero});`
       : '';
-    return `// P00-CAJON · cajon monolitico bajo escritorio. mm.\n// Sin validar fisicamente ni ensayar carga, correderas o fijacion.\n$fn=48;\ndifference(){\n  union(){\n    cube([${p.ancho},${p.fondo},${g}]);\n    translate([0,0,${g}]) cube([${g},${p.fondo},${p.alto-g}]);\n    translate([${p.ancho-g},0,${g}]) cube([${g},${p.fondo},${p.alto-g}]);\n    translate([0,${p.fondo-g},${g}]) cube([${p.ancho},${g},${p.alto-g}]);\n    translate([0,0,${g}]) cube([${p.ancho},${g},${p.alto-g}]);\n    ${pestañas}\n  }${taladros}\n}\n`;
+    return `// P00-CAJON · cajon monolitico bajo escritorio. mm.\n// Sin validar fisicamente ni ensayar carga, correderas o fijacion.\n$fn=48;\ndifference(){\n  union(){\n    cube([${p.ancho},${p.fondo},${g}]);\n    translate([0,0,${g}]) cube([${g},${p.fondo},${p.alto-g}]);\n    translate([${p.ancho-g},0,${g}]) cube([${g},${p.fondo},${p.alto-g}]);\n    translate([0,${p.fondo-g},${g}]) cube([${p.ancho},${g},${p.alto-g}]);\n    translate([0,0,${g}]) cube([${p.ancho},${g},${p.alto-g}]);\n    ${pestañas}\n      }${taladros}${taladrosCajon}\n}\n`;
   }
   function envolvente(p) {
     const ancho = p.ancho + (p.pestaña > 0 ? p.pestaña * 2 : 0);

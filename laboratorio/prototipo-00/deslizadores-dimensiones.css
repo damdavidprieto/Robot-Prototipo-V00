@@ -1,3 +1,5 @@
+.campo-dimension { display: block; margin: .6rem 0; }
+.campo-dimension input[type=number] { display: block; width: min(100%, 12.75rem); }
 .bloque-desplegable input.deslizador-dimension {
   display: block;
   width: min(100%, 14rem);

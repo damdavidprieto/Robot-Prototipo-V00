@@ -196,7 +196,7 @@ main#contenido { width: 100%; max-width: none; min-width: 0; margin: 0; padding:
 .barra-vistas a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 /* Vistas generales (antes en el laboratorio) */
-.vistas-generales { max-width: 72rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 3vw, 2rem) 3rem; }
+.vistas-generales { max-width: 112rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 3rem; }
 .vistas-generales h2 { margin-top: .2rem; }
 .vistas-generales .filtros { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: .8rem 0; }
 .vistas-generales :is(input, select, textarea, button) { padding: .55rem .75rem; font: inherit; color: inherit; background: var(--fondo, #101714); border: 1px solid var(--borde); border-radius: .4rem; max-width: 100%; }

@@ -4,14 +4,22 @@
   const impresora = root.tallerImpresionA1 || (typeof module !== 'undefined' && module.exports ? require('../impresion-a1.js') : null);
   if (!impresora) throw new Error('Falta la referencia compartida de impresión Bambu Lab A1.');
   const refuerzo = root.refuerzoEncajesP00 || (typeof module !== 'undefined' && module.exports ? require('./refuerzo-encajes-p00.js') : null);
+  const bisagraIntegrada=root.bisagraIntegradaP00||(typeof module!=='undefined'&&module.exports?require('./bisagra-integrada-p00.js'):null);
   const reforzado=p=>p.refuerzoInteriorEncajes===true;
   const espesorEncaje=p=>reforzado(p)?refuerzo.altura(p):p.espesor;
   const refuerzos=p=>reforzado(p)?refuerzo.zonas(p,perfiles(p)):[];
   const lados = {inferior:'Inferior', derecho:'Derecho', superior:'Superior', izquierdo:'Izquierdo'};
   const avance = 10, ancho = 16, holguraPredeterminada = .2, fondoCiego = 1;
   const paso = 3.4, piloto = 2.4, segmentos = 48, separacionMaxima = 100;
+  const separacionMinima = 25, limiteSeparacion = 3000;
   const circulo = (x,y,d) => ({x,y,d});
   const rect = (x0,y0,x1,y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  function separacionDe(p) {
+    const valor=p.separacionEncajesMm===undefined?separacionMaxima:p.separacionEncajesMm;
+    if(!Number.isFinite(valor)||valor<separacionMinima||valor>limiteSeparacion)
+      throw Error('La separación máxima de encajes debe estar entre 25 y 3000 mm.');
+    return valor;
+  }
   function diametroEnvolvente(h) {
     return h?.tipo === 'roscado' ? h.diametro + 2 * (Number.isFinite(h.holguraRadial) ? h.holguraRadial : .15) : h?.diametro;
   }
@@ -21,6 +29,7 @@
     return Number.isFinite(h?.avellanado?.diametro) ? Math.max(d,h.avellanado.diametro) : d;
   }
   function perfiles(p) {
+    const separacion=separacionDe(p);
     return Object.keys(lados).flatMap(lado => {
       const tipo = p.encajes?.[lado];
       if (!tipo) return [];
@@ -35,7 +44,7 @@
         inferior:(u,v)=>[u,-v], derecho:(u,v)=>[p.ancho+v,u],
         superior:(u,v)=>[p.ancho-u,p.fondo+v], izquierdo:(u,v)=>[-v,p.fondo-u]
       }[lado];
-      const cantidad = Math.max(1, Math.ceil(largo / separacionMaxima));
+      const cantidad = Math.max(1, Math.ceil(largo / separacion));
       return Array.from({length:cantidad},(_,i)=>{
         const medio = largo * (i + .5) / cantidad;
         const perfil = [punto(medio-mitad,0), punto(medio-mitad,lengua?avance:-avance),
@@ -49,8 +58,20 @@
   function limites(p) {
     const puntos = rect(0,0,p.ancho,p.fondo).concat(...perfiles(p).map(f=>f.perfil));
     const xs=puntos.map(pt=>pt[0]), ys=puntos.map(pt=>pt[1]);
-    return [Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),
-      Math.max(perfiles(p).length?espesorEncaje(p):p.espesor,p.espesor+Math.max(0,...resaltesDe(p).map(b=>b.altura)))];
+    const integradas=p.bisagrasIntegradas||[];
+    const ancho=p.ancho+6*integradas.filter(b=>b.lado==='derecho'||b.lado==='izquierdo').length;
+    const fondo=p.fondo+6*integradas.filter(b=>b.lado==='inferior'||b.lado==='superior').length;
+    return [Math.max(Math.max(...xs)-Math.min(...xs),ancho),Math.max(Math.max(...ys)-Math.min(...ys),fondo),
+      Math.max(perfiles(p).length?espesorEncaje(p):p.espesor,p.espesor+Math.max(0,...resaltesDe(p).map(b=>b.altura)),integradas.length?7:0)];
+  }
+  function evaluarImpresion(p,margen) {
+    if(!p||![p.ancho,p.fondo,p.espesor].every(v=>Number.isFinite(v)&&v>0&&v<=3000)||
+      !Number.isFinite(margen)||margen<impresora.margenXYmm||margen>=90)
+      throw Error('Dimensiones de placa o reserva XY no válidas para comprobar la impresión.');
+    const envolvente=limites(p), planta=impresora.comprobarRectanguloXY(envolvente[0],envolvente[1],margen);
+    const alturaOk=envolvente[2]<=impresora.volumenNominalMm.z;
+    const ladosVoladizo=[...new Set([...perfiles(p).filter(f=>f.lengua).map(f=>f.lado),...(p.bisagrasIntegradas||[]).map(b=>b.lado)])];
+    return {envolvente,planta,alturaOk,cabe:planta.cabe&&alturaOk,ladosVoladizo};
   }
   function tocaRect(c, puntos) {
     const x=puntos.map(q=>q[0]), y=puntos.map(q=>q[1]);
@@ -81,14 +102,52 @@
       return ['Encajes de borde no válidos.'];
     if(p.holguraEncajeMm!==undefined&&(!Number.isFinite(p.holguraEncajeMm)||p.holguraEncajeMm<0||p.holguraEncajeMm>1))
       return ['La holgura lateral de los canales debe estar entre 0 y 1 mm por lado.'];
+    if(p.separacionEncajesMm!==undefined&&(!Number.isFinite(p.separacionEncajesMm)||p.separacionEncajesMm<separacionMinima||p.separacionEncajesMm>limiteSeparacion))
+      return ['La separación máxima de encajes debe estar entre 25 y 3000 mm.'];
     if(p.montajeBisagra && (!['base','lateral'].includes(p.montajeBisagra.rol)||
         !Number.isFinite(p.montajeBisagra.centro)||p.montajeBisagra.centro<=12||
         p.montajeBisagra.centro>=p.ancho-12||p.fondo<18||p.espesor!==5)) {
       fallos.push('El montaje de bisagra requiere una placa de 5 mm de espesor, 18 mm de fondo y más de 12 mm a ambos lados del centro.');
     }
+    if(p.montajesBisagra!==undefined){
+      if(!Array.isArray(p.montajesBisagra)||p.montajesBisagra.length>4||p.montajeBisagra)
+        return [...fallos,'Montajes de bisagra no válidos.'];
+      const vistos=new Set();
+      const version=p.montajesBisagra[0]?.version;
+      for(const b of p.montajesBisagra){
+        if(!b||!Object.hasOwn(lados,b.lado)||vistos.has(b.lado)||!['base','lateral'].includes(b.rol)||!['interior','exterior'].includes(b.version)||b.version!==version)
+          return [...fallos,'Montajes de bisagra no válidos.'];
+        vistos.add(b.lado);
+        const horizontal=b.lado==='inferior'||b.lado==='superior';
+        const largo=horizontal?p.ancho:p.fondo, profundidad=horizontal?p.fondo:p.ancho;
+        if(!Number.isFinite(b.centro)||b.centro<=12||b.centro>=largo-12||profundidad<18||p.espesor!==5)
+          fallos.push(`Bisagra ${lados[b.lado].toLowerCase()}: requiere espesor de 5 mm, fondo de 18 mm y más de 12 mm a ambos lados del centro.`);
+      }
+    }
+    fallos.push(...bisagraIntegrada.validar(p.bisagrasIntegradas,p.ancho,p.fondo));
+    for(const b of Array.isArray(p.bisagrasIntegradas)?p.bisagrasIntegradas:[]){
+      if(p.montajeBisagra?.lado===b.lado||p.montajesBisagra?.some(m=>m.lado===b.lado))
+        fallos.push(`Bisagra ${lados[b.lado].toLowerCase()}: elige montaje desmontable o bisagra integrada, no ambos.`);
+    }
     if(p.refuerzoInteriorEncajes!==undefined&&typeof p.refuerzoInteriorEncajes!=='boolean')fallos.push('El refuerzo interior debe estar activado o desactivado.');
+    if(p.fijacionVerticalEncajes!==undefined&&typeof p.fijacionVerticalEncajes!=='boolean')fallos.push('La fijación vertical de encajes debe estar activada o desactivada.');
     const fs=perfiles(p);
     if(fs.length && (p.ancho<45||p.fondo<45||(!reforzado(p)&&p.espesor<5))) fallos.push('Los encajes requieren al menos 45 × 45 × 5 mm.');
+    const orden=Object.keys(lados);
+    for(let i=0;i<orden.length;i++){
+      const borde=orden[i], actual=fs.filter(f=>f.lado===borde);
+      if(!actual.length)continue;
+      const primero=actual[0], intervalo=primero.largo/actual.length;
+      const mitad=ancho/2+(primero.lengua?0:(p.holguraEncajeMm??holguraPredeterminada));
+      if(actual.length>1&&intervalo<=2*mitad+(reforzado(p)?6:0))
+        fallos.push(`La separación de encajes en el borde ${lados[borde].toLowerCase()} hace que se toquen. Aumenta la separación máxima.`);
+      const siguiente=fs.filter(f=>f.lado===orden[(i+1)%orden.length]);
+      if(!primero.lengua&&siguiente.length&&!siguiente[0].lengua){
+        const otro=siguiente[0], mitadOtro=ancho/2+(p.holguraEncajeMm??holguraPredeterminada);
+        if(intervalo/2-mitad<=avance&&otro.largo/siguiente.length/2-mitadOtro<=avance)
+          fallos.push(`La separación de encajes hace que los canales de los bordes ${lados[borde].toLowerCase()} y ${lados[orden[(i+1)%orden.length]].toLowerCase()} se toquen en la esquina. Aumenta la separación máxima.`);
+      }
+    }
     if(p.resaltes!==undefined && !Array.isArray(p.resaltes)) return [...fallos,'Lista de resaltes no válida.'];
     if(p.resaltesBisagra!==undefined && !Array.isArray(p.resaltesBisagra))return [...fallos,'Resaltes de bisagra no válidos.'];
     for(const clave of ['recortes','recortesBisagra']) {
@@ -333,7 +392,8 @@
     return geo;
   }
   function scad(p) {
-    if(reforzado(p)&&perfiles(p).length)return refuerzo.scad(p,{perfiles,resaltesDe,diametroEnvolvente,cortadorRosca});
+    if(reforzado(p)&&perfiles(p).length)return refuerzo.scad(p,{perfiles,resaltesDe,diametroEnvolvente,cortadorRosca,
+      bisagrasIntegradas:bisagraIntegrada});
     const {fs,superior}=contornos(p), z=p.espesor;
     const tubo=(c,h,base)=>'translate('+JSON.stringify([c.x,c.y,base])+') cylinder(h='+h+',d='+c.d+');';
     const bosses=resaltesDe(p);
@@ -343,7 +403,8 @@
       'difference(){ union(){',
       'cube('+JSON.stringify([p.ancho,p.fondo,z/2])+');',
       'translate([0,0,'+(z/2)+']) linear_extrude('+z/2+') polygon('+JSON.stringify(superior)+');',
-      ...bosses.map(b=>tubo(b,b.altura,z)), '}',
+      ...bosses.map(b=>tubo(b,b.altura,z)),
+      ...(p.bisagrasIntegradas||[]).map(b=>bisagraIntegrada.scad(b,z,p.ancho,p.fondo).solido), '}',
       ...p.taladros.flatMap(h=>[
         h.tipo==='roscado'?cortadorRosca(h,z):tubo(circulo(h.x,h.y,h.diametro),z+.04,-.02),
         h.avellanado?'translate(['+h.x+','+h.y+',0]) cylinder(h='+h.avellanado.profundidad+',d1='+h.avellanado.diametro+',d2='+diametroEnvolvente(h)+');':null
@@ -351,6 +412,7 @@
       ...fs.map(f=>{ const base=f.lengua?z/2-.02:fondoCiego; return tubo(f.agujero,(f.lengua?z:z/2)-base+.02,base); }),
       ...bosses.map(b=>tubo(circulo(b.x,b.y,b.piloto),b.altura+.02,z)),
       ...cortes(p).map(r=>'translate([0,0,-0.02]) linear_extrude('+(z+.04)+') polygon('+JSON.stringify(r)+');'),
+      ...(p.bisagrasIntegradas||[]).flatMap(b=>bisagraIntegrada.scad(b,z,p.ancho,p.fondo).cortadores),
       '}',''
     ].join('\n');
   }
@@ -371,6 +433,6 @@
       throw Error('La malla no cierra. Ajusta las cotas o usa el SCAD para revisar la geometría.');
     return [...lineas,'endsolid P00-P',''].join('\n');
   }
-  const api={reforzado,espesorEncaje,refuerzos,lados,perfiles,limites,errores,contornos,recortar,resaltesDe,diametroEnvolvente,diametroReserva,separacionMaxima, malla,scad,stl};
+  const api={reforzado,espesorEncaje,refuerzos,lados,perfiles,limites,evaluarImpresion,errores,contornos,recortar,resaltesDe,diametroEnvolvente,diametroReserva,separacionMaxima,malla,scad,stl};
   if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.unionesP00P=api;
 })(typeof window!=='undefined'?window:globalThis);

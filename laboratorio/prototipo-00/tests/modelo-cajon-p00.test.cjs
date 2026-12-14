@@ -23,3 +23,9 @@ test('SCAD contiene fondo, paredes y pestañas', () => {
   assert.match(scad, /translate\(\[240,176,58\]\)/);
   assert.match(scad, /cylinder\(h=6,d=5\)/);
 });
+
+test('SCAD incorpora agujeros editables del cajón', () => {
+  const scad = modelo.scad({ ancho:240, fondo:180, alto:70, grosor:4, pestaña:20,
+    taladros:[{ x:30, y:40, diametro:6 }] });
+  assert.match(scad, /translate\(\[30,40,-1\]\) cylinder\(h=72,d=6\)/);
+});

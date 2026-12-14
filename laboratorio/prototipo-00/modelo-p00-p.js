@@ -2,6 +2,23 @@
 (function (root) {
   'use strict';
   const uniones = typeof module !== 'undefined' && module.exports ? require('./uniones-p00-p.js') : root.unionesP00P;
+  function asientoBisagra(p, montaje) {
+    const modelos=typeof module!=='undefined'&&module.exports
+      ? {interior:require('./bisagra-interior-p00.js'),exterior:require('./bisagra-p00.js')}
+      : {interior:root.bisagraInteriorP00,exterior:root.bisagraP00};
+    const bisagra=modelos[montaje.version];
+    if(!bisagra||!Object.hasOwn(uniones.lados,montaje.lado)||!['base','lateral'].includes(montaje.rol)||!Number.isFinite(montaje.centro))
+      throw Error('Configuración de bisagra no válida.');
+    const punto={
+      inferior:(x,y)=>[x,y], derecho:(x,y)=>[p.ancho-y,x],
+      superior:(x,y)=>[p.ancho-x,p.fondo-y], izquierdo:(x,y)=>[y,p.fondo-x]
+    }[montaje.lado];
+    const asiento=bisagra.asiento(montaje.rol,montaje.centro);
+    return {
+      resaltes:asiento.resaltes.map(b=>{const [x,y]=punto(b.x,b.y);return {...b,x,y};}),
+      recorte:asiento.recorte?.map(([x,y])=>punto(x,y))
+    };
+  }
   function validar(p) {
     const errores = [];
     if (!p || typeof p !== 'object' || Array.isArray(p)) return ['Falta el diseño.'];
@@ -36,10 +53,11 @@
   }
   function scad(p) {
     const fallos = validar(p); if (fallos.length) throw new Error(fallos.join(' '));
-    if (uniones.perfiles(p).length || uniones.resaltesDe(p).length || p.recortesBisagra?.length || p.recortes?.length || p.taladros.some(h=>h.tipo==='roscado'||h.avellanado)) return uniones.scad(p);
+    if (uniones.perfiles(p).length || uniones.resaltesDe(p).length || p.recortesBisagra?.length || p.recortes?.length ||
+        p.bisagrasIntegradas?.length || p.taladros.some(h=>h.tipo==='roscado'||h.avellanado)) return uniones.scad(p);
     return '// P00-P: mm, estudio geométrico; sin uniones ni tornillos.\n$fn=96;\ndifference() {\n  cube([' + [p.ancho,p.fondo,p.espesor].join(', ') + ']);\n' + p.taladros.map(h => '  translate([' + [h.x,h.y,-1].join(', ') + ']) cylinder(h=' + (p.espesor + 2) + ', d=' + h.diametro + ');').join('\n') + '\n}\n';
   }
-  const api = { validar, convertirAnterior, scad };
+  const api = { validar, convertirAnterior, scad, asientoBisagra };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.modeloP00P = api;
 })(typeof window !== 'undefined' ? window : globalThis);

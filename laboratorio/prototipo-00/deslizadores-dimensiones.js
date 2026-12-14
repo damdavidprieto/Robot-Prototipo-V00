@@ -1,18 +1,13 @@
 (() => {
   'use strict';
-  const campos = document.getElementById('largo')
-    ? [['largo', 500], ['ancho', 80], ['alto', 80]]
-    : document.getElementById('fondo') && document.getElementById('alto')
-      ? ['ancho','fondo','alto','grosor','pestaña'].filter(id => document.getElementById(id)).map(id => [id, Number(document.getElementById(id).max || 246)])
-      : [['ancho', 246], ['fondo', 246], ['espesor', 256]];
   const hoja = document.createElement('link');
   hoja.rel = 'stylesheet';
-  hoja.href = 'deslizadores-dimensiones.css?v=2';
+  hoja.href = 'deslizadores-dimensiones.css?v=3';
   document.head.append(hoja);
 
-  const sincronizadores = campos.map(([id, maximoInicial]) => {
-    const numero = document.getElementById(id);
-    if (!numero || !numero.closest('label')) throw Error(`Falta el campo de dimensión ${id}.`);
+  const sincronizadores = [...document.querySelectorAll('input[data-dimension-max]')].map(numero => {
+    const maximoInicial = Number(numero.getAttribute('data-dimension-max'));
+    if (!Number.isFinite(maximoInicial) || !numero.closest('label')) throw Error(`Configuración de dimensión inválida: ${numero.id}.`);
     const etiqueta = numero.closest('label');
     const nombre = etiqueta.firstChild.textContent.trim();
     const rango = document.createElement('input');
@@ -21,6 +16,8 @@
     rango.min = numero.min || '0';
     rango.step = 'any';
     rango.setAttribute('aria-label', `Ajustar ${nombre}`);
+    const descripcion = numero.getAttribute('aria-describedby');
+    if (descripcion) rango.setAttribute('aria-describedby', descripcion);
     etiqueta.append(rango);
     let maximoDinamico = maximoInicial;
 
@@ -28,6 +25,7 @@
       const valor = numero.valueAsNumber;
       const maximoFijo = numero.max ? Number(numero.max) : null;
       if (Number.isFinite(valor)) maximoDinamico = Math.max(maximoDinamico, valor);
+      rango.min = numero.min || '0';
       rango.max = String(maximoFijo ?? maximoDinamico);
       rango.disabled = numero.matches(':disabled');
       if (Number.isFinite(valor)) rango.value = String(valor);

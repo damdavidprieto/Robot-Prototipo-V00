@@ -5,6 +5,15 @@
   const activo=p=>p.refuerzoInteriorEncajes===true;
   // Saliente medido desde la cara interior Z=espesor, no desde Z=0.
   const altura=p=>p.espesor+minimo;
+  function fijaciones(p, fs){
+    if(p.fijacionVerticalEncajes!==true)return [];
+    const mitad=altura(p)/2;
+    return fs.map(f=>({
+      x:f.agujero.x,y:f.agujero.y,d:f.lengua?3.4:2.5,
+      desde:f.lengua?mitad:1,hasta:f.lengua?altura(p):mitad,
+      pasante:f.lengua
+    }));
+  }
   function zonas(p,fs){
     return fs.map(f=>{
       const medio=f.centro, semi=8+(f.lengua?0:(p.holguraEncajeMm??.2))+margenLateral;
@@ -13,24 +22,27 @@
     });
   }
   function scad(p,u){
-    const fs=u.perfiles(p),H=altura(p),z=p.espesor,bosses=u.resaltesDe(p);
+    const fs=u.perfiles(p),H=altura(p),z=p.espesor,bosses=u.resaltesDe(p),tornillos=fijaciones(p,fs);
+    const bisagras=(p.bisagrasIntegradas||[]).map(b=>u.bisagrasIntegradas.scad(b,z,p.ancho,p.fondo));
     const extr=(perfil,base,h)=>`translate([0,0,${base}]) linear_extrude(${h}) polygon(${JSON.stringify(perfil)});`;
     const tubo=(c,base,h)=>`translate([${c.x},${c.y},${base}]) cylinder(h=${h},d=${c.d});`;
     return ['// P00-P: mm. Cara exterior Z=0; refuerzo interior. Reserva geométrica: cierre lateral pendiente.',
       '$fn=48;','difference(){ union(){',`cube([${p.ancho},${p.fondo},${z}]);`,
       ...zonas(p,fs).map(f=>extr(f.perfil,0,H)),...fs.filter(f=>f.lengua).map(f=>extr(f.perfil,H/2,H/2)),
-      ...bosses.map(b=>tubo(b,z,b.altura)),'}',
+      ...bosses.map(b=>tubo(b,z,b.altura)),...bisagras.map(b=>b.solido),'}',
       ...fs.filter(f=>!f.lengua).map(f=>extr(f.perfil,H/2,H/2+.02)),
+      ...tornillos.map(h=>tubo(h,h.desde-(h.pasante ? .02 : 0),h.hasta-h.desde+(h.pasante ? .04 : .02))),
       ...p.taladros.flatMap(h=>[h.tipo==='roscado'?u.cortadorRosca(h,z):tubo({x:h.x,y:h.y,d:h.diametro},-.02,z+.04),
         h.avellanado?`translate([${h.x},${h.y},0]) cylinder(h=${h.avellanado.profundidad},d1=${h.avellanado.diametro},d2=${u.diametroEnvolvente(h)});`:null].filter(Boolean)),
       ...bosses.map(b=>tubo({x:b.x,y:b.y,d:b.piloto},z,b.altura+.02)),
       ...[...(p.recortes||[]),...(p.recortesBisagra||[])].map(r=>extr(r,-.02,Math.max(H,z,...bosses.map(b=>z+b.altura))+.04)),
+      ...bisagras.flatMap(b=>b.cortadores),
       '}',''].join('\n');
   }
   function malla(p,THREE,u){
     const clip=typeof module!=='undefined'&&module.exports?require('./vendor/polygon-clipping-0.15.7.js'):root.polygonClipping;
     if(!clip)throw Error('Falta la biblioteca de operaciones de polígonos.');
-    const fs=u.perfiles(p),H=altura(p),z=p.espesor,bosses=u.resaltesDe(p),posiciones=[];
+    const fs=u.perfiles(p),H=altura(p),z=p.espesor,bosses=u.resaltesDe(p),tornillos=fijaciones(p,fs),posiciones=[];
     const rect=[[0,0],[p.ancho,0],[p.ancho,p.fondo],[0,p.fondo]];
     const pol=r=>[r],area=r=>r.reduce((s,a,i)=>{const b=r[(i+1)%r.length];return s+a[0]*b[1]-b[0]*a[1];},0)/2;
     const limpio=(r,exterior)=>{
@@ -39,6 +51,7 @@
       if((area(out)>0)!==exterior)out.reverse();return out;
     };
     const normalizar=mp=>mp.map(poly=>poly.map((r,i)=>limpio(r,i===0)));
+    const anilloTornillo=t=>u.anillo(t).map(q=>q.map(v=>Math.round(v*1e7)/1e7));
     const unir=polys=>polys.length?normalizar(clip.union(...polys)):[];
     const diferencia=(a,b)=>a.length?(b.length?normalizar(clip.difference(a,b)):a):[];
     const recortes=[...(p.recortes||[]),...(p.recortesBisagra||[])].map(pol);
@@ -60,7 +73,8 @@
     const superficies=[];
     function agujeros(h){
       return [...(h<=z?p.taladros.map(t=>pol(u.anillo({x:t.x,y:t.y,d:h===0&&t.avellanado?t.avellanado.diametro:u.diametroEnvolvente(t)}))):[]),
-        ...bosses.filter(b=>h>z&&h<=z+b.altura).map(b=>pol(u.anillo({x:b.x,y:b.y,d:b.piloto})))];
+        ...bosses.filter(b=>h>z&&h<=z+b.altura).map(b=>pol(u.anillo({x:b.x,y:b.y,d:b.piloto}))),
+        ...tornillos.filter(t=>h>=t.desde&&h<=t.hasta).map(t=>pol(anilloTornillo(t)))];
     }
     for(let i=0;i<niveles.length;i++){
       const bajo=i?capas[i-1].forma:[],encima=i<capas.length?capas[i].forma:[];
@@ -113,8 +127,12 @@
     for(const b of bosses){
       const ring=u.anillo({x:b.x,y:b.y,d:b.piloto});pared([...ring].reverse(),z,z+b.altura);cara([ring],z,true);
     }
+    for(const t of tornillos){
+      const ring=anilloTornillo(t);pared([...ring].reverse(),t.desde,t.hasta);
+      if(!t.pasante)cara([ring],t.desde,true);
+    }
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(posiciones,3));geo.computeVertexNormals();return geo;
   }
-  const api={activo,minimo,altura,zonas,scad,malla};
+  const api={activo,minimo,altura,zonas,fijaciones,scad,malla};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.refuerzoEncajesP00=api;
 })(typeof window!=='undefined'?window:globalThis);

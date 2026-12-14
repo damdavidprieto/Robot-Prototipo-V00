@@ -5,11 +5,12 @@
   const impresora = window.tallerImpresionA1;
   if (!modelo || !impresora) throw Error('Faltan las fuentes compartidas del cajón.');
   const bloques = window.bloquesTaller;
-  [['dimensiones','cajon-dimensiones'],['preparar-impresion','cajon-impresion'],['salida','cajon-salida']]
+  [['dimensiones','cajon-dimensiones'],['seccion-taladros','cajon-agujeros'],['preparar-impresion','cajon-impresion'],['salida','cajon-salida']]
     .forEach(([id,clave])=>bloques.preparar($(id),clave));
 
   const campos = ['ancho','fondo','alto','grosor','pestaña'];
-  const valores = () => Object.fromEntries(campos.map(id => [id, $(id).valueAsNumber]));
+  let editorTaladros;
+  const valores = () => ({...Object.fromEntries(campos.map(id => [id, $(id).valueAsNumber])),taladros:editorTaladros?.leer()||[]});
   let escena,camara,renderer,controles,grupo;
 
   function croquis(p) {
@@ -22,6 +23,9 @@
     if(p.pestaña>0){
       crear('rect',{x:x-p.pestaña*e/2,y:y+e*p.fondo*.2,width:p.pestaña*e,height:e*p.fondo*.6,fill:'#7295aa',stroke:'#324659'});
       crear('rect',{x:x+p.ancho*e-p.pestaña*e/2,y:y+e*p.fondo*.2,width:p.pestaña*e,height:e*p.fondo*.6,fill:'#7295aa',stroke:'#324659'});
+    }
+    for(const h of p.taladros||[]){
+      crear('circle',{cx:x+h.x*e,cy:y+(p.fondo-h.y)*e,r:(h.diametro||5)*e/2,fill:'#182334'});
     }
   }
   function dibujar() {
@@ -39,6 +43,11 @@
       caja(p.pestaña,g,p.alto*.55,-p.pestaña,p.fondo-g,p.alto-p.alto*.55);
       caja(p.pestaña,g,p.alto*.55,p.ancho,p.fondo-g,p.alto-p.alto*.55);
     }
+    for(const h of p.taladros||[]){
+      const radio=(h.diametro||5)/2;
+      const marca=new THREE.Mesh(new THREE.CircleGeometry(radio,24),new THREE.MeshBasicMaterial({color:0x17221e,side:THREE.DoubleSide}));
+      marca.position.set(h.x,h.y,p.alto+0.04);marca.rotation.z=0;grupo.add(marca);
+    }
   }
   function actualizar(){
     const p=valores(),errores=modelo.validar(p),env=modelo.envolvente(p);
@@ -48,14 +57,22 @@
     $('resultado-ajuste').textContent=ajuste+'; confirma orientación y laminado en Bambu Studio.';
     bloques.resumen('preparar-impresion',impresora.modelo+' · '+(env.cabe?'cabe':'no cabe'));
     bloques.resumen('salida',errores.length?'SCAD no disponible':'SCAD del cajón');
+    const n=(p.taladros||[]).length;
+    bloques.resumen('seccion-taladros',n?`${n} ${n===1?'agujero':'agujeros'}`:'Sin agujeros');
     $('descargar').disabled=errores.length>0;
     croquis(p);
     dibujar();
   }
   campos.forEach(id=>$(id).addEventListener('input',actualizar));
+  if(window.editorTaladrosP00P){
+    editorTaladros=window.editorTaladrosP00P.crear({contenedor:$('taladros'),onChange:actualizar});
+    editorTaladros.panelNuevo($('nuevo-agujero-campos'));
+  }
+  $('agregar').onclick=()=>{if(editorTaladros){editorTaladros.agregar(undefined,{enfocar:true});actualizar();}};
   $('dimensionar-cajon-a1').addEventListener('click',()=>{
     $('ancho').value=246;$('fondo').value=246;
     actualizar();
+    window.dispatchEvent(new Event('taller-editor-actualizado'));
   });
   $('descargar').onclick=()=>{
     const p=valores();

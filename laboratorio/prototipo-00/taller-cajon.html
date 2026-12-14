@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cajón bajo escritorio · Taller 3D</title>
   <link rel="stylesheet" href="../interfaz.css">
-  <link rel="stylesheet" href="taller-visual.css?v=20261213-cajon2">
-  <link rel="stylesheet" href="taller-liston.css?v=20261213-cajon2">
+  <link rel="stylesheet" href="taller-visual.css?v=agujero-plegable1">
+  <link rel="stylesheet" href="taller-liston.css?v=20261213-cajon3">
   <script>if(new URLSearchParams(location.search).has('integrado'))document.documentElement.classList.add('integrado');if(new URLSearchParams(location.search).has('fijo'))document.documentElement.classList.add('taller-fijo');</script>
 </head>
 <body>
@@ -28,19 +28,13 @@
         <div class="opciones-visor"><label><input id="rotar" type="checkbox"> Rotar continuamente</label></div>
       </section>
       <section aria-label="Edición del cajón">
-        <details id="dimensiones" class="bloque-desplegable" open>
-          <summary><h2 class="titulo-bloque">Dimensiones</h2><span id="resumen-dimensiones" class="resumen-bloque"></span></summary>
+        <div data-componente-dimensiones="cajon"></div>
+        <details id="seccion-taladros" class="bloque-desplegable">
+          <summary><h2 class="titulo-bloque">Agujeros</h2><span id="resumen-taladros" class="resumen-bloque">Sin agujeros</span></summary>
           <div class="bloque-cuerpo">
-            <p id="cotas" aria-live="polite"></p>
-            <svg id="croquis" viewBox="0 0 360 260" role="img" aria-label="Croquis del cajón"></svg>
-            <div class="rejilla">
-              <label>Ancho X (mm)<input id="ancho" type="number" min="80" max="246" step="1" value="240"></label>
-              <label>Fondo Y (mm)<input id="fondo" type="number" min="80" max="246" step="1" value="180"></label>
-              <label>Alto Z (mm)<input id="alto" type="number" min="30" max="256" step="1" value="70"></label>
-              <label>Grosor de pared (mm)<input id="grosor" type="number" min="2" max="12" step="0.5" value="4"></label>
-              <label>Pestañas laterales (mm)<input id="pestaña" type="number" min="0" max="60" step="1" value="20"></label>
-            </div>
-            <div class="linea"><button id="dimensionar-cajon-a1" type="button">Dimensionar al máximo de la A1</button></div>
+            <details id="nuevo-agujero" class="nuevo-agujero"><summary>Agujero nuevo</summary><div id="nuevo-agujero-campos"></div></details>
+            <div id="taladros"></div>
+            <button id="agregar" type="button">Añadir agujero</button>
           </div>
         </details>
         <details id="preparar-impresion" class="bloque-desplegable">
@@ -60,11 +54,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="../impresion-a1.js"></script>
-  <script src="bloques-taller.js?v=20261213-cajon1"></script>
+  <script src="bloques-taller.js?v=20261213-cajon3"></script>
   <script src="escena-taller.js"></script>
-  <script src="modelo-cajon-p00.js?v=20261213-cajon1"></script>
-  <script src="deslizadores-dimensiones.js?v=20261213-cajon1"></script>
-  <script src="taller-cajon.js?v=20261213-cajon2"></script>
+  <script src="editor-taladros-p00p.js?v=20261213-cajon2"></script>
+  <script src="modelo-cajon-p00.js?v=20261213-cajon3"></script>
+  <script src="componente-dimensiones.js?v=1"></script>
+  <script src="deslizadores-dimensiones.js?v=3"></script>
+  <script src="taller-cajon.js?v=dim1"></script>
   <script src="altura-marco.js?v=20261210-revision"></script>
 </body>
 </html>

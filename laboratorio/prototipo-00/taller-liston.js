@@ -5,7 +5,7 @@
   if(!bloques)throw Error('Falta el sistema compartido de bloques del Taller.');
   [['dimensiones','liston-dimensiones'],['edicion-taladros','liston-taladros'],['empalme','liston-empalme'],['preparar-impresion','liston-impresion'],['salida','liston-salida']]
     .forEach(([id,clave])=>bloques.preparar($(id),clave));
-  let taladros=[], escena, camara, renderer, controles, grupo, rejilla, piezaEditable=null;
+  let taladros=[], escena, camara, renderer, controles, grupo, rejilla, piezaEditable=null, ayudasTaladros=null;
   const marco=window.geometriaCajaBastidorP00().marco;
   const impresora=window.tallerImpresionA1;
   if(!impresora)throw Error('Falta la referencia compartida de impresión Bambu Lab A1.');
@@ -28,9 +28,9 @@
     const punto=([px,py])=>[x+px*escala,y+(p.ancho-py)*escala];
     svg.setAttribute('aria-label',`Croquis del listón: ${p.largo} por ${p.ancho} por ${p.alto} milímetros${taladros.length?`, ${taladros.length} taladros`:''}.`);
     crear('rect',{x,y,width:p.largo*escala,height:p.ancho*escala,fill:'#c6deea',stroke:'#324659'});
-    for(const h of taladros){
+    for(const h of taladros.filter(h=>h.cara==='superior')){
       if(!Number.isFinite(h.x))continue;
-      const radio=Math.max(0,exterior(h)),[cx,cy]=punto([h.x,p.ancho/2]);
+      const radio=Math.max(0,exterior(h)),[cx,cy]=punto([h.x,transversal(h,p)]);
       crear('circle',{cx,cy,r:radio*escala/2,fill:'#182334'});
     }
   }
@@ -56,19 +56,14 @@
     $('largo').value=String(largo);
     actualizar();
   }
-  const diametroCabeza=d=>({3.4:6.5,4.5:8.5,5.5:10.5})[d];
-  const exterior=h=>h.avellanado?diametroCabeza(h.d):h.d;
-  function validar(){
+  const modeloTaladros=window.modeloTaladrosListon;
+  if(!modeloTaladros)throw Error('Falta el modelo de agujeros del listón.');
+  const {exterior,transversal}=modeloTaladros;
+  function validar(listaTaladros=taladros){
     const p=valores();
     for(const id of entradas){const el=$(id), n=p[id];if(!el.value||!Number.isFinite(n)||n<Number(el.min)||n>Number(el.max))return `Revisa ${id}: debe estar entre ${el.min} y ${el.max} mm.`;}
     if(!revisarCama(p).cabe)return `La pieza excede la envolvente de referencia de la Bambu Lab A1 (${impresora.volumenNominalMm.x} × ${impresora.volumenNominalMm.y} × ${impresora.volumenNominalMm.z} mm, con ${impresora.margenXYmm} mm de margen XY). Revisa dimensiones u orientación.`;
-    for(let i=0;i<taladros.length;i++){
-      const h=taladros[i], r=exterior(h)/2, lado=h.cara==='superior'?p.ancho:p.alto;
-      if(!['superior','lateral'].includes(h.cara)||!Number.isFinite(h.x)||![3.4,4.5,5.5].includes(h.d))return `El taladro ${i+1} tiene parámetros inválidos.`;
-      if(h.x-r<2||h.x+r>p.largo-2||2*r+4>lado)return `El taladro ${i+1} no deja 2 mm de margen en la cara o en el extremo.`;
-      for(let j=0;j<i;j++)if(Math.abs(h.x-taladros[j].x)<(exterior(h)+exterior(taladros[j]))/2+2)return `Los taladros ${j+1} y ${i+1} están demasiado próximos; deja al menos 2 mm entre sus proyecciones.`;
-    }
-    return '';
+    return modeloTaladros.validar(p,listaTaladros);
   }
   function lista(){
     const foco=document.activeElement,indiceFoco=foco?.closest('tr')?.dataset.indice,campoFoco=foco?.dataset.campo;
@@ -83,6 +78,7 @@
       }
       celda(selector('cara',[['superior','Superior'],['lateral','Lateral Y = 0']],h.cara,'Cara'));
       const x=document.createElement('input');x.dataset.campo='x';x.type='number';x.min='0';x.step='0.5';x.value=String(h.x);x.setAttribute('aria-label',`Posición X del taladro ${i+1} en mm`);x.addEventListener('change',()=>editarTaladro(i,'x',x.value));celda(x);
+      const v=document.createElement('input');v.dataset.campo='v';v.type='number';v.min='0';v.step='0.5';v.value=String(transversal(h,valores()));v.setAttribute('aria-label',`Posición transversal del taladro ${i+1} en mm`);v.addEventListener('change',()=>editarTaladro(i,'v',v.value));celda(v);
       celda(selector('d',[['3.4','Ø3,4'],['4.5','Ø4,5'],['5.5','Ø5,5']],h.d,'Diámetro'));
       celda(selector('avellanado',[[true,'Avellanado 90°'],[false,'Solo paso']],h.avellanado,'Alojamiento'));
       const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Eliminar';b.setAttribute('aria-label',`Eliminar taladro ${i+1}`);b.onclick=()=>{taladros.splice(i,1);actualizar();const filas=$('taladros').children;(filas[Math.min(i,filas.length-1)]?.querySelector('input,select')||$('agregar')).focus();};td.append(b);tr.append(td);cuerpo.append(tr);
@@ -92,8 +88,8 @@
   function editarTaladro(i,campo,valor){
     const anterior=taladros[i];if(!anterior)return;
     const copia={...anterior},nuevo={...anterior};
-    if(campo==='x'){
-      const x=Number(valor);if(!Number.isFinite(x)){lista();$('estado').textContent='Introduce una posición X válida.';return;}nuevo.x=x;
+    if(campo==='x'||campo==='v'){
+      const n=valor===''?NaN:Number(valor);if(!Number.isFinite(n)){lista();$('estado').textContent='Introduce una posición válida.';return;}nuevo[campo]=n;
     }else if(campo==='d')nuevo.d=Number(valor);
     else if(campo==='cara')nuevo.cara=valor;
     else if(campo==='avellanado')nuevo.avellanado=valor==='true';
@@ -127,7 +123,7 @@
     else {
       const caja=new THREE.Mesh(new THREE.BoxGeometry(largo,ancho,alto),material);caja.position.set(largo/2,ancho/2,alto/2);piezaEditable=caja;grupo.add(caja);
       for(const h of taladros){const marca=new THREE.Mesh(new THREE.CircleGeometry(exterior(h)/2,32),new THREE.MeshBasicMaterial({color:0x17221e,side:THREE.DoubleSide}));
-        if(h.cara==='superior')marca.position.set(h.x,ancho/2,alto+.04);else{marca.rotation.x=Math.PI/2;marca.position.set(h.x,-.04,alto/2);}grupo.add(marca);}
+        if(h.cara==='superior')marca.position.set(h.x,transversal(h,{ancho,alto}),alto+.04);else{marca.rotation.x=Math.PI/2;marca.position.set(h.x,-.04,transversal(h,{ancho,alto}));}grupo.add(marca);}
     }
     posicionar('3d');
   }
@@ -156,14 +152,41 @@
     $('cotas').textContent=presetActual?`${presetActual.id} · ${cota('largo')} × ${cota('ancho')} × ${cota('alto')} mm · huecos conceptuales`: `X ${cota('largo')} × Y ${cota('ancho')} × Z ${cota('alto')} mm · ${taladros.length} taladros`;
     dibujarCroquis(p);
     if(!error)dibujar();
+    ayudasTaladros?.actualizar();
     window.dispatchEvent(new Event('taller-editor-actualizado'));
   }
-  $('agregar').onclick=()=>{const x=Number($('posicion').value),d=Number($('diametro').value);if(!$('posicion').value||!Number.isFinite(x)){ $('estado').textContent='Introduce una posición válida.';return;}agregarTaladro({cara:$('cara').value,x,d,avellanado:$('alojamiento').value==='avellanado'});};
+  $('agregar').onclick=()=>{const x=$('posicion').valueAsNumber,v=$('transversal').valueAsNumber,d=Number($('diametro').value);if(!Number.isFinite(x)||!Number.isFinite(v)){ $('estado').textContent='Introduce posiciones válidas.';return;}agregarTaladro({cara:$('cara').value,x,v,d,avellanado:$('alojamiento').value==='avellanado'});};
   $('vaciar').onclick=()=>{taladros=[];actualizar();};
   $('sugerir').onclick=()=>{const anterior=taladros, p=valores(), d=Number($('diametro').value);taladros=[];if(validar()){taladros=anterior;actualizar();return;}
     const margen=Math.max(10,d/2+2), disponibles=p.largo-2*margen, cantidad=Math.min(8,Math.max(2,Math.floor(disponibles/25)+1));
     for(let i=0;i<cantidad;i++)taladros.push({cara:i%2?'lateral':'superior',x:Math.round((margen+disponibles*i/(cantidad-1))*10)/10,d,avellanado:$('alojamiento').value==='avellanado'});
     const error=validar();if(error){taladros=anterior;lista();$('estado').textContent=`No se puede proponer esta distribución: ${error}`;return;}actualizar();};
+  const destinoAyudas=document.createElement('div');
+  const caraAyudas=document.createElement('p');
+  destinoAyudas.append(caraAyudas);
+  $('estado').before(destinoAyudas);
+  const nuevosDesdePuntos=puntos=>puntos.map(h=>({cara:h.cara,x:h.x,v:h.y,d:h.d,avellanado:h.avellanado}));
+  ayudasTaladros=window.ayudasAgujeros.crear({
+    contenedor:destinoAyudas,
+    inicial:{x:15,y:10,margen:3},
+    leer:()=>{
+      const p=valores(),cara=$('cara').value;
+      return {ancho:p.largo,fondo:cara==='superior'?p.ancho:p.alto,
+        taladros:taladros.filter(h=>h.cara===cara).map(h=>({x:h.x,y:transversal(h,p),diametro:exterior(h)}))};
+    },
+    plantilla:()=>{
+      const h={cara:$('cara').value,d:Number($('diametro').value),avellanado:$('alojamiento').value==='avellanado'};
+      return {...h,diametro:exterior(h)};
+    },
+    validar:(_p,nuevos)=>{const error=validar(taladros.concat(nuevosDesdePuntos(nuevos)));return error?[error]:[];},
+    aplicar:nuevos=>{if(presetActual)return;taladros.push(...nuevosDesdePuntos(nuevos));actualizar();}
+  });
+  const actualizarCaraAyudas=()=>{
+    caraAyudas.textContent=$('cara').value==='superior'?'Patrón en la cara superior: X/Y.':'Patrón en la cara lateral: X/Z.';
+    ayudasTaladros.actualizar();
+  };
+  ['cara','diametro','alojamiento'].forEach(id=>$(id).addEventListener('change',actualizarCaraAyudas));
+  actualizarCaraAyudas();
   entradas.forEach(id=>$(id).addEventListener('input',actualizar));
   $('cubrir-cabeza').addEventListener('change',dibujar);
   const selectorPreset=$('preset-esqueleto');
@@ -191,8 +214,7 @@
     actualizar();
   };
   $('dimensionar-a1').addEventListener('click',dimensionarAlMaximoA1);
-  $('descargar').onclick=()=>{if(validar())return;const p=valores(), cortes=taladros.map(h=>{const paso=h.cara==='superior'?`translate([${h.x},${p.ancho/2},-1]) cylinder(h=${p.alto+2},d=${h.d});`:`translate([${h.x},-1,${p.alto/2}]) rotate([-90,0,0]) cylinder(h=${p.ancho+2},d=${h.d});`;if(!h.avellanado)return paso;const D=diametroCabeza(h.d),prof=(D-h.d)/2;const cono=h.cara==='superior'?`translate([${h.x},${p.ancho/2},${p.alto-prof}]) cylinder(h=${prof},d1=${h.d},d2=${D});`:`translate([${h.x},0,${p.alto/2}]) rotate([-90,0,0]) cylinder(h=${prof},d1=${D},d2=${h.d});`;return paso+'\n  '+cono;}).join('\n  ');
-    const scad=`// Listón conceptual en mm; taladros pasantes, sin validar.\n$fn=96;\ndifference(){\n  cube([${p.largo},${p.ancho},${p.alto}]);\n  ${cortes}\n}\n`;
+  $('descargar').onclick=()=>{if(validar())return;const scad=modeloTaladros.scad(valores(),taladros);
     const a=document.createElement('a'),url=URL.createObjectURL(new Blob([scad],{type:'text/plain'}));a.href=url;a.download='liston-union.scad';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   const descargarPersonal=$('descargar').onclick;
   function scadEsqueleto(p){
@@ -248,8 +270,11 @@
       const impacto=rayo.intersectObject(piezaEditable,false)[0];if(!impacto)return;
       const normal=impacto.face?.normal,cara=normal&&normal.z>.8?'superior':normal&&normal.y<-.8?'lateral':null;
       if(!cara){$('estado').textContent='Pulsa la cara superior (+Z) o el lateral frontal (Y = 0). Los alojamientos se abren en esas caras.';return;}
-      const x=Math.round(impacto.point.x*2)/2,d=Number($('diametro').value),avellanado=$('alojamiento').value==='avellanado';
-      agregarTaladro({cara,x,d,avellanado},`Taladro colocado en la cara ${cara}, X=${x} mm.`);
+      let punto;
+      try{punto=ayudasTaladros.ajustar({x:Math.round(impacto.point.x*2)/2,y:Math.round((cara==='superior'?impacto.point.y:impacto.point.z)*2)/2});}
+      catch(error){$('estado').textContent=error.message;return;}
+      const d=Number($('diametro').value),avellanado=$('alojamiento').value==='avellanado';
+      agregarTaladro({cara,x:punto.x,v:punto.y,d,avellanado},`Taladro colocado en la cara ${cara}, X=${punto.x} mm.`);
     });
     renderer.domElement.addEventListener('pointercancel',()=>{inicioTaladro=null;});
     function ajustar(){const v=$('vista');if(!v.clientWidth)return;camara.aspect=v.clientWidth/v.clientHeight;camara.updateProjectionMatrix();renderer.setSize(v.clientWidth,v.clientHeight,false);}window.addEventListener('resize',ajustar);ajustar();
@@ -295,8 +320,7 @@
         cortadores.push([...pos,axis,paso.alojamientoDiametro,paso.alojamientoProfundidad+.02,0,0,dir]);
       }
     }else for(const h of taladros){
-      const asiento=h.avellanado?diametroCabeza(h.d):0,profAsiento=h.avellanado?(asiento-h.d)/2:0;
-      cortadores.push(h.cara==='superior'?[h.x,p.ancho/2,p.alto,2,h.d,p.alto,asiento,profAsiento,-1]:[h.x,0,p.alto/2,1,h.d,p.ancho,asiento,profAsiento,1]);
+      cortadores.push(modeloTaladros.cortador(h,p));
     }
     return {id:'liston',parametros:{...p,cortadores}};
   };

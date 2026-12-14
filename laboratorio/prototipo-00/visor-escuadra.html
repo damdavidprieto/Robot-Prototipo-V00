@@ -14,7 +14,7 @@
     .medidas strong { display: block; font-size: 1.15rem; }
     @media(max-width: 760px) { .visor-layout { grid-template-columns: 1fr; } }
   </style>
-  <link rel="stylesheet" href="taller-visual.css?v=20261212-dim1">
+  <link rel="stylesheet" href="taller-visual.css?v=20261213-escuadra1">
 </head>
 <body>
 <header class="cabecera">
@@ -39,23 +39,30 @@
       <div class="opciones-visor"><label><input id="giro" type="checkbox"> Rotar continuamente</label></div>
     </section>
     <aside class="panel inspector-pieza">
-      <h2>Una pieza, cuatro fijaciones</h2>
-      <p>Se coloca dentro de la caja para unir el suelo y una pared. Los agujeros son pasantes; las placas necesitan taladros alineados.</p>
-      <details id="dimensiones" class="bloque-desplegable" open><summary><h3 class="titulo-bloque">Dimensiones</h3><span class="resumen-bloque" id="resumen-dimensiones"></span></summary><div class="bloque-cuerpo"><div class="medidas">
-        <div>Ancho<strong>40 mm</strong></div><div>Alas<strong>40 × 40 mm</strong></div>
-        <div>Espesor<strong>5 mm</strong></div><div>Taladros<strong>4 × Ø5,5 mm</strong></div>
-      </div>
-      <p>Separación entre centros: 20 mm. La forma es una propuesta para comprobar el ajuste; todavía no está ensayada.</p></div></details>
-      <p><a href="p00-e-escuadra.md">Ver ficha técnica</a> · <a href="p00-e-escuadra.scad" download>Descargar modelo OpenSCAD</a></p>
-      <details id="preparar-impresion" class="bloque-desplegable"><summary><h3 class="titulo-bloque">Preparar impresión</h3><span class="resumen-bloque" id="resumen-impresion">Bambu Lab A1</span></summary><div class="bloque-cuerpo"><p>La rejilla cuadrada marca la zona XY de referencia de la A1 (246 × 246 mm); no representa una validación de laminado. Comprueba orientación, fijaciones y resistencia antes de fabricar.</p></div></details>
+      <div data-componente-dimensiones="escuadra"></div>
+      <details id="seccion-taladros" class="bloque-desplegable">
+        <summary><h3 class="titulo-bloque">Agujeros</h3><span class="resumen-bloque" id="resumen-agujeros">4 agujeros</span></summary>
+        <div class="bloque-cuerpo">
+          <div class="rejilla">
+            <label>Diámetro de paso (mm)<input id="diametro-paso" type="number" min="1" max="20" step="0.1" value="5.5" data-dimension-max="20"></label>
+            <label>Tipo de agujero
+              <select id="tipo-agujero"><option value="pasante">Pasante</option><option value="piloto">Piloto</option></select>
+            </label>
+          </div>
+        </div>
+      </details>
+      <details id="preparar-impresion" class="bloque-desplegable"><summary><h3 class="titulo-bloque">Preparar impresión</h3><span class="resumen-bloque" id="resumen-impresion">Bambu Lab A1</span></summary><div class="bloque-cuerpo"><p id="resultado-ajuste" class="resultado-ajuste"></p></div></details>
+      <details id="salida" class="bloque-desplegable" open><summary><h3 class="titulo-bloque">Salida</h3><span class="resumen-bloque" id="resumen-salida"></span></summary><div class="bloque-cuerpo"><button id="descargar-escuadra" class="accion-principal" type="button">Descargar SCAD</button></div></details>
     </aside>
   </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../impresion-a1.js"></script><script src="bloques-taller.js?v=20261212-dim1"></script><script src="escena-taller.js"></script>
-<script src="visor-escuadra.js?v=20261210-revision"></script>
+<script src="../impresion-a1.js"></script><script src="bloques-taller.js?v=20261213-escuadra1"></script><script src="escena-taller.js"></script>
+<script src="componente-dimensiones.js?v=1"></script>
+<script src="deslizadores-dimensiones.js?v=3"></script>
+<script src="visor-escuadra.js?v=dim1"></script>
 <script>(()=>{const a=window.tallerImpresionA1,b=document.getElementById("preparar-impresion");if(!b||!window.bloquesTaller)return;bloquesTaller.preparar(b,"escuadra-impresion");if(a)bloquesTaller.resumen(b,`${a.fabricante} ${a.modelo} · zona XY ${a.zonaReferenciaXYmm} × ${a.zonaReferenciaXYmm} mm`);})();</script>
 <script src="altura-marco.js?v=20261210-revision"></script>
-<script>(()=>{const b=document.getElementById("dimensiones");bloquesTaller.preparar(b,"escuadra-dimensiones");bloquesTaller.resumen(b,bloquesTaller.resumenDeMedidas(b.querySelector(".medidas")));})();</script></body>
+</body>
 </html>

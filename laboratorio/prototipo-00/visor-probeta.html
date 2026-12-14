@@ -11,6 +11,12 @@
     .viewport { position: relative; } .viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     #camaras { display: flex; flex-wrap: wrap; } #estado { margin: 0; }
     .nota-visor { margin: 0; padding: .7rem .8rem 1rem; color: #d4dfd1; }
+    .es-bisagra .taller { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem); gap: 1rem; align-items: start; }
+    .es-bisagra .inspector-bisagra { min-width: 0; }
+    @media (max-width: 760px) {
+      .es-bisagra .taller { grid-template-columns: minmax(0, 1fr); }
+      .taller-fijo.es-bisagra .taller { grid-template-rows: minmax(0, 60%) minmax(0, 40%); }
+    }
   </style>
 </head>
 <body><main><div class="taller"><section aria-label="Visor tridimensional de la probeta">
@@ -21,9 +27,18 @@
   </div>
   <div class="opciones-visor"><label><input id="giro" type="checkbox"> Rotar continuamente</label><button id="separar-bisagra" type="button" aria-pressed="false" hidden>Separar hojas</button></div>
   <p class="nota-visor" id="nota"></p>
-</section></div></main>
+</section><section id="inspector-bisagra" class="inspector-bisagra" aria-label="Edición de la bisagra" hidden><div id="dimensiones-bisagra"></div></section></div></main>
+<script>
+  if (['bisagra', 'bisagra-interior'].includes(new URLSearchParams(location.search).get('tipo'))) {
+    document.documentElement.classList.add('es-bisagra');
+    document.getElementById('inspector-bisagra').hidden = false;
+    document.getElementById('dimensiones-bisagra').dataset.componenteDimensiones = 'bisagra';
+  }
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="escena-taller.js"></script>
-<script src="bisagra-p00.js?v=2"></script><script src="bisagra-interior-p00.js?v=20261210-revision"></script><script src="../impresion-a1.js"></script><script src="visor-probeta.js?v=20261210-revision"></script><script src="altura-marco.js?v=20261210-revision"></script>
+<script src="bisagra-p00.js?v=2"></script><script src="bisagra-interior-p00.js?v=20261210-revision"></script><script src="../impresion-a1.js"></script>
+<script src="bloques-taller.js?v=20261212-aju1"></script><script src="bisagra-escalada.js?v=1"></script><script src="componente-dimensiones.js?v=2"></script><script src="editor-bisagra.js?v=1"></script><script src="deslizadores-dimensiones.js?v=3"></script>
+<script src="visor-probeta.js?v=bisagra1"></script><script src="puente-openscad-taller.js?v=20261210-canonico"></script><script src="altura-marco.js?v=20261210-revision"></script>
 </body></html>

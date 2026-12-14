@@ -3,7 +3,7 @@
   const tipo = new URLSearchParams(location.search).get('tipo');
   const esBisagra=tipo==='bisagra'||tipo==='bisagra-interior';
   const modelosScad={taladros:'probeta-pr01',encaje:'probeta-pr02',barra:'probeta-pr03',union:'probeta-pr04',motor:'motor-nfp',soporte:'cuna-motor',abrazadera:'abrazadera-motor','bisagra-interior':'bisagra-interior',bisagra:'bisagra-b01',asiento:'probeta-pr05','placa-liston':'probeta-pr06','union-listones':'probeta-pr07','empalme-liston':'probeta-pr08'};
-  if(modelosScad[tipo])window.modeloTallerOpenSCAD=()=>({id:modelosScad[tipo],parametros:{}});
+  if(modelosScad[tipo] && !esBisagra)window.modeloTallerOpenSCAD=()=>({id:modelosScad[tipo],parametros:{}});
   const notas = {
     taladros: 'P00-PR01: placa 70 × 25 × 5 mm con agujeros Ø2,5 a Ø4,5 mm. Vista de los valores iniciales del modelo OpenSCAD.',
     encaje: 'P00-PR02: dos piezas separadas, con lengüeta y canal. Holgura inicial de exploración: 0,3 mm; no es una unión validada.',
@@ -12,7 +12,7 @@
     motor: 'NFP V00: envolvente del visor histórico; la salida y el montaje son provisionales. No es un modelo CAD certificado del fabricante.',
     soporte: 'P00-SM01 V0.7: cuna Ø37,4 mm con orejetas integradas, rectas en la unión y redondeadas por fuera y pasos Ø4 mm de propuesta. Dos pasos para la abrazadera se señalan de forma esquemática; interfaz y ajuste pendientes de ensayo.',
     abrazadera: 'P00-SM01: abrazadera V0.3 para cuna V0.7, pasos Ø3,4 mm separados 49 mm. Agujeros representados de forma aproximada; modelo conceptual sin validar.',
-    'bisagra-interior': 'Propuesta: tornillo M3 y tuerca separados. Rosca representada de forma simplificada; dimensiones comerciales, alojamiento y montaje pendientes de verificar.',
+    'bisagra-interior': 'Propuesta: tornillo y tuerca de referencia (M3 a escala 100 %). Rosca representada de forma simplificada; dimensiones comerciales, alojamiento y montaje pendientes de verificar.',
     bisagra: 'Hoja fija clara y hoja móvil verde. El pasador se representa para explicar el montaje. Pendiente de prueba física.',
     asiento: 'P00-PR05 V0.1: sección de asiento Ø37,4 mm; muestra conceptual sin validar.',
     'asiento-serie': 'P00-PR05 V0.2: tres secciones iguales (12 × 48 × 25 mm) separadas 10 mm, con asientos Ø37,2, Ø37,4 y Ø37,6 mm (juego 0,2, 0,4 y 0,6 mm sobre 37 mm, de izquierda a derecha en Y). Conceptual, sin validar, sin ensayo físico; los valores son hipótesis de exploración, no valores de ficha.',
@@ -68,7 +68,7 @@
       placaConAgujeros(ancho,fondo,h,pasos.map(([x,y,d])=>[x,y,d+(dAven-d)*f]),zAven+i*h,mat);
     }
   }
-  let centro;
+  let centro, grupoBisagra;
   if (tipo==='taladros') { placaConAgujeros(70,25,5,[2.5,3,3.5,4,4.5].map((d,i)=>[10+i*12,12.5,d])); centro=[35,12.5,2.5]; }
   if (tipo==='encaje') { caja(25,16,4,0,0,0); caja(25,8,3,0,4,4); caja(25,16,4,0,28,0,alterno); caja(25,3.85,3,0,28,4,alterno); caja(25,3.85,3,0,40.15,4,alterno); centro=[12.5,22,3.5]; }
   if (tipo==='barra') { caja(100,15,5,0,0,0); centro=[50,7.5,2.5]; }
@@ -104,7 +104,10 @@
       m.rotation.z=Math.PI/2;pasador.add(m);
       pasador.position.set(0,modelo.eje,modelo.alturaEje||0);
     }
-    escena.add(fija,movil,pasador,reten);
+    grupoBisagra = new THREE.Group();
+    grupoBisagra.add(fija,movil,pasador,reten);
+    grupoBisagra.scale.setScalar(window.escalaBisagraActual());
+    escena.add(grupoBisagra);
     const control=document.getElementById('separar-bisagra');
     control.hidden=false;
     control.onclick=()=>{
@@ -247,12 +250,18 @@
   window.rejillaTallerP00(THREE, escena, { tamano: impresora.zonaReferenciaXYmm, x: centro[0], y: centro[1], z: -2 });
   function posicion(tipoVista) {
     const separada=esBisagra&&document.getElementById('separar-bisagra').getAttribute('aria-pressed')==='true';
-    const [x,y,z]=separada?[centro[0]+12,centro[1],centro[2]+7]:centro;
-    const d=esBisagra?(separada?73:39):(tipo==='asiento-serie'?150:105);
+    const factor=esBisagra?grupoBisagra.scale.x:1;
+    const [x,y,z]=(separada?[centro[0]+12,centro[1],centro[2]+7]:centro).map(v=>v*factor);
+    const d=esBisagra?(separada?73:39)*factor:(tipo==='asiento-serie'?150:105);
+    if(esBisagra){orbit.minDistance=2*factor;orbit.maxDistance=500*factor;camara.far=Math.max(1000,2000*factor);camara.updateProjectionMatrix();}
     const puntos={general:[x+d,y-d,z+d*.95],superior:[x,y-.01,z+d*1.43],frontal:[x,y-d*1.43,z],lateral:[x+d*1.43,y,z]};
     orbit.target.set(x,y,z);camara.position.set(...puntos[tipoVista]);orbit.update();
   }
   posicion(tipo === 'union' ? 'superior' : 'general');
+  if(esBisagra)window.addEventListener('taller-bisagra-escala', evento=>{
+    grupoBisagra.scale.setScalar(evento.detail);
+    posicion('general');
+  });
   document.querySelectorAll('[data-vista]').forEach(b=>b.addEventListener('click',()=>posicion(b.dataset.vista)));
   document.getElementById('giro').addEventListener('change',e=>{orbit.autoRotate=e.target.checked;});
   function zoom(factor) { camara.position.sub(orbit.target).multiplyScalar(factor).add(orbit.target); orbit.update(); }

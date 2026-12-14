@@ -9,12 +9,38 @@
   let resaltes=[];
   let filamentoPieza=null;
   let datosConservados={}, erroresActuales=[];
-  let presetActivo=null, borradorPersonal=null;
-  let versiones = [], dirty = false, falla = false, renderer, scene, camera, controls, pieza, ultimo, grid, revisionStorage = null;
+  let presetActivo=null, borradorPersonal=null, ayudasTaladros=null;
+  let versiones = [], dirty = false, falla = false, renderer, scene, camera, controls, pieza, piezaBisagras, ultimo, grid, revisionStorage = null;
   const editorTaladros=window.editorTaladrosP00P.crear({contenedor:holes,onChange:cambiar});
   editorTaladros.panelNuevo($('nuevo-agujero-campos'));
+  {
+    const ayudas=[...document.querySelectorAll('.ayuda-encaje-boton')].map(boton=>({
+      boton, contenedor:boton.closest('.encaje-con-ayuda'), texto:$(boton.getAttribute('aria-describedby')), fija:false
+    }));
+    const mostrar=(ayuda,visible)=>{ayuda.texto.hidden=!visible;ayuda.boton.setAttribute('aria-expanded',String(visible));};
+    ayudas.forEach(ayuda=>{
+      const salir=evento=>{
+        if(!ayuda.fija&&document.activeElement!==ayuda.boton&&!ayuda.boton.contains(evento.relatedTarget)&&!ayuda.texto.contains(evento.relatedTarget))mostrar(ayuda,false);
+      };
+      ayuda.boton.addEventListener('mouseenter',()=>mostrar(ayuda,true));
+      ayuda.boton.addEventListener('mouseleave',salir);
+      ayuda.texto.addEventListener('mouseleave',salir);
+      ayuda.boton.addEventListener('focus',()=>mostrar(ayuda,true));
+      ayuda.boton.addEventListener('blur',()=>{if(!ayuda.fija&&!ayuda.boton.matches(':hover')&&!ayuda.texto.matches(':hover'))mostrar(ayuda,false);});
+      ayuda.boton.addEventListener('click',()=>{
+        ayudas.filter(otra=>otra!==ayuda).forEach(otra=>{otra.fija=false;mostrar(otra,false);});
+        ayuda.fija=!ayuda.fija;mostrar(ayuda,ayuda.fija);
+      });
+    });
+    document.addEventListener('click',evento=>ayudas.forEach(ayuda=>{
+      if(!ayuda.contenedor.contains(evento.target)){ayuda.fija=false;mostrar(ayuda,false);}
+    }));
+    document.addEventListener('keydown',evento=>{
+      if(evento.key==='Escape')ayudas.forEach(ayuda=>{ayuda.fija=false;mostrar(ayuda,false);});
+    });
+  }
   // Bloques plegables de la placa: «Dimensiones» abierto y los demás cerrados la primera vez; después se recuerda la elección.
-  const BLOQUES={dimensiones:'placa-dimensiones','seccion-taladros':'placa-agujeros','estudio-encaje':'placa-encajes','bisagra-placa':'placa-bisagra',historial:'placa-revisiones','estudio-resaltes':'placa-resaltes','plan-division':'placa-division','preparar-impresion':'placa-impresion'};
+  const BLOQUES={dimensiones:'placa-dimensiones','seccion-taladros':'placa-agujeros','estudio-encaje':'placa-encajes','bisagra-placa':'placa-bisagra',historial:'placa-revisiones','estudio-resaltes':'placa-resaltes','plan-division':'placa-division'};
   Object.entries(BLOQUES).forEach(([id,clave])=>window.bloquesTaller.preparar($(id),clave));
   const resumenBloque=(id,texto)=>window.bloquesTaller.resumen(id,texto);
   try { const raw=localStorage.getItem(key); revisionStorage=raw; if(raw){const data=JSON.parse(raw);if(!Array.isArray(data)||data.some(v=>!versionValida(v))||new Set(data.map(v=>v.numero)).size!==data.length)throw Error();versiones=data;} } catch(e){falla=true;persist.textContent='No se pudieron leer las revisiones: no se sobrescribirá el almacenamiento. Exporta una copia.';}
@@ -23,19 +49,26 @@
     const p={...structuredClone(datosConservados),ancho:$('ancho').valueAsNumber,fondo:$('fondo').valueAsNumber,espesor:$('espesor').valueAsNumber,
       encajes:Object.fromEntries(lados.map(lado=>[lado,$('encaje-'+lado).value]).filter(([,tipo])=>tipo)),
       refuerzoInteriorEncajes:$('refuerzo-interior-encajes').checked,
+      fijacionVerticalEncajes:$('fijacion-vertical-encajes').checked,
       holguraEncajeMm:$('holgura-encaje').valueAsNumber,
+      separacionEncajesMm:$('separacion-encajes').valueAsNumber,
       resaltes:structuredClone(resaltes),taladros:editorTaladros.leer(),filamentoCodigo:filamentoPieza?.codigo??null};
-    delete p.montajeBisagra;delete p.resaltesBisagra;delete p.recortesBisagra;
-    const rol=$('rol-bisagra-placa').value;
-    if(rol){
-      const centro=$('centro-bisagra-placa').valueAsNumber;
-      const version=$('version-bisagra-placa').value;
-      p.montajeBisagra={rol,centro,version};
-      if(Number.isFinite(centro)){
-        const modelo=version==='interior'?window.bisagraInteriorP00:window.bisagraP00;
-        const asiento=modelo.asiento(rol,centro);
-        p.resaltesBisagra=asiento.resaltes;
-        if(asiento.recorte)p.recortesBisagra=[asiento.recorte];
+    delete p.montajeBisagra;delete p.montajesBisagra;delete p.resaltesBisagra;delete p.recortesBisagra;
+    delete p.bisagrasIntegradas;
+    const esIntegrada=v=>v==='positivo'||v==='negativo';
+    const integradas=lados.filter(lado=>esIntegrada($('rol-bisagra-'+lado).value)).map(lado=>({
+      lado,rol:$('rol-bisagra-'+lado).value,centro:$('centro-bisagra-'+lado).valueAsNumber
+    }));
+    if(integradas.length)p.bisagrasIntegradas=integradas;
+    const montajes=lados.filter(lado=>{const v=$('rol-bisagra-'+lado).value;return v&&!esIntegrada(v);}).map(lado=>({
+      lado,rol:$('rol-bisagra-'+lado).value,centro:$('centro-bisagra-'+lado).valueAsNumber,version:$('version-bisagra-placa').value
+    }));
+    if(montajes.length){
+      p.montajesBisagra=montajes;p.resaltesBisagra=[];p.recortesBisagra=[];
+      for(const montaje of montajes)if(Number.isFinite(montaje.centro)){
+        const asiento=model.asientoBisagra(p,montaje);
+        p.resaltesBisagra.push(...asiento.resaltes);
+        if(asiento.recorte)p.recortesBisagra.push(asiento.recorte);
       }
     }
     return p;
@@ -44,11 +77,17 @@
     datosConservados=structuredClone(p);
     filamentoPieza=cama.filamentosPropuestos.find(item=>String(item.codigo)===String(p.filamentoCodigo))||null;
     $('refuerzo-interior-encajes').checked=p.refuerzoInteriorEncajes===true;
+    $('fijacion-vertical-encajes').checked=p.fijacionVerticalEncajes===true;
     campos.forEach(k=>$(k).value=p[k]);editorTaladros.cargar(p.taladros);
-    lados.forEach(lado=>{$('encaje-'+lado).value=p.encajes?.[lado]||'';});$('holgura-encaje').value=p.holguraEncajeMm??.2;resaltes=structuredClone(p.resaltes||[]);
-    $('rol-bisagra-placa').value=p.montajeBisagra?.rol||'';
-    $('version-bisagra-placa').value=p.montajeBisagra?(p.montajeBisagra.version||'exterior'):'interior';
-    $('centro-bisagra-placa').value=p.montajeBisagra?.centro??p.ancho/2;
+    lados.forEach(lado=>{$('encaje-'+lado).value=p.encajes?.[lado]||'';});$('holgura-encaje').value=p.holguraEncajeMm??.2;$('separacion-encajes').value=p.separacionEncajesMm??uniones.separacionMaxima;resaltes=structuredClone(p.resaltes||[]);
+    const montajes=p.montajesBisagra||(p.montajeBisagra?[{...p.montajeBisagra,lado:'inferior'}]:[]);
+    $('version-bisagra-placa').value=montajes.length?(montajes[0].version||'exterior'):'interior';
+    lados.forEach(lado=>{
+      const montaje=montajes.find(b=>b.lado===lado);
+      const integrada=p.bisagrasIntegradas?.find(b=>b.lado===lado);
+      $('rol-bisagra-'+lado).value=montaje?.rol||integrada?.rol||'';
+      $('centro-bisagra-'+lado).value=montaje?.centro??integrada?.centro??((lado==='inferior'||lado==='superior'?p.ancho:p.fondo)/2);
+    });
     actualizar();
     window.dispatchEvent(new Event('taller-material-cargado'));
   }
@@ -64,7 +103,10 @@
     poligono(inferior,'#c6deea');
     for(const f of fs)poligono(f.perfil,f.lengua?'#d9a25f':'#7295aa');
     for(const r of p.recortesBisagra||[])poligono(r,'#182334');
-    for(const h of p.taladros.concat((uniones.reforzado(p)?[]:fs).map(f=>({...f.agujero,diametro:f.agujero.d})),uniones.resaltesDe(p).map(b=>({...b,diametro:b.d})))) {
+    const agujerosEncaje=uniones.reforzado(p)
+      ? window.refuerzoEncajesP00.fijaciones(p,fs).map(h=>({...h,diametro:h.d}))
+      : fs.map(f=>({...f.agujero,diametro:f.agujero.d}));
+    for(const h of p.taladros.concat(agujerosEncaje,uniones.resaltesDe(p).map(b=>({...b,diametro:b.d})))) {
       const [cx,cy]=punto([h.x,h.y]);el('circle',{cx,cy,r:uniones.diametroEnvolvente(h)*e/2,fill:'#182334'});
     }
   }
@@ -72,29 +114,70 @@
     if(!scene)return;
     const geo=uniones.malla(p,THREE);
     if(pieza){scene.remove(pieza);pieza.geometry.dispose();pieza.material.dispose();}
+    if(piezaBisagras){
+      scene.remove(piezaBisagras);
+      piezaBisagras.traverse(o=>{o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();});
+      piezaBisagras=null;
+    }
     pieza=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:filamentoPieza?.hexVista||cama.colorVistaPorCodigo(10103),roughness:.72}));
     pieza.position.set(-p.ancho/2,-p.fondo/2,-p.espesor/2);
-    scene.add(pieza);if(grid){grid.position.z=-p.espesor/2-5;if(grid.userData.marcoNominal)grid.userData.marcoNominal.position.z=grid.position.z+.08;}
+    scene.add(pieza);
+    if(p.bisagrasIntegradas?.length){
+      piezaBisagras=window.bisagraIntegradaP00.mallas(p.bisagrasIntegradas,p.ancho,p.fondo,p.espesor,THREE,pieza.material);
+      piezaBisagras.position.copy(pieza.position);scene.add(piezaBisagras);
+    }
+    if(grid){grid.position.z=-p.espesor/2-5;if(grid.userData.marcoNominal)grid.userData.marcoNominal.position.z=grid.position.z+.08;}
     ultimo=p;
   }
-  function actualizar(){const p=leer(), errores=model.validar(p), margen=$('margen').valueAsNumber;
-    if(!Number.isFinite(margen)||margen<cama.margenXYmm||margen>=90)errores.push(`La reserva XY debe estar entre ${cama.margenXYmm} y menos de 90 mm por lado.`);
-    $('centro-bisagra-placa').disabled=!p.montajeBisagra;
-    $('version-bisagra-placa').disabled=!p.montajeBisagra;
-    $('descarga-bisagra-placa').hidden=!p.montajeBisagra;
-    const esMovil=p.montajeBisagra?.rol==='lateral', rol=esMovil?'móvil':'fija';
-    const codigo=p.montajeBisagra?.version==='interior'?'p00-b02':'p00-b01';
-    $('descarga-bisagra-placa').href=codigo+'-hoja-'+(esMovil?'movil':'fija')+'.scad';
-    $('descarga-bisagra-placa').textContent='Descargar hoja '+rol;
-    const limites=uniones.limites(p),planta=cama.comprobarRectanguloXY(limites[0],limites[1],Number.isFinite(margen)&&margen>=0?margen:cama.margenXYmm);
-    // Resultado de ajuste y orientación: vive en «Preparar impresión», junto a la reserva XY que usa la comprobación.
-    const zOk=limites[2]<=cama.volumenNominalMm.z,cabe=planta.cabe&&zOk,r1=v=>String(Number(v.toFixed(1))).replace('.',',');
-    ajusteImpresion=cabe?`cabe · ${planta.orientacion||'alineada'}`:'no cabe';
-    $('resultado-ajuste').textContent=`Con reserva de ${Number.isFinite(margen)?String(margen).replace('.',','):'—'} mm por lado: envolvente ${r1(limites[0])} × ${r1(limites[1])} × ${r1(limites[2])} mm, ${cabe?`cabe en la zona XY de diseño (orientación ${planta.orientacion||'alineada'})`:(planta.cabe?`supera la altura nominal de ${cama.volumenNominalMm.z} mm`:'no cabe en la zona XY de diseño')}. Confirma orientación y laminado en Bambu Studio.`;
+  function actualizar(){const p=leer(), errores=model.validar(p), margen=cama.margenXYmm;
+    lados.forEach(lado=>{
+      const centro=$('centro-bisagra-'+lado),largo=lado==='inferior'||lado==='superior'?p.ancho:p.fondo;
+      centro.disabled=!$('rol-bisagra-'+lado).value;
+      const rol=$('rol-bisagra-'+lado).value;
+      if(['positivo','negativo'].includes(rol)&&Number.isFinite(largo)){
+        const extremo=window.bisagraIntegradaP00.semilargo(rol),maximo=largo-extremo;
+        centro.min=String(extremo);centro.max=String(maximo);
+        if(maximo>=extremo&&Number.isFinite(centro.valueAsNumber))
+          centro.value=String(Math.max(extremo,Math.min(maximo,centro.valueAsNumber)));
+      }else{centro.removeAttribute('min');centro.removeAttribute('max');}
+    });
+    $('fijacion-vertical-encajes').disabled=!p.refuerzoInteriorEncajes;
+    const montajes=p.montajesBisagra||[];
+    $('version-bisagra-placa').disabled=!montajes.length;
+    const codigo=$('version-bisagra-placa').value==='interior'?'p00-b02':'p00-b01';
+    for(const [rol,nombre] of [    ['lateral','movil']]){
+      const enlace=$('descarga-bisagra-'+nombre);
+      enlace.hidden=!montajes.some(b=>b.rol===rol);
+      enlace.href=codigo+'-hoja-'+nombre+'.scad';
+    }
+    const analisis=errores.length?null:uniones.evaluarImpresion(p,margen);
+    const r1=v=>String(Number(v.toFixed(1))).replace('.',',');
+    let textoAjuste='Corrige la geometría para comprobar la impresión.';
+    let textoSoportes='';
+    avisoEncajes=analisis?'':'ajuste pendiente';
+    if(analisis){
+      const {envolvente,planta,alturaOk,cabe,ladosVoladizo}=analisis;
+      const fallos=[!planta.cabe?'la envolvente rectangular supera la zona XY, alineada y a 45°':null,
+        !alturaOk?`supera la altura nominal de ${cama.volumenNominalMm.z} mm`:null].filter(Boolean);
+      ajusteImpresion=cabe?`cabe · ${planta.orientacion}`:'revisar ajuste';
+      textoAjuste=`A1 · envolvente ${envolvente.map(r1).join(' × ')} mm · reserva ${r1(margen)} mm por lado: ${cabe?`cabe en orientación ${planta.orientacion}`:fallos.join(' y ')}. Confirma el ajuste en Bambu Studio.`;
+      if(ladosVoladizo.length){
+        const bordes=ladosVoladizo.map(lado=>uniones.lados[lado].toLowerCase()).join(', ');
+        textoSoportes=`Las lengüetas o nudillos de bisagra (${bordes}) tienen zonas en voladizo; quizá necesiten soportes o una orientación distinta. Revisa la colocación y el laminado en Bambu Studio.`;
+      }
+      if(Object.keys(p.encajes).length&&(!uniones.reforzado(p)||p.fijacionVerticalEncajes!==true))
+        textoSoportes+=(textoSoportes?' ':'')+'El OpenSCAD canónico de esta variante tiene una geometría distinta al visor/STL: revísalo por separado.';
+      avisoEncajes=!cabe||textoSoportes?'revisar impresión':'';
+    }else ajusteImpresion='ajuste pendiente';
+    $('avisos-impresion-encajes').hidden=!Object.keys(p.encajes).length;
+    $('ajuste-encajes').textContent=textoAjuste;
+    $('ajuste-encajes').classList.toggle('advertencia',!analisis?.cabe);
+    $('soportes-encajes').textContent=textoSoportes;
+    $('soportes-encajes').hidden=!textoSoportes;
     mostrarEstado(errores);
     if(!errores.length){
       const roscados=p.taladros.filter(h=>h.tipo==='roscado').length;
-      $('cotas').textContent=`X ${p.ancho} × Y ${p.fondo} × Z ${p.espesor} mm · ${p.taladros.length} taladros${roscados?' · '+roscados+' roscas impresas':''} · ${uniones.perfiles(p).length} encajes${uniones.reforzado(p)&&uniones.perfiles(p).length?' · enganche '+uniones.espesorEncaje(p)+' mm · saliente interior '+(uniones.espesorEncaje(p)-p.espesor)+' mm · cierre lateral pendiente':''}`;
+      $('cotas').textContent=`X ${p.ancho} × Y ${p.fondo} × Z ${p.espesor} mm · ${p.taladros.length} taladros${roscados?' · '+roscados+' roscas impresas':''} · ${uniones.perfiles(p).length} encajes${uniones.reforzado(p)&&uniones.perfiles(p).length?' · enganche '+uniones.espesorEncaje(p)+' mm · saliente interior '+(uniones.espesorEncaje(p)-p.espesor)+' mm'+(p.fijacionVerticalEncajes?' · fijación M3 vertical':' · sin fijación M3 vertical'):''}`;
       try{croquis(p);dibujar(p);}catch(error){errores.push('No se pudo actualizar la geometría: '+error.message);mostrarEstado(errores);}
       if(!errores.length){describirCambio(ultimoValido,p);ultimoValido=structuredClone(p);}
     }
@@ -103,20 +186,19 @@
     window.bloquesTaller.resumen('dimensiones',`Ancho ${cota('ancho')} · Fondo ${cota('fondo')} · Espesor ${cota('espesor')} mm`);
     resumenesBloques(p,errores);
     erroresActuales=errores;
+    ayudasTaladros?.actualizar();
     window.dispatchEvent(new Event('taller-editor-actualizado'));
   }
   // Resúmenes de los bloques plegables. Un bloque con campos inválidos lo indica aunque esté cerrado.
-  let textoEncajes='',ajusteImpresion='';
+  let textoEncajes='',ajusteImpresion='',avisoEncajes='';
   function resumenesBloques(p,errores){
     const n=p.taladros?.length??0,roscados=(p.taladros||[]).filter(h=>h.tipo==='roscado').length;
     resumenBloque('seccion-taladros',n?`${n} ${n===1?'agujero':'agujeros'}${roscados?` · ${roscados} con rosca impresa`:''}`:'Sin agujeros');
     if(!errores.length){try{const e=uniones.perfiles(p).length;textoEncajes=e?`${e} ${e===1?'encaje':'encajes'}`:'Sin encajes';}catch(_){/* se conserva el último resumen */}}
-    resumenBloque('estudio-encaje',textoEncajes||'Sin encajes');
-    const b=p.montajeBisagra;
-    resumenBloque('bisagra-placa',b?`Configurada · ${b.version==='interior'?'P00-B02 interior':'P00-B01 exterior'} · ${b.rol==='lateral'?'hoja móvil':'hoja fija'}${Number.isFinite(b.centro)?` · X ${String(b.centro).replace('.',',')} mm`:''}`:'No configurada');
-    const reserva=$('margen').valueAsNumber;
-    resumenBloque('preparar-impresion',`${cama.fabricante} ${cama.modelo}${Number.isFinite(reserva)?` · reserva XY ${String(reserva).replace('.',',')} mm`:''}${ajusteImpresion?` · ${ajusteImpresion}`:''}`);
-    ['dimensiones','seccion-taladros','estudio-encaje','bisagra-placa','preparar-impresion'].forEach(id=>{
+    resumenBloque('estudio-encaje',(textoEncajes||'Sin encajes')+(p.encajes&&Object.keys(p.encajes).length&&avisoEncajes?` · ${avisoEncajes}`:''));
+    const bisagras=(p.montajesBisagra||[]).length+(p.bisagrasIntegradas||[]).length;
+    resumenBloque('bisagra-placa',bisagras?`${bisagras} ${bisagras===1?'borde configurado':'bordes configurados'}`:'No configurada');
+    ['dimensiones','seccion-taladros','estudio-encaje','bisagra-placa'].forEach(id=>{
       const bloque=$(id),aviso=Boolean(bloque.querySelector('[aria-invalid="true"]'));
       bloque.classList.toggle('con-aviso',aviso);
       const nodo=bloque.querySelector(':scope > summary .resumen-bloque');
@@ -140,8 +222,11 @@
     });
     lados.forEach(lado=>{const a=antes.encajes?.[lado]||'liso',b=despues.encajes?.[lado]||'liso';if(a!==b){cambios.push(`Encaje ${NOMBRES_LADO[lado]||lado}: ${a} → ${b}`);controles.push($('encaje-'+lado));}});
     if(antes.holguraEncajeMm!==despues.holguraEncajeMm){cambios.push(`Holgura del canal ${antes.holguraEncajeMm} → ${despues.holguraEncajeMm} mm`);controles.push($('holgura-encaje'));}
+    if(antes.separacionEncajesMm!==despues.separacionEncajesMm){cambios.push(`Separación máxima de encajes ${antes.separacionEncajesMm} → ${despues.separacionEncajesMm} mm`);controles.push($('separacion-encajes'));}
     if(antes.refuerzoInteriorEncajes!==despues.refuerzoInteriorEncajes)cambios.push(`Refuerzo interior de encajes ${despues.refuerzoInteriorEncajes?'activado':'desactivado'}`);
-    if(JSON.stringify(antes.montajeBisagra||null)!==JSON.stringify(despues.montajeBisagra||null))cambios.push('Montaje de bisagra modificado');
+    if(antes.fijacionVerticalEncajes!==despues.fijacionVerticalEncajes)cambios.push(`Fijación M3 de encajes ${despues.fijacionVerticalEncajes?'activada':'desactivada'}`);
+    if(JSON.stringify(antes.montajesBisagra||null)!==JSON.stringify(despues.montajesBisagra||null))cambios.push('Montaje de bisagra modificado');
+    if(JSON.stringify(antes.bisagrasIntegradas||null)!==JSON.stringify(despues.bisagrasIntegradas||null))cambios.push('Bisagra integrada modificada');
     if(antes.filamentoCodigo!==despues.filamentoCodigo)cambios.push('Material asignado modificado');
     if(!cambios.length)return;
     nota.textContent=`Último cambio: ${cambios.slice(0,3).join(' · ')}${cambios.length>3?` · y ${cambios.length-3} más`:''}`;
@@ -161,7 +246,11 @@
     for(const error of errores){
       const campo=/^(ancho|fondo|espesor):/.exec(error);
       if(campo)marcar($(campo[1]),error.replace(':',' · '));
-      if(/reserva XY/.test(error))marcar($('margen'),error);
+      if(/separación (máxima )?de encajes/i.test(error))marcar($('separacion-encajes'),error);
+      const bisagra=/^Bisagra (inferior|derecho|superior|izquierdo):/.exec(error);
+      if(bisagra)marcar($('centro-bisagra-'+bisagra[1]),error);
+      const integrada=/^Bisagra integrada (inferior|derecho|superior|izquierdo):/.exec(error);
+      if(integrada)marcar($('centro-bisagra-'+integrada[1]),error);
       const numeros=/^Taladros? ([\d]+)(?: y ([\d]+))?:/.exec(error);
       if(numeros)for(const n of numeros.slice(1).filter(Boolean)){
         const fila=holes.children[Number(n)-1];
@@ -182,6 +271,7 @@
     }
     document.querySelectorAll('#form .error-control').forEach(nota=>nota.remove());
     document.querySelectorAll('#form input, #form select').forEach(control=>{
+      if(control.closest('.ayudas-agujeros'))return;
       const invalido=invalidos.has(control)||(control.type==='number'&&control.validity&&!control.validity.valid);
       if(invalido){
         const etiqueta=control.closest('label'),fila=control.closest('#taladros > .linea');
@@ -204,7 +294,17 @@
     [...holes.children].forEach(fila=>fila.classList.toggle('con-error',Boolean(fila.querySelector('[aria-invalid="true"]'))));
   }
   function cambiar(){dirty=true;actualizar();}
-  $('form').addEventListener('input',evento=>{if(evento.target.id==='preset-caja'||evento.target.closest('#nuevo-agujero'))return;if(evento.target.id==='nota'){dirty=true;window.dispatchEvent(new Event('taller-editor-actualizado'));return;}cambiar();});
+  lados.forEach(lado=>{
+    $('rol-bisagra-'+lado).addEventListener('change',()=>{
+      const rol=$('rol-bisagra-'+lado).value,centro=$('centro-bisagra-'+lado),largo=lado==='inferior'||lado==='superior'?$('ancho').valueAsNumber:$('fondo').valueAsNumber;
+      if((rol==='positivo'||rol==='negativo')&&Number.isFinite(largo)){
+        const extremo=window.bisagraIntegradaP00.semilargo(rol),maximo=largo-extremo;
+        if(maximo>=extremo&&!(centro.valueAsNumber>=extremo&&centro.valueAsNumber<=maximo))centro.value=String(largo/2);
+      }
+      cambiar();
+    });
+  });
+  $('form').addEventListener('input',evento=>{if(evento.target.id==='preset-caja'||evento.target.closest('.ayudas-agujeros'))return;if(evento.target.closest('#nuevo-agujero')){ayudasTaladros?.actualizar();return;}if(evento.target.id==='nota'){dirty=true;window.dispatchEvent(new Event('taller-editor-actualizado'));return;}cambiar();});
   $('agregar').onclick=()=>{editorTaladros.agregar(undefined,{enfocar:true});cambiar();};
   $('dimensionar-placa-a1').addEventListener('click',()=>{
     if(presetActivo)return;
@@ -325,21 +425,12 @@
     }catch(error){$('resultado-importacion').textContent=error.message||'Copia inválida; no se ha importado nada.';}
     finally{e.target.value='';}
   };
-  $('stl').onclick=()=>{const persist=$('estado-stl'),p=leer(),m=$('margen').valueAsNumber;const errores=model.validar(p);if(errores.length){persist.textContent=errores.join(' ');return;}if(!Number.isFinite(m)||m<cama.margenXYmm||m>=90){persist.textContent=`Corrige la geometría; la reserva mínima de proyecto es ${cama.margenXYmm} mm por lado.`;return;}const limites=uniones.limites(p),planta=cama.comprobarRectanguloXY(limites[0],limites[1],m);if(!planta.cabe){persist.textContent=`La envolvente XY no cabe en la zona de diseño de ${cama.volumenNominalMm.x-2*m} × ${cama.volumenNominalMm.y-2*m} mm con ${m} mm de margen por lado. El fraccionado aún no está disponible.`;return;}if(limites[2]>cama.volumenNominalMm.z){persist.textContent=`La envolvente Z (${limites[2]} mm) supera el volumen nominal de la A1 (${cama.volumenNominalMm.z} mm).`;return;}if(!window.THREE){persist.textContent='Biblioteca 3D no disponible. Guarda la versión para exportar SCAD.';return;}
-    let geo;
-    try {
-      geo=uniones.malla(p,THREE);
-      descargar(uniones.stl(geo),'P00-P-borrador-placa.stl','model/stl');
-      persist.textContent=`STL exportado en mm. Orientación candidata ${planta.orientacion||'alineada'}; confirma ajuste, adhesión, material y laminado en Bambu Studio. Las roscas impresas requieren una probeta antes de usarse.`;
-    } catch(e) { persist.textContent=e.message; }
-    finally { geo?.dispose(); }
-  };
   function versionValida(v){
     return v&&Number.isSafeInteger(v.numero)&&v.numero>0&&typeof v.fecha==='string'&&Number.isFinite(Date.parse(v.fecha))&&
       (v.nota===undefined||typeof v.nota==='string')&&!model.validar(v.parametros).length;
   }
   $('anteriores').onclick=()=>{const destino=$('legado');destino.replaceChildren();try{const previo=JSON.parse(localStorage.getItem('robot-laboratorio-placas-v1')||'{"esquema":1,"disenos":[]}');if(previo.esquema!==1||!Array.isArray(previo.disenos))throw Error();for(const diseno of previo.disenos){if(!Array.isArray(diseno.versiones))throw Error();for(const v of diseno.versiones){const boton=document.createElement('button');boton.type='button';boton.textContent=`${diseno.nombre} · versión ${v.numero} → borrador`;boton.onclick=()=>{if(dirty&&!confirm('Hay cambios sin guardar en el borrador. Si lo sustituyes se perderán, salvo que antes guardes una versión con «Guardar versión» o exportes una copia JSON (Cancelar te deja volver al borrador). ¿Sustituir el borrador?'))return;try{cargar(model.convertirAnterior(v.parametros));dirty=true;actualizar();}catch(e){persist.textContent='Versión anterior incompatible: se conserva intacta.';}};destino.append(boton);}}if(!destino.children.length)destino.textContent='No hay diseños anteriores guardados en este navegador.';}catch(e){destino.textContent='No se pudieron leer los diseños anteriores. No se han modificado.';}};
-  try{if(!window.THREE||!THREE.OrbitControls)throw Error();const view=$('vista');renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);let inicio=null;const activos=new Set();renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')activos.clear();activos.add(e.pointerId);inicio=activos.size>1?null:{x:e.clientX,y:e.clientY,id:e.pointerId};});renderer.domElement.addEventListener('pointercancel',e=>{activos.delete(e.pointerId);inicio=null;});renderer.domElement.addEventListener('pointerup',e=>{const variosDedos=activos.size>1;activos.delete(e.pointerId);if(variosDedos||!$('colocar-taladro').checked||e.button!==0||!inicio||inicio.id!==e.pointerId||erroresActuales.length||Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>4||!pieza||!ultimo){inicio=null;return;}inicio=null;const r=renderer.domElement.getBoundingClientRect();const raton=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(raton,camera);const hit=ray.intersectObject(pieza)[0];if(hit){editorTaladros.agregar({...editorTaladros.plantilla(),x:Math.round((hit.point.x+ultimo.ancho/2)*10)/10,y:Math.round((hit.point.y+ultimo.fondo/2)*10)/10});cambiar();}});$('error3d').hidden=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2320);grid=window.rejillaTallerP00(THREE,scene,{tamano:cama.zonaReferenciaXYmm,limiteNominalMm:cama.volumenNominalMm.x,z:-8});camera=new THREE.PerspectiveCamera(42,1,1,10000);camera.up.set(0,0,1);camera.position.set(150,-175,150);controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x354455,1.2));const light=new THREE.DirectionalLight(0xffffff,.8);light.position.set(50,-60,200);scene.add(light);function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(view);size();document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{const v=b.dataset.vista;if(v==='acercar')camera.position.sub(controls.target).multiplyScalar(.8).add(controls.target);else if(v==='alejar')camera.position.sub(controls.target).multiplyScalar(1.25).add(controls.target);else camera.position.set(...({superior:[0,0,300],frontal:[0,-300,1],lateral:[300,0,1],centrar:[150,-175,150],'3d':[150,-175,150]})[v]);if(v!=='acercar'&&v!=='alejar')controls.target.set(0,0,0);controls.update();});function loop(){requestAnimationFrame(loop);controls.autoRotate=$('rotar').checked;controls.update();renderer.render(scene,camera);}loop();}catch(e){$('error3d').textContent='No se pudo iniciar WebGL o cargar las bibliotecas. Utiliza el croquis y los campos.';document.querySelectorAll('[data-vista], #rotar, #colocar-taladro').forEach(control=>{control.disabled=true;});$('ayuda-visor-boton').disabled=false;$('ayuda-rejilla-boton').disabled=false;}
+  try{if(!window.THREE||!THREE.OrbitControls)throw Error();const view=$('vista');renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);let inicio=null;const activos=new Set();renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')activos.clear();activos.add(e.pointerId);inicio=activos.size>1?null:{x:e.clientX,y:e.clientY,id:e.pointerId};});renderer.domElement.addEventListener('pointercancel',e=>{activos.delete(e.pointerId);inicio=null;});renderer.domElement.addEventListener('pointerup',e=>{const variosDedos=activos.size>1;activos.delete(e.pointerId);if(variosDedos||!$('colocar-taladro').checked||e.button!==0||!inicio||inicio.id!==e.pointerId||erroresActuales.length||Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>4||!pieza||!ultimo){inicio=null;return;}inicio=null;const r=renderer.domElement.getBoundingClientRect();const raton=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(raton,camera);const hit=ray.intersectObject(pieza)[0];if(hit){try{const punto=ayudasTaladros.ajustar({x:Math.round((hit.point.x+ultimo.ancho/2)*10)/10,y:Math.round((hit.point.y+ultimo.fondo/2)*10)/10});editorTaladros.agregar({...editorTaladros.plantilla(),...punto});cambiar();}catch(error){status.textContent=error.message;}}});$('error3d').hidden=true;scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2320);grid=window.rejillaTallerP00(THREE,scene,{tamano:cama.zonaReferenciaXYmm,limiteNominalMm:cama.volumenNominalMm.x,z:-8});camera=new THREE.PerspectiveCamera(42,1,1,10000);camera.up.set(0,0,1);camera.position.set(150,-175,150);controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x354455,1.2));const light=new THREE.DirectionalLight(0xffffff,.8);light.position.set(50,-60,200);scene.add(light);function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(view);size();document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{const v=b.dataset.vista;if(v==='acercar')camera.position.sub(controls.target).multiplyScalar(.8).add(controls.target);else if(v==='alejar')camera.position.sub(controls.target).multiplyScalar(1.25).add(controls.target);else camera.position.set(...({superior:[0,0,300],frontal:[0,-300,1],lateral:[300,0,1],centrar:[150,-175,150],'3d':[150,-175,150]})[v]);if(v!=='acercar'&&v!=='alejar')controls.target.set(0,0,0);controls.update();});function loop(){requestAnimationFrame(loop);controls.autoRotate=$('rotar').checked;controls.update();renderer.render(scene,camera);}loop();}catch(e){$('error3d').textContent='No se pudo iniciar WebGL o cargar las bibliotecas. Utiliza el croquis y los campos.';document.querySelectorAll('[data-vista], #rotar, #colocar-taladro').forEach(control=>{control.disabled=true;});$('ayuda-visor-boton').disabled=false;$('ayuda-rejilla-boton').disabled=false;}
   // Ayudas del visor (cámara y rejilla/impresora): botón «ⓘ» con ratón o teclado; se cierran con Escape, al pulsar fuera
   // o al volver a pulsar el botón. Solo hay una abierta a la vez. Los datos de la impresora salen de impresion-a1.js.
   {
@@ -379,14 +470,16 @@
       const elegido=cama.filamentosPropuestos.find(item=>String(item.codigo)===String(filamento?.codigo));
       if((elegido||null)===filamentoPieza)return;
       filamentoPieza=elegido||null;
-      if(pieza)pieza.material.color.set(elegido?.hexVista||cama.colorVistaPorCodigo(10103));
+      const color=elegido?.hexVista||cama.colorVistaPorCodigo(10103);
+      if(pieza)pieza.material.color.set(color);
+      piezaBisagras?.traverse(o=>{if(o.material)o.material.color.set(color);});
       dirty=true;actualizar();
     },
     exportar3mf(){
-      const p=leer(), errores=model.validar(p), margen=$('margen').valueAsNumber;
+      const p=leer(), errores=model.validar(p), margen=cama.margenXYmm;
       if(errores.length)throw Error(errores.join(' '));
+      if(p.bisagrasIntegradas?.length)throw Error('Exporta la bisagra integrada con «Exportar STL con OpenSCAD» para conservar su unión geométrica.');
       if(!filamentoPieza)throw Error('Selecciona el filamento de la placa.');
-      if(!Number.isFinite(margen)||margen<cama.margenXYmm||margen>=90)throw Error('Corrige la reserva XY de impresión.');
       const limites=uniones.limites(p), planta=cama.comprobarRectanguloXY(limites[0],limites[1],margen);
       if(!planta.cabe||limites[2]>cama.volumenNominalMm.z)throw Error('La envolvente de la pieza supera la zona A1 con la reserva actual.');
       if(!window.THREE)throw Error('La biblioteca geométrica no está disponible.');
@@ -437,7 +530,7 @@
         if(errores.length){selector.value=presetActivo?.id||'';nota.textContent='No se puede cargar el preset: '+errores.join(' ');return;}
         if(!presetActivo){
           borradorPersonal={parametros:leer(),dirty,nota:$('nota').value,
-            centroBisagra:$('centro-bisagra-placa').value,versionBisagra:$('version-bisagra-placa').value,
+            centrosBisagra:Object.fromEntries(lados.map(lado=>[lado,$('centro-bisagra-'+lado).value])),versionBisagra:$('version-bisagra-placa').value,
             colocacionDeshabilitada:$('colocar-taladro').disabled,colocacionActiva:$('colocar-taladro').checked};
         }
         presetActivo=placa;
@@ -454,10 +547,19 @@
         grupos.forEach(campo=>campo.disabled=false);
         $('colocar-taladro').disabled=anterior.colocacionDeshabilitada;$('colocar-taladro').checked=anterior.colocacionActiva;
         $('nota').value=anterior.nota;dirty=anterior.dirty;cargar(anterior.parametros);
-        $('centro-bisagra-placa').value=anterior.centroBisagra;$('version-bisagra-placa').value=anterior.versionBisagra;
+        lados.forEach(lado=>{$('centro-bisagra-'+lado).value=anterior.centrosBisagra[lado];});$('version-bisagra-placa').value=anterior.versionBisagra;
         nota.textContent='Borrador personalizado restaurado.';
       }
     });
   }
+  const destinoAyudas=document.createElement('div');
+  $('nuevo-agujero').after(destinoAyudas);
+  ayudasTaladros=window.ayudasAgujeros.crear({
+    contenedor:destinoAyudas,
+    leer,
+    plantilla:editorTaladros.plantilla,
+    validar:(p, nuevos)=>model.validar({...p,taladros:p.taladros.concat(nuevos)}),
+    aplicar:nuevos=>{if(presetActivo)return;nuevos.forEach(h=>editorTaladros.agregar(h));cambiar();}
+  });
   iniciarPresetsCaja();lista();actualizar();
 })();

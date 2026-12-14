@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), div = window.divisionP00P, model = window.modeloP00P;
   function placa(){return window.fabricacionTaller.leer();}
   function comprobarPlaca(p){
-    if(p.montajeBisagra)return ['Estudia la división con la bisagra desactivada. Revisa la posición del asiento en el módulo que vaya a llevarla.'];
+    if(p.montajeBisagra||p.montajesBisagra?.length||p.bisagrasIntegradas?.length)return ['Estudia la división con la bisagra desactivada. Revisa la posición del asiento en el módulo que vaya a llevarla.'];
     if(Object.values(p.encajes||{}).some(Boolean))
       return ['Estudia los cortes con los bordes lisos. La composición de caja permite exportar sus módulos con encajes.'];
     return model.validar(p);

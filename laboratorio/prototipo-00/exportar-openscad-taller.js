@@ -7,8 +7,8 @@
   const links=document.getElementById('descargas-openscad');
   if(!panel||!button||!state||!links)return;
   const endpoint='http://127.0.0.1:43127';
-  const dinamicos=new Set(['placa-p00-p','liston','bastidor','esqueleto','placas-horizontales','placa-lateral']);
-  let secuencia=0;
+  const dinamicos=new Set(['placa-p00-p','liston','bastidor','esqueleto','placas-horizontales','placa-lateral','bisagra-escalada-b01','bisagra-escalada-b02']);
+  let secuencia=0, revision=0;
   let disponible=false,ocupado=false;
   const activa=()=>document.querySelector('#contenido > .pieza:not([hidden])');
   function robotParams(frame){
@@ -38,7 +38,7 @@
     if(!pieza)return null;
     let modelo=null;
     try { modelo=frame?.contentWindow?.modeloTallerOpenSCAD?.()||null; }
-    catch(_){ modelo=null; }
+    catch(error){ if(error.name!=='SecurityError')throw error; modelo=null; }
     if(!modelo&&dinamicos.has(pieza.dataset.scadModel)&&frame)modelo=await consultarMarco(frame);
     if(modelo)return modelo;
     if(dinamicos.has(pieza.dataset.scadModel))throw Error('El editor está cargando o no expone sus parámetros. Espera a que aparezcan los controles y vuelve a exportar.');
@@ -58,12 +58,14 @@
   button.addEventListener('click',async()=>{
     if(ocupado)return;
     links.replaceChildren();let payload;
-    try{payload=await modeloActual();if(!payload?.id)throw Error('Esta ficha aún no declara su modelo OpenSCAD.');}
+    const revisionExportada=revision;
+    try{payload=await modeloActual();if(!payload?.id)throw Error('Esta ficha aún no declara su modelo OpenSCAD.');if(revisionExportada!==revision)throw Error('La pieza cambió durante la exportación. Vuelve a generar el STL.');}
     catch(error){state.textContent=error.message;return;}
     ocupado=true;button.disabled=true;state.textContent='OpenSCAD está generando el STL…';
     try{
       const response=await fetch(`${endpoint}/export/stl`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const result=await response.json();if(!response.ok)throw Error(result.error||'Falló la generación del STL.');
+      if(revisionExportada!==revision)throw Error('La pieza cambió durante la exportación. Vuelve a generar el STL.');
       const resumen=document.createElement('span');resumen.textContent=`${result.label} · salida ${result.outputDirectory}`;links.append(resumen);
       for(const item of result.artifacts){
         const a=document.createElement('a');a.href=item.download;a.textContent=`Descargar ${item.name}.stl · ${item.dimensionsMm.join(' × ')} mm`;a.className='modelo-probeta';links.append(a);
@@ -71,9 +73,12 @@
       const fuera=result.artifacts.some(a=>a.dimensionsMm[0]>246||a.dimensionsMm[1]>246||a.dimensionsMm[2]>256);
       state.textContent=`STL generado por ${result.artifacts.length>1?'el conjunto OpenSCAD':'OpenSCAD'} con los parámetros actuales.${fuera?' La envolvente indicada supera la zona de referencia A1 en alguna orientación; revisa pieza por pieza en Bambu Studio.':' La caja envolvente cabe nominalmente en 246 × 246 × 256 mm; confirma orientación, adhesión y laminado en Bambu Studio.'}`;
     }catch(error){state.textContent=error.message;}
-    finally{ocupado=false;await comprobarServicio();}
+    finally{ocupado=false;button.disabled=!disponible||panel.hidden;}
   });
-  function sincronizar(){const pieza=activa(),espacio=document.querySelector('.espacio-taller');panel.hidden=!pieza||Boolean(espacio?.hidden);if(panel.hidden)return;links.replaceChildren();button.disabled=!disponible||ocupado;}
+  function sincronizar(){revision++;const pieza=activa(),espacio=document.querySelector('.espacio-taller');panel.hidden=!pieza||Boolean(espacio?.hidden);if(panel.hidden)return;links.replaceChildren();button.disabled=!disponible||ocupado;}
+  window.addEventListener('message',evento=>{
+    if(evento.data?.tipo==='taller-bisagra-actualizada'&&evento.source===activa()?.querySelector('iframe[data-taller]')?.contentWindow)sincronizar();
+  });
   const observer=new MutationObserver(sincronizar);
   observer.observe(document.querySelector('.espacio-taller'),{attributes:true,attributeFilter:['hidden']});
   document.querySelectorAll('#contenido > .pieza').forEach(p=>observer.observe(p,{attributes:true,attributeFilter:['hidden']}));

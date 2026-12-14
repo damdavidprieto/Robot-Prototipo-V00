@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Listones y montantes · Taller 3D</title>
   <link rel="stylesheet" href="../interfaz.css">
-  <link rel="stylesheet" href="taller-visual.css?v=20261212-aju1">
+  <link rel="stylesheet" href="taller-visual.css?v=plegados1">
   <link rel="stylesheet" href="taller-liston.css?v=20261213-croquis">
   <script>if (new URLSearchParams(location.search).has('integrado')) document.documentElement.classList.add('integrado'); if (new URLSearchParams(location.search).has('fijo')) document.documentElement.classList.add('taller-fijo');</script>
 </head>
@@ -36,21 +36,7 @@
       </section>
 
       <section aria-label="Edición del listón">
-        <details id="dimensiones" class="bloque-desplegable" open><summary><h2 id="titulo-dimensiones" class="titulo-bloque">Dimensiones</h2><span class="resumen-bloque" id="resumen-dimensiones"></span></summary><div class="bloque-cuerpo">
-        <p id="cotas" aria-live="polite"></p>
-        <svg id="croquis" viewBox="0 0 360 260" role="img" aria-label="Croquis del listón y sus taladros"></svg>
-        <label>Preset del esqueleto
-          <select id="preset-esqueleto"><option value="">Listón personalizado</option></select>
-        </label>
-        <div class="rejilla">
-          <label>Longitud X (mm)<input id="largo" type="number" min="30" max="500" step="1" value="120"></label>
-          <label>Lado Y (mm)<input id="ancho" type="number" min="8" max="80" step="1" value="20"></label>
-          <label>Lado Z (mm)<input id="alto" type="number" min="8" max="80" step="1" value="20"></label>
-        </div>
-        <div class="linea">
-          <button id="dimensionar-a1" type="button">Dimensionar al máximo de la A1</button>
-        </div>
-        </div></details>
+        <div data-componente-dimensiones="liston"></div>
         <details id="edicion-taladros" class="bloque-desplegable"><summary><h2 id="perforaciones" class="titulo-bloque">Agujeros</h2><span class="resumen-bloque" id="resumen-taladros"></span></summary><div class="bloque-cuerpo">
         <p id="ayuda-personal" class="ayuda-liston">Activa «Colocar taladro» y pulsa una cara larga del listón. La cara pulsada define la orientación; la tabla permite ajustar posición, diámetro y alojamiento. Los círculos son marcas esquemáticas.</p>
         <div class="rejilla">
@@ -58,6 +44,7 @@
             <select id="cara"><option value="superior">Superior (atraviesa Z)</option><option value="lateral">Lateral (atraviesa Y)</option></select>
           </label>
           <label>Posición X desde el extremo (mm)<input id="posicion" type="number" min="0" step="0.5" value="15"></label>
+          <label>Posición transversal Y o Z (mm)<input id="transversal" type="number" min="0" step="0.5" value="10"></label>
           <label>Diámetro de paso
             <select id="diametro"><option value="3.4">Ø3,4 · M3 orientativo</option><option value="4.5">Ø4,5 · M4 orientativo</option><option value="5.5">Ø5,5 · M5 orientativo</option></select>
           </label>
@@ -70,10 +57,10 @@
           <button id="sugerir" type="button">Proponer distribución</button>
           <button id="vaciar" type="button">Quitar todos</button>
         </div>
-        <p class="ayuda-liston">Los taladros se centran en el ancho de su cara. Las sugerencias dejan margen en los extremos y alternan caras para reducir cruces; revisa que coincidan con las placas.</p>
+        <p class="ayuda-liston">La posición transversal es Y en la cara superior y Z en la lateral. Las sugerencias existentes centran los taladros y alternan caras; revisa que coincidan con las placas.</p>
         <div class="tabla-desplazable">
           <table class="tabla-taladros">
-            <thead><tr><th scope="col">Cara</th><th scope="col">X (mm)</th><th scope="col">Ø (mm)</th><th scope="col">Alojamiento</th><th scope="col">Acción</th></tr></thead>
+            <thead><tr><th scope="col">Cara</th><th scope="col">X (mm)</th><th scope="col">Y/Z (mm)</th><th scope="col">Ø (mm)</th><th scope="col">Alojamiento</th><th scope="col">Acción</th></tr></thead>
             <tbody id="taladros"></tbody>
           </table>
         </div>
@@ -111,8 +98,11 @@
   <script src="malla-bastidor-p00.js?v=a1-listones-enteros"></script>
   <script src="exportar-3mf-a1.js?v=20261210-revision"></script>
   <script src="bloques-taller.js?v=20261212-aju1"></script>
- <script src="taller-liston.js?v=20261213-maximo1"></script>
-  <script src="deslizadores-dimensiones.js?v=2"></script>
+  <script src="componente-dimensiones.js?v=1"></script>
+  <script src="ayudas-agujeros.js?v=4"></script>
+  <script src="modelo-taladros-liston.js?v=1"></script>
+  <script src="taller-liston.js?v=ayudas1"></script>
+  <script src="deslizadores-dimensiones.js?v=3"></script>
   <script src="puente-fabricacion-taller.js?v=20261210-revision"></script>
   <script src="altura-marco.js?v=20261210-revision"></script>
   <script src="puente-openscad-taller.js?v=20261210-canonico"></script>

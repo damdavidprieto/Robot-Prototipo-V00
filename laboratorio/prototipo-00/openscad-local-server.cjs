@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
+const bisagraEscalada = require('./bisagra-escalada.js');
 
 const ROOT = __dirname;
 const OUTPUT = path.join(ROOT, 'output', 'openscad-stl');
@@ -51,15 +52,38 @@ const MODELS = Object.freeze({
       const cs = Number.isFinite(av.profundidad) ? finite(av.profundidad, 'avellanado.profundidad', 0, 20) : 0;
       return [finite(h.x, `taladros[${i}].x`, -5000, 5000), finite(h.y, `taladros[${i}].y`, -5000, 5000), d, tipo, pitch, radial, csd, cs];
     });
-    const bosses = (p.resaltes || []).map((b,i) => [finite(b.x,`resaltes[${i}].x`,-5000,5000),finite(b.y,`resaltes[${i}].y`,-5000,5000),finite(b.diametro??b.d,`resaltes[${i}].diametro`,0.5,80),finite(b.altura,`resaltes[${i}].altura`,0,100),finite(b.piloto??0,`resaltes[${i}].piloto`,0,40)]);
+    if ((p.resaltes !== undefined && !Array.isArray(p.resaltes)) ||
+        (p.resaltesBisagra !== undefined && !Array.isArray(p.resaltesBisagra))) throw Error('Lista de resaltes inválida.');
+    const todosResaltes = [...(p.resaltes || []), ...(p.resaltesBisagra || [])];
+    const bosses = todosResaltes.map((b,i) => [finite(b.x,`resaltes[${i}].x`,-5000,5000),finite(b.y,`resaltes[${i}].y`,-5000,5000),finite(b.diametro??b.d,`resaltes[${i}].diametro`,0.5,80),finite(b.altura,`resaltes[${i}].altura`,0,100),finite(b.piloto??0,`resaltes[${i}].piloto`,0,40)]);
     const polys = (list,name) => (list||[]).map((poly,i) => array(poly,`${name}[${i}]`,128,2).map(pt => [finite(pt[0],`${name}.x`,-5000,5000),finite(pt[1],`${name}.y`,-5000,5000)]));
+    if(p.bisagrasIntegradas!==undefined&&!Array.isArray(p.bisagrasIntegradas))throw Error('Lista de bisagras integradas inválida.');
+    const ancho=finite(p.ancho??120,'ancho',1,3000),fondo=finite(p.fondo??80,'fondo',1,3000),espesor=finite(p.espesor??5,'espesor',0.4,3000);
+    const ladosBisagra=['inferior','derecho','superior','izquierdo'],vistos=new Set();
+    const bisagras = (p.bisagrasIntegradas||[]).map((b,i) => {
+      if(!b||!['inferior','derecho','superior','izquierdo'].includes(b.lado)||!['positivo','negativo'].includes(b.rol))
+        throw Error(`Bisagra integrada ${i+1} no válida.`);
+      if(vistos.has(b.lado))throw Error(`Borde duplicado en bisagras integradas: ${b.lado}.`);
+      vistos.add(b.lado);
+      if(p.montajeBisagra?.lado===b.lado||(Array.isArray(p.montajesBisagra)&&p.montajesBisagra.some(m=>m?.lado===b.lado)))
+        throw Error(`No combines dos tipos de bisagra en el borde ${b.lado}.`);
+      const longitud=b.lado==='inferior'||b.lado==='superior'?ancho:fondo;
+      const centro=finite(b.centro,`bisagrasIntegradas[${i}].centro`,10.950001,longitud-10.950001);
+      if(espesor!==5)throw Error('La bisagra integrada requiere una placa de 5 mm de espesor.');
+      const lado=ladosBisagra.indexOf(b.lado),rol=b.rol==='positivo'?1:2;
+      return [lado,rol,centro];
+    });
+    if(bisagras.length>4)throw Error('Demasiadas bisagras integradas.');
     const out = {
-      ancho: finite(p.ancho??120,'ancho',1,3000), fondo: finite(p.fondo??80,'fondo',1,3000), espesor: finite(p.espesor??5,'espesor',0.4,3000),
+      ancho, fondo, espesor,
       encajes: modos, holgura_encaje: Number.isFinite(p.holguraEncajeMm) ? finite(p.holguraEncajeMm,'holguraEncajeMm',0,1) : 0.2,
-      refuerzo_interior: p.refuerzoInteriorEncajes === true, taladros: holes, resaltes: bosses,
-      recortes: polys(p.recortes,'recortes'), recortes_bisagra: polys(p.recortesBisagra,'recortesBisagra')
+      max_separacion: p.separacionEncajesMm === undefined ? 100 : finite(p.separacionEncajesMm,'separacionEncajesMm',25,3000),
+      refuerzo_interior: p.refuerzoInteriorEncajes === true,
+      fijacion_vertical_encajes: p.fijacionVerticalEncajes === undefined ? false : bool(p.fijacionVerticalEncajes, 'fijacionVerticalEncajes'), taladros: holes, resaltes: bosses,
+      recortes: polys(p.recortes,'recortes'), recortes_bisagra: polys(p.recortesBisagra,'recortesBisagra'),
+      bisagras_integradas: bisagras
     };
-    if ((p.taladros||[]).length > 128 || (p.resaltes||[]).length > 128) throw Error('Demasiados taladros o resaltes.');
+    if ((p.taladros||[]).length > 128 || todosResaltes.length > 128) throw Error('Demasiados taladros o resaltes.');
     return [{source:'p00-p-canonico.scad', params:out}];
   }},
   'liston': { label: 'Listón P00', build: p => {
@@ -73,12 +97,38 @@ const MODELS = Object.freeze({
     });
     return [{source:'liston-taller-canonico.scad',params:clean}];
   }},
-  'escuadra': {label:'Escuadra P00-E', build:()=>[{source:'p00-e-escuadra.scad',params:{}}]},
+  'cajon-p00': { label: 'Cajón bajo escritorio P00', build: p => {
+    const clean=safeParams(p,{
+      ancho:numeric('ancho',80,246),fondo:numeric('fondo',80,246),alto:numeric('alto',30,256),
+      grosor:numeric('grosor',2,12),pestaña:numeric('pestaña',0,60),
+      taladros:v=>(v||[]).map((h,i)=>[
+        finite(h.x,`taladros[${i}].x`,0,246),finite(h.y,`taladros[${i}].y`,0,246),
+        finite(h.diametro,`taladros[${i}].diametro`,0.5,40)
+      ])
+    });
+    return [{source:'p00-cajon-canonico.scad',params:clean}];
+  }},
+  'escuadra': {label:'Escuadra P00-E', build:p=>[{source:'p00-e-escuadra-canonico.scad',params:safeParams(p,{
+    ancho:numeric('ancho',20,246),ala_suelo:numeric('ala_suelo',10,246),ala_pared:numeric('ala_pared',10,256),
+    espesor:numeric('espesor',2,30),separacion:numeric('separacion',8,200),
+    distancia_interior:numeric('distancia_interior',5,200),diametro_paso:numeric('diametro_paso',1,20),
+    tipo_agujero:v=>{if(!['pasante','piloto'].includes(v))throw Error('Tipo de agujero inválido.');return v;}
+  })}]},
   'bisagra-interior': {label:'Bisagra interior P00-B02',build:()=>[
     {source:'p00-b02-hoja-fija.scad',name:'hoja-fija'},{source:'p00-b02-hoja-movil.scad',name:'hoja-movil'},
     {source:'p00-b02-pasador.scad',name:'pasador'},{source:'p00-b02-seguro.scad',name:'seguro'}]},
   'bisagra-b01': {label:'Bisagra P00-B01 anterior',build:()=>[
     {source:'p00-b01-hoja-fija.scad',name:'hoja-fija'},{source:'p00-b01-hoja-movil.scad',name:'hoja-movil'},{source:'p00-b01-pasador.scad',name:'pasador'}]},
+  'bisagra-escalada-b01': {label:'Bisagra P00-B01 escalada',build:p=>{
+    const { escala } = safeParams(p,{escala:numeric('escala',0.1,20)});
+    if (escala === undefined) throw Error('Se requiere la escala de la bisagra.');
+    return bisagraEscalada.piezasScad('bisagra',escala).map(pieza=>({name:pieza.nombre,contenido:pieza.contenido}));
+  }},
+  'bisagra-escalada-b02': {label:'Bisagra P00-B02 escalada',build:p=>{
+    const { escala } = safeParams(p,{escala:numeric('escala',0.1,20)});
+    if (escala === undefined) throw Error('Se requiere la escala de la bisagra.');
+    return bisagraEscalada.piezasScad('bisagra-interior',escala).map(pieza=>({name:pieza.nombre,contenido:pieza.contenido}));
+  }},
   'cuna-motor': {label:'Cuna P00-SM01 V0.7',build:()=>[{source:'p00-sm01-cuna-v07.scad',params:{}}]},
   'abrazadera-motor': {label:'Abrazadera P00-SM01 V0.3',build:()=>[{source:'p00-sm01-abrazadera-v03.scad',params:{}}]},
   'bastidor': {label:'Caja con bastidor C00',build:p=>[{source:'composicion-bastidor-canonica.scad',params:safeParams(p,{
@@ -187,7 +237,9 @@ const server=http.createServer(async(req,res)=>{
     const dir=path.join(OUTPUT,jobId);fs.mkdirSync(dir,{recursive:false});
     const artifacts=[];const job=new Map();
     for(let i=0;i<parts.length;i++){
-      const part=parts[i],source=resolveSource(part.source),name=(part.name?`${body.id}-${part.name}`:body.id+(parts.length>1?`-pieza-${i+1}`:''));
+      const part=parts[i],name=(part.name?`${body.id}-${part.name}`:body.id+(parts.length>1?`-pieza-${i+1}`:''));
+      const source=part.contenido===undefined?resolveSource(part.source):path.join(dir,`${name}.scad`);
+      if(part.contenido!==undefined)fs.writeFileSync(source,part.contenido,'utf8');
       const file=path.join(dir,`${name}.stl`),log=await runOpenSCAD(source,file,part.params||{}),bounds=stlBounds(file);
       job.set(name,file);artifacts.push({name,download:`http://127.0.0.1:${PORT}/download/${jobId}/${name}`,...bounds,log:log.slice(-1500)});
     }
